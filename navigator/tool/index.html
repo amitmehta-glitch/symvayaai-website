@@ -3418,7 +3418,7 @@ BASE.summaryCard = function (b) {
 };
 BASE.views.report = function () {
   return `<div class="stack"><div class="sec-head"><div><span class="eyebrow">${BASE.stepNo('report')}</span><h2>Gap analysis report</h2><p>A board-ready report: executive summary, where the organisation is on the AI journey, its target, the gaps stage by stage, leadership alignment, visibility gaps and the roadmap.</p></div>
-    <div class="row"><button class="btn" data-act="copySummary" data-k="base">Copy text summary</button><button class="btn pri" data-act="baseDesigned">Open designed report (save as PDF)</button>${App.dl ? '<button class="btn" data-act="baseDocx">Word version</button>' : ''}${App.dl ? '<button class="btn" data-act="download" data-k="baseReport">Download report (.html)</button>' : ''}</div></div>
+    <div class="row"><button class="btn" data-act="copySummary" data-k="base">Copy text summary</button><button class="btn pri" data-act="baseExec">Open executive report (save as PDF)</button><button class="btn" data-act="baseDesigned">Open detailed report (save as PDF)</button>${App.dl ? '<button class="btn" data-act="baseDocx">Word version</button>' : ''}${App.dl ? '<button class="btn" data-act="download" data-k="baseReport">Download report (.html)</button>' : ''}</div></div>
     ${BASE.summaryCard(BASE.b())}
     <div class="card">${BASE.reportHTML(BASE.b())}</div></div>`;
 };
@@ -4220,6 +4220,50 @@ const RPTH = {
     return `<div class="tr"><div class="trl">${this.e(c.n)}</div><div class="trt"><div class="trbase"></div>${c.gap ? `<div class="trgap" style="left:${x(c.cur)}%;width:${x(c.t) - x(c.cur)}%;background:${col}"></div>` : ''}<div class="trnow" style="left:calc(${x(c.cur)}% - 7px)"></div><div class="trneed" style="left:calc(${x(Math.max(c.t, c.cur))}% - 7px)"></div></div><div class="trn">${c.cur >= c.t ? `${c.cur} ✓` : `${c.cur} → ${c.t}`}</div></div>`;
   },
 
+  /* ---------- how to read the report: the progression, the levels, the chart key, a guide to the sections ---------- */
+  GUIDE: { stuck: 'Where does our AI work get stuck?', goal: 'How far are we from our goal, and where are the biggest gaps?', plans: 'Which kinds of AI could we run safely at scale?', views: 'Do business and technology leaders see things the same way?', agree: 'Where do our leaders disagree, or not know?', results: 'What has AI delivered so far?', peers: 'How do we compare with similar organisations?', refs: 'What do published studies say about our biggest gaps?', plan: 'What should we do in the next 18 months?' },
+  STEP: { P1: 'Choose and fund the right AI problems', P2: 'Know what data exists and whether it may be used', P3: 'Make data ready for AI, repeatably', P4: 'Build with the right people, platforms and partners', P5: 'Show it works, pays off and is safe', P6: 'Run it, get it used and keep it accurate' },
+  howTo(A, amb, secs) {
+    const C = this.C, e = this.e;
+    const ex = (NAV.bq && NAV.bq['P1.1']) || null;
+    const chain = `<div class="chain"><div class="ch amb"><div class="cn">Start</div><div class="ct">Your goal</div><div class="cd">${e(amb && amb.name ? '“' + amb.name + '”' : 'What you want AI to achieve')}</div></div>${BASE.phaseIds.map(id => { const g = NAV.bgroups.find(x => x.id === id); return `<div class="arr">›</div><div class="ch"><div class="cn">Stage ${id.slice(1)}</div><div class="ct">${e(g.short)}</div><div class="cd">${e(this.STEP[id])}</div></div>`; }).join('')}</div>
+      <div class="fnd"><b>Foundations</b> run underneath every stage: governance, leadership and culture, a way of running AI projects, and security.</div>`;
+    const lv = `<table class="lvt"><thead><tr><th>Level</th><th>What it means</th>${ex ? `<th>Example: ${e(ex.q)}</th>` : ''}</tr></thead><tbody>${NAV.levels.slice().reverse().map(L => `<tr class="${L.n === 3 ? 'rel' : ''}"><td><span class="lvn">${L.n}</span><b>${e(L.name)}</b></td><td>${e(L.d)}</td>${ex ? `<td>${e(ex.o[L.n - 1])}</td>` : ''}</tr>`).join('')}</tbody></table>
+      <p class="note">Level 3 is the line that matters most: a stage is <b>reliable</b> when its capabilities average about 3, with none below 2. “Don’t know” is a valid answer; it is shown separately and never counted as a low score.</p>`;
+    const key = `<div class="keys">
+      <div><i class="sw" style="background:${C.sea}"></i><span><b>Blue bar:</b> a stage that is reliable today.</span></div>
+      <div><i class="sw" style="background:${C.red}"></i><span><b>Red bar:</b> a stage that is not reliable yet.</span></div>
+      <div><i class="sw dash"></i><span><b>Gold dashed line:</b> the reliable level, about 3.</span></div>
+      <div><i class="sw txt" style="color:${C.red}">Stuck</i><span><b>Stuck here:</b> the first stage that is not reliable. Work rarely gets past it, so it comes first.</span></div>
+      <div><i class="sw dots"><i class="round" style="background:${C.navy}"></i><i class="round ring"></i></i><span><b>Dot and ring:</b> where you are today, and the level needed.</span></div>
+      <div><i class="sw txt">1 → 3</i><span><b>Steps:</b> levels still to climb. From 1 to 3 is two steps.</span></div></div>`;
+    const gd = `<div class="guide">${secs.map(s => `<div><span>${s.no}</span>${e(this.GUIDE[s.key] || s.head)}</div>`).join('')}<div><span>A</span>Every capability, with today’s level and the target</div></div>`;
+    return `<h2 class="head" style="margin-top:0">How to read this report</h2>
+      <p class="lead">AI work moves through six stages in order, starting from what you want AI to achieve. A stage that is not reliable holds back every stage after it, so this report starts with the first stage where work gets stuck.</p>
+      ${chain}<h3 class="sub">What the levels mean</h3>${lv}<h3 class="sub">Reading the charts</h3>${key}<h3 class="sub">What each section answers</h3>${gd}`;
+  },
+  methodPage(I, A, K, multi) {
+    const e = this.e, n = I.n || 0, cap = t => t.charAt(0).toUpperCase() + t.slice(1), words = RPTH.words, listAnd = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+    const fn = [...new Set(I.people.map(p => p.role).filter(Boolean))];
+    const items = [
+      ['The questionnaire', `Leaders answer 28 questions, four for each of the six stages and four for the foundations. Each question has five statements, from 1 (ad hoc) to 5 (optimised), plus “Don’t know”. They also choose the organisation’s goal for AI, the kinds of AI it plans to use, and answer five questions on results so far.`],
+      ['Who answered', K ? `${n === 1 ? 'One leader' : cap(words(n)) + ' leaders'} answered${fn.length ? `, from ${listAnd(fn.map(x => x.split(' ').map(w => /^[A-Z][a-z]/.test(w) ? w.toLowerCase() : w).join(' ')))}` : ''}. Answers are grouped by work email domain, so each organisation’s leaders are combined into one picture. The last page lists who answered and how many questions each completed.` : 'Scores were entered by an assessor, not collected from leaders.'],
+      ['Scoring', K ? `Each capability takes the middle (median) answer of the leaders, rounded down, so one optimistic answer cannot lift a score. “Don’t know” answers and unanswered questions are left out. A stage’s score is the average of its four capabilities.` : `Each capability is scored from 1 to 5 by the assessor. A stage’s score is the average of its four capabilities.`],
+      ['Reliable stages', `A stage is reliable when its capabilities average about 3 or more, with none below 2. The first stage that is not reliable is where AI work gets stuck.`],
+      ['The readiness score', `The AI readiness score out of 100 is the average of the six stages, held to no more than one step above the weakest stage, so a single strong area cannot hide a weak one.`],
+      ['Targets and plans', `Targets come from the goal the leaders chose, and are one step higher where the kinds of AI they plan to use depend on a capability. The plan puts earlier stages first, because a gap early on holds back everything after it.`],
+      ...(multi ? [['Agreement', `Leaders disagree on a capability when their answers are two or more steps apart. With five or more leaders, the most extreme fifth of answers at each end is set aside before measuring the spread.`]] : []),
+      ['Comparisons', `Where a peer benchmark is available, stages are compared with similar organisations, and no group of fewer than five organisations is shown. Otherwise, figures from named published studies give context; they are never blended into your scores.`],
+      ['Fixed rules', `Headlines and findings are written from the scores by fixed rules, so the same answers always give the same report. Any summary drafted with AI uses only these findings and is reviewed by the team before the report is shared.`],
+      ['Confidentiality', `Individual answers are never published. Leaders’ comments are shown by function, not by name. This report is shared only with the organisation that took part.`]
+    ];
+    const flow = ['Leaders answer online', 'Answers combined by organisation', 'Scored by fixed rules', 'Reviewed by the team', 'Report shared with you'];
+    const cover = `<div class="cover">${NAV.bgroups.map(g => `<div class="cc"><div class="cch">${e(g.id === 'F' ? 'Foundations' : `Stage ${g.id.slice(1)} · ${g.short}`)}</div><ul>${NAV.bcaps.filter(c => c.g === g.id).map(c => `<li>${e(c.n)}</li>`).join('')}</ul></div>`).join('')}<div class="cc res"><div class="cch">Results so far</div><ul>${['AI use cases live in production', 'Pilots that reached production', 'Measurable business value', 'Share of IT budget on AI', 'How AI agents are used'].map(t => `<li>${e(t)}</li>`).join('')}</ul></div></div>`;
+    return `<h2 class="head" style="margin-top:0">How the findings are worked out</h2><div class="mcols">${items.map(([h, t]) => `<p><b>${e(h)}.</b> ${e(t)}</p>`).join('')}</div>
+      <h3 class="sub">What the questionnaire covers</h3>${cover}
+      <div class="flow">${flow.map((f, i) => `<div><i class="${i === 0 || i === flow.length - 1 ? 'big' : ''}"></i><span>${e(f)}</span></div>`).join('')}</div>`;
+  },
+
   /* ---------- the whole document ---------- */
   html(b) {
     const C = this.C, e = this.e, I = RPT.insights(b), A = I.A, K = I.K, org = I.org, amb = I.amb, P = BASE.peer(b, A);
@@ -4262,15 +4306,14 @@ const RPTH = {
       ${(b.aiSummary || '').trim() ? `<p class="ai">${e(b.aiSummary.trim())}</p><p class="note">Drafted with AI from the findings in this report and reviewed by the Enterprise AI Navigator team.</p>` : ''}
       ${A.scored ? `<h3 class="sub">Where each stage stands today</h3>${this.stageBars(A, 88)}` : ''}
       <h3 class="sub">What the report finds</h3><div class="finds">${secs.map(s => `<div class="find"><span>${s.no}</span><div>${e(s.head)}</div></div>`).join('')}</div></div>${this.foot(org)}</section>`;
+    const howto = `<section class="pg"><div class="pad">${this.howTo(A, amb, secs)}</div>${this.foot(org)}</section><section class="pg"><div class="pad">${this.methodPage(I, A, K, K && K.n > 1)}</div>${this.foot(org)}</section>`;
     const body = secs.map(s => `<section class="pg"><div class="pad">${this.opener(s.no, s.head, s.base)}${s.body}</div>${this.foot(org)}</section>`).join('');
     /* appendix */
     const multi = K && K.n > 1;
-    const appx = `<section class="pg"><div class="pad"><h2 class="head" style="margin-top:0">Appendix: all 28 capabilities</h2><table class="tbl small"><thead><tr><th>Capability</th><th class="n">Today</th><th class="n">Target</th>${multi ? '<th class="n">How far apart leaders were</th>' : ''}</tr></thead><tbody>${NAV.bgroups.map(g => `<tr class="grp"><td colspan="${multi ? 4 : 3}">${e(g.id === 'F' ? 'Foundations' : g.name)}</td></tr>` + A.groups[g.id].cs.map(x => `<tr><td>${e(x.cap.n)}</td><td class="n">${x.cur == null ? '—' : x.cur}</td><td class="n">${e(I.tgtTxt(x))}</td>${multi ? `<td class="n">${e(I.apart(x.cap.id))}</td>` : ''}</tr>`).join('')).join('')}</tbody></table></div>${this.foot(org)}</section><section class="pg"><div class="pad">
-      <h3 class="sub" style="margin-top:0">How this report was produced</h3><ul class="method"><li>28 capabilities, four for each of the six stages of an AI project plus four foundations, each scored from 1 (ad hoc) to 5 (optimised).</li><li>${K ? 'Each capability score is the middle (median) answer of the leaders, rounded down. “Don’t know” answers and unanswered questions are left out of the score; the table below shows how many questions each leader answered.' : 'Scores were entered by the assessor.'}</li>${multi ? '<li>Leaders disagree on a capability when their answers are two or more steps apart. With five or more leaders, the most extreme fifth of answers at each end is set aside.</li>' : ''}<li>A stage is reliable when its capabilities average about 3 or more, with none below 2. The AI readiness score is the average of the six stages, held to no more than one step above the weakest stage, shown out of 100.</li><li>Targets come from the goal your leaders chose, and are one step higher where the kinds of AI you plan to use depend on a capability.</li><li>Headlines and findings are written from the scores by fixed rules, so the same answers always give the same report. Leaders’ comments are shown by function only.</li></ul>
-      ${K && I.people.length ? `<h3 class="sub">Leaders who answered</h3><table class="tbl small"><thead><tr><th>Name</th><th>Function</th><th class="n">Questions answered</th><th>Date</th></tr></thead><tbody>${I.people.map(p => `<tr><td>${e(p.name)}</td><td>${e(p.role || '')}</td><td class="n">${p.k} of 28</td><td>${e(p.at || '')}</td></tr>`).join('')}</tbody></table>` : ''}</div>${this.foot(org)}</section>`;
+    const appx = `<section class="pg"><div class="pad"><h2 class="head" style="margin-top:0">Appendix: all 28 capabilities</h2><table class="tbl small"><thead><tr><th>Capability</th><th class="n">Today</th><th class="n">Target</th>${multi ? '<th class="n">How far apart leaders were</th>' : ''}</tr></thead><tbody>${NAV.bgroups.map(g => `<tr class="grp"><td colspan="${multi ? 4 : 3}">${e(g.id === 'F' ? 'Foundations' : g.name)}</td></tr>` + A.groups[g.id].cs.map(x => `<tr><td>${e(x.cap.n)}</td><td class="n">${x.cur == null ? '—' : x.cur}</td><td class="n">${e(I.tgtTxt(x))}</td>${multi ? `<td class="n">${e(I.apart(x.cap.id))}</td>` : ''}</tr>`).join('')).join('')}</tbody></table></div>${this.foot(org)}</section>${K && I.people.length ? `<section class="pg"><div class="pad"><h3 class="sub" style="margin-top:0">Leaders who answered</h3><table class="tbl small"><thead><tr><th>Name</th><th>Function</th><th class="n">Questions answered</th><th>Date</th></tr></thead><tbody>${I.people.map(p => `<tr><td>${e(p.name)}</td><td>${e(p.role || '')}</td><td class="n">${p.k} of 28</td><td>${e(p.at || '')}</td></tr>`).join('')}</tbody></table><p class="note">121connects is responsible for the data behind this report. Write to ${e(NAV.dataEmail || 'rupesh.sreedharan@121connects.in')} to see, correct or delete any answers.</p></div>${this.foot(org)}</section>` : ''}`;
     return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>AI Readiness Report - ${e(org)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600;700&display=swap">
-<style>${this.css()}</style></head><body>${page1}${body}${appx}</body></html>`;
+<style>${this.css()}</style></head><body>${page1}${howto}${body}${appx}</body></html>`;
   },
   css() {
     const C = this.C;
@@ -4318,7 +4361,42 @@ blockquote{margin:0;font:400 14px/1.45 'Source Serif 4',Georgia,serif}figcaption
 .gbb{flex:1;display:flex;flex-direction:column;gap:3px}.gbline{display:flex;align-items:center;gap:6px;height:12px}.gbbar{height:12px;min-width:2px}.gbline span{font-size:11px;font-weight:700}
 .gbaxis{display:flex;justify-content:space-between;margin-left:162px;font-size:10.5px;color:${C.muted}}
 .legend{display:flex;flex-wrap:wrap;gap:16px;margin:8px 0 0;font-size:11.5px;color:${C.muted}}.legend span{display:flex;align-items:center;gap:6px}
-.legend i{display:inline-block;width:12px;height:12px}.legend i.dash{height:0;width:18px;border-top:1.5px dashed ${C.gold}}.sbx{font-size:10.5px;font-weight:700;color:${C.red};text-align:center;margin-top:2px}.legend i.round{border-radius:50%}.legend i.ring{border:2.5px solid ${C.navy};background:#fff}
+.legend i{display:inline-block;width:12px;height:12px}
+.chain{display:flex;align-items:stretch;gap:0;margin:4mm 0 0}
+.ch{flex:1;border:1px solid ${C.line};border-top:3px solid ${C.sea};border-radius:3px;padding:7px 7px 8px;background:#fff}
+.ch.amb{border-top-color:${C.gold};background:${C.cream}}
+.cn{font-size:10px;font-weight:600;color:${C.muted};letter-spacing:.02em}
+.ct{font:600 16px 'Source Serif 4',Georgia,serif;color:${C.navy};margin:1px 0 3px}
+.ch.amb .ct{color:${C.goldText}}
+.cd{font-size:10.5px;line-height:1.35;color:${C.ink}}
+.arr{display:flex;align-items:center;padding:0 2px;font-size:20px;color:${C.gold};font-weight:600}
+.fnd{margin:5px 0 0 calc(100%/7.6);border:1px solid ${C.line};border-left:3px solid ${C.navy};background:${C.soft};padding:6px 10px;font-size:11px;border-radius:3px}
+.lvt{width:100%;border-collapse:collapse;font-size:11.5px}
+.lvt th{text-align:left;font-size:10.5px;color:${C.muted};font-weight:600;padding:3px 8px;border-bottom:1px solid ${C.line}}
+.lvt td{padding:5px 8px;border-bottom:1px solid ${C.line};vertical-align:top}
+.lvt td:first-child{white-space:nowrap;width:118px}
+.lvt tr.rel td{background:${C.cream};border-top:1.5px dashed ${C.gold};border-bottom:1.5px dashed ${C.gold}}
+.lvn{display:inline-block;width:18px;height:18px;border-radius:50%;background:${C.navy};color:#fff;text-align:center;font-size:11px;line-height:18px;margin-right:7px;font-weight:600}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:11.5px}
+.keys>div{display:flex;gap:8px;align-items:flex-start}
+.sw{flex:0 0 34px;height:12px;margin-top:2px;display:inline-block}
+.sw.dash{height:0;border-top:2px dashed ${C.gold};margin-top:8px}
+.sw.txt{height:auto;margin-top:0;font-style:normal;font-size:10.5px;font-weight:700;color:${C.navy}}
+.sw.dots{height:auto;display:flex;gap:5px;margin-top:1px}.sw.dots i{display:inline-block;width:11px;height:11px;border-radius:50%;box-sizing:border-box}.sw.dots i.ring{background:#fff;border:2px solid ${C.navy}}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:5px 18px;font-size:11.5px}
+.guide>div{display:flex;gap:8px}.guide span{font-weight:700;color:${C.sea};min-width:18px}
+.mcols{column-count:2;column-gap:9mm;font-size:11.5px;line-height:1.45;margin-top:3mm}
+.mcols p{margin:0 0 7px;break-inside:avoid}.mcols b{color:${C.navy}}
+.cover{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;font-size:10.5px}
+.cc{border:1px solid ${C.line};border-top:3px solid ${C.sea};border-radius:3px;padding:6px 8px}
+.cc.res{border-top-color:${C.gold};background:${C.cream}}
+.cch{font-weight:700;color:${C.navy};font-size:11px;margin-bottom:3px}
+.cc ul{margin:0;padding-left:13px}.cc li{margin:0 0 2px;line-height:1.3}
+.flow{display:flex;justify-content:space-between;position:relative;margin:5mm 0 0;padding:16px 16px 14px;background:${C.navy};border-radius:3px}
+.flow:before{content:'';position:absolute;left:12%;right:12%;top:25px;height:1px;background:#6F879B}
+.flow>div{position:relative;flex:1;text-align:center;font-size:11px;font-weight:600;color:#fff}
+.flow i{display:block;width:10px;height:10px;border-radius:50%;background:${C.gold};margin:4px auto 8px}
+.flow i.big{width:16px;height:16px;margin:1px auto 5px;border:2px solid #fff}.legend i.dash{height:0;width:18px;border-top:1.5px dashed ${C.gold}}.sbx{font-size:10.5px;font-weight:700;color:${C.red};text-align:center;margin-top:2px}.legend i.round{border-radius:50%}.legend i.ring{border:2.5px solid ${C.navy};background:#fff}
 .dt{display:flex;flex-direction:column}.dtr{display:flex;align-items:center;gap:12px;height:34px;break-inside:avoid}
 .dtl{width:215px;flex:none;font-size:12.5px;line-height:1.25}.dtt{position:relative;flex:1;height:26px;margin:0 14px}
 .dtt:not(.axis)::before{content:'';position:absolute;left:0;right:0;top:12px;height:2px;background:${C.line}}
@@ -4350,6 +4428,416 @@ blockquote{margin:0;font:400 14px/1.45 'Source Serif 4',Georgia,serif}figcaption
 @media screen{body{background:#E9ECEF}.pg{margin:12px auto;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15)}}`;
   },
   /* Open the report in a new tab, ready to save as PDF */
+  open(b) {
+    const w = window.open('', '_blank');
+    if (!w) { UI.toast('Allow pop-ups for this page to open the report.'); return false; }
+    w.document.open(); w.document.write(this.html(b).replace('</body>', `<script>window.addEventListener('load',function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){window.print()},300)})})<\/script></body>`)); w.document.close();
+    return true;
+  }
+};
+
+/* Executive (consulting-style) AI readiness report: landscape 16:9 pages, storyline built from the scores by fixed rules.
+   Reuses RPT.insights for the numbers and RPTH.plans for readiness by kind of AI. */
+const RPTX = {
+  C: { navy: '#0C2236', teal: '#1F7470', gold: '#B8892B', goldText: '#7A5A12', ink: '#1B2733', muted: '#5E6E7D', line: '#DCE2E7', soft: '#F4F6F8', sand: '#F7F1E4', red: '#A8483A' },
+  HEAT: { 1: ['#A8483A', '#fff'], 2: ['#DDA27A', '#1B2733'], 3: ['#EDE6D3', '#1B2733'], 4: ['#9CC8C1', '#1B2733'], 5: ['#1F7470', '#fff'] },
+  SHORT: { 'P1.1': 'Use-case pipeline', 'P1.2': 'Value case & ROI', 'P1.3': 'Decision gates', 'P1.4': 'Sponsorship & funding', 'P2.1': 'Data inventory', 'P2.2': 'Data access', 'P2.3': 'Data quality', 'P2.4': 'Data rights & consent', 'P3.1': 'Data pipelines', 'P3.2': 'Labelling', 'P3.3': 'Unstructured data', 'P3.4': 'AI-ready platform', 'P4.1': 'AI talent', 'P4.2': 'Dev tools', 'P4.3': 'Build, buy, partner', 'P4.4': 'Experiment tracking', 'P5.1': 'Model testing', 'P5.2': 'KPI validation', 'P5.3': 'Responsible AI testing', 'P5.4': 'Release approval', 'P6.1': 'MLOps / LLMOps', 'P6.2': 'Monitoring & drift', 'P6.3': 'Adoption & change', 'P6.4': 'Value tracking', F1: 'AI governance', F2: 'Leadership & culture', F3: 'Delivery method', F4: 'Security for AI' },
+  /* plain names that read inside a sentence */
+  PLAIN: { 'P1.1': 'how ideas are chosen', 'P1.2': 'value cases', 'P1.3': 'decision gates', 'P1.4': 'the funding model', 'P2.1': 'knowing what data exists', 'P2.2': 'data access', 'P2.3': 'data quality', 'P2.4': 'data rights and consent', 'P3.1': 'data pipelines', 'P3.2': 'labelling', 'P3.3': 'unstructured data for generative AI', 'P3.4': 'the AI-ready data platform', 'P4.1': 'AI talent', 'P4.2': 'development tools', 'P4.3': 'build, buy or partner choices', 'P4.4': 'experiment tracking', 'P5.1': 'model testing', 'P5.2': 'business KPI validation', 'P5.3': 'responsible AI testing', 'P5.4': 'release approval', 'P6.1': 'deployment and MLOps', 'P6.2': 'monitoring', 'P6.3': 'adoption and change', 'P6.4': 'value tracking', F1: 'AI governance', F2: 'leadership and culture', F3: 'the delivery method', F4: 'security for AI' },
+  STG: { P1: ['Frame', 'Select & fund'], P2: ['Find', 'Know the data'], P3: ['Shape', 'Ready the data'], P4: ['Build', 'People & platforms'], P5: ['Prove', 'Validate'], P6: ['Run', 'Scale & run'], F: ['Foundations', 'Govern & secure'] },
+  QS: { P1: 'Can we pick the right AI problems and fund them?', P2: 'Do we know what data we have and may use?', P3: 'Can we make data AI-ready, repeatably?', P4: 'Do we have the people, platforms and partners?', P5: 'Can we prove it works, pays off and is safe?', P6: 'Can we run it, get it used and keep it accurate?' },
+  /* who owns each area: tech, biz or joint (both views needed) */
+  OWNER: { P1: 'biz', P2: 'tech', P3: 'tech', P4: 'tech', P5: 'joint', P6: 'joint', F1: 'tech', F2: 'biz', F3: 'joint', F4: 'tech' },
+  KIND: { anom: 'anomaly and risk detection', recog: 'document and image recognition', pred: 'forecasting', goal: 'optimisation and planning', hyper: 'personalisation', conv: 'generative AI assistants', auto: 'AI agents' },
+  SECTIONS: ['Summary', 'Approach', 'Diagnosis', 'Priorities', 'Plan', 'Evidence'],
+  WS: {
+    portfolio: { name: 'Portfolio and funding', owner: 'COO, with the AI lead', deliver: 'Score the AI pipeline on value and feasibility; charter the investment committee; fund through gates', measure: 'Share of AI spend tied to an approved value case', caps: ['P1.1', 'P1.3', 'P1.4'], short: 'a funded portfolio',
+      dec: ['Appoint one accountable executive for AI', 'and an AI investment committee that releases funding by stage, not by project.'],
+      bars: [[2, 5, 'Charter committee, name AI owner'], [5, 9, 'Score and rank the pipeline']], ms: [[5, 'Committee live'], [9, 'Funded portfolio']] },
+    value: { name: 'Value and validation', owner: 'CFO, with a business owner per use case', deliver: 'One value-case template; a validation gate with baseline and control; measure the first two pilots', measure: 'Pilots with a measured baseline', caps: ['P1.2', 'P5.1', 'P5.2', 'P6.4'], short: 'a validation gate',
+      dec: ['Adopt one value-case standard and a validation gate.', 'No AI initiative scales without a measured baseline and business KPI.'],
+      bars: [[2, 6, 'Value-case template and gate'], [6, 12, 'Measure two pilots against baseline']], ms: [[6, 'Gate in use']] },
+    guard: { name: 'Guardrails', owner: 'CIO and CISO, with legal', deliver: 'AI policy and risk tiers; responsible AI test checklist; approved tools and data controls', measure: 'Share of AI use cases risk-tiered', caps: ['F1', 'P5.3', 'F4', 'P2.4', 'P5.4'], short: 'minimum guardrails',
+      dec: ['Set minimum guardrails before generative AI or agents:', 'an AI policy, risk tiers, responsible AI tests and security controls.'],
+      bars: [[2, 8, 'AI policy, risk tiers, approved tools'], [8, 12, 'Responsible AI and security tests']], ms: [[8, 'Policy approved']] },
+    data: { name: 'Data readiness', owner: 'Head of data, with business data owners', deliver: 'Owners for priority data; rules for using it in AI; fix quality on the data the first use cases need', measure: 'Priority data sets with an owner and a quality score', caps: ['P2.1', 'P2.2', 'P2.3', 'P2.4', 'P3.1', 'P3.2', 'P3.3', 'P3.4'], short: 'AI-ready priority data',
+      dec: ['Name an owner for each key data set', 'and agree the rules for using it in AI.'],
+      bars: [[2, 6, 'Name data owners, agree AI use rules'], [6, 12, 'Catalogue and fix priority data']], ms: [[6, 'Owners named']] },
+    build: { name: 'Talent and platforms', owner: 'CIO or CTO, with HR', deliver: 'A build, buy or partner decision; core AI roles hired or contracted; a shared development platform', measure: 'Core AI roles filled', caps: ['P4.1', 'P4.2', 'P4.3', 'P4.4'], short: 'core AI talent and platforms',
+      dec: ['Decide what to build, buy or partner for,', 'and fund a small core AI team.'],
+      bars: [[2, 6, 'Build, buy or partner decision'], [6, 12, 'Core team and platform in place']], ms: [[6, 'Sourcing agreed']] },
+    run: { name: 'Production and adoption', owner: 'CIO, with business owners', deliver: 'A standard path to production with monitoring; an adoption plan for each live use case', measure: 'Use cases live with monitoring', caps: ['P6.1', 'P6.2', 'P6.3'], short: 'a path to production',
+      dec: ['Make one team accountable for AI in production,', 'from release to monitoring and adoption.'],
+      bars: [[2, 7, 'Production path and monitoring'], [7, 12, 'Adoption plan for live use cases']], ms: [[7, 'Path agreed']] }
+  },
+
+  e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); },
+  f1(v) { return v == null ? '—' : (Math.round(v * 10 + 1e-9) / 10).toFixed(1); },
+  words(k) { return ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][k] || String(k); },
+  cap(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; },
+  and(a, w = 'and') { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ` ${w} ` + a[a.length - 1]; },
+
+  /* ---------- everything the pages need, worked out once ---------- */
+  model(b) {
+    const I = RPT.insights(b), A = I.A, R = I.R || [], n = R.length, X = this;
+    const org = I.org || 'Your organisation', orgShort = org.length <= 32 ? org : 'Your organisation';
+    const PL = A.scored ? RPTH.plans(b, A, orgShort) : null;
+    const caps = {}; NAV.bgroups.forEach(g => A.groups[g.id].cs.forEach(x => { caps[x.cap.id] = { id: x.cap.id, g: g.id, n: x.cap.n, cur: x.cur, t: x.t, gap: x.gap || 0 }; }));
+    const roleName = r => (NAV.roles[r.respondent.role] || 'Unknown function');
+    const fnLow = r => roleName(r).split(' ').map(w => /^[A-Z][a-z]/.test(w) ? w.toLowerCase() : w).join(' ');
+    const side = r => r.respondent.role == null ? null : NAV.roleSide(r.respondent.role) || null;
+    Object.values(caps).forEach(c => { c.rs = R.filter(r => r.answers[c.id] && r.answers[c.id].l != null); c.lv = c.rs.map(r => r.answers[c.id].l); c.split = c.lv.length >= 2 && BASE.spreadOf(c.lv) >= 2; });
+    const order = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'F'], G = {}; order.forEach(id => { G[id] = { id, cur: A.groups[id].cur, ok: !!A.groups[id].ok, steps: A.groups[id].cs.reduce((s, x) => s + (x.gap || 0), 0) }; });
+    const totalSteps = order.reduce((s, id) => s + G[id].steps, 0);
+    const scored = Object.values(caps).filter(c => c.cur != null);
+    const single = scored.filter(c => c.rs.length === 1), multi = scored.filter(c => c.rs.length >= 2);
+    const singlePeople = [...new Set(single.map(c => c.rs[0]))];
+    const evidenceWho = singlePeople.length === 1 ? `the ${fnLow(singlePeople[0])} leader’s view` : 'a single leader’s view';
+    const thin = n > 0 && (single.length >= scored.length / 2 || I.people.some(p => p.k < NAV.bcaps.length / 2));
+    /* whose answers a set of capabilities rests on */
+    const tag = ids => {
+      const cs = ids.map(id => caps[id]).filter(c => c && c.cur != null);
+      if (!n || !cs.length) return null;
+      if (n === 1) return { cls: 'one', t: `${roleName(R[0])} leader only` };
+      if (cs.some(c => c.split)) return { cls: 'split', t: 'Leaders split' };
+      if (cs.every(c => c.rs.length === 1)) { const ppl = [...new Set(cs.map(c => c.rs[0]))]; return { cls: 'one', t: ppl.length === 1 ? `${roleName(ppl[0])} view only` : 'One view per capability' }; }
+      if (cs.every(c => c.rs.length >= 2)) return { cls: 'two', t: n === 2 ? 'Both leaders' : `${Math.min(...cs.map(c => c.rs.length))}+ leaders` };
+      return { cls: 'two', t: n === 2 ? 'Partly both leaders' : 'Partly several leaders' };
+    };
+    /* confidence in a message: how many stand behind it, whether their function owns the area, whether they agree on what is cited */
+    const confidence = (ids, cited) => {
+      const cs = ids.map(id => caps[id]).filter(c => c && c.cur != null); if (!n || !cs.length) return null;
+      const avg = cs.reduce((s, c) => s + c.rs.length, 0) / cs.length;
+      const own = this.OWNER[cs[0].g === 'F' ? cs[0].id : cs[0].g] || 'joint';
+      let lvl, why;
+      if (avg >= 3) { lvl = 2; why = `${Math.round(avg)} or more leaders rated these capabilities`; }
+      else if (avg >= 1.5) { lvl = 1; const both = cs.filter(c => c.rs.length >= 2 && !c.split); why = both.length ? `${n === 2 ? 'Both' : 'Several'} leaders rate ${this.and(both.slice(0, 2).map(c => this.PLAIN[c.id]))} ${both.length === 1 ? `at ${both[0].cur}` : 'alike'}` : 'More than one leader rated most of these capabilities'; }
+      else {
+        const ppl = [...new Set(cs.flatMap(c => c.rs))], p = ppl.length === 1 ? ppl[0] : null, sd = p ? side(p) : null, fn = p ? roleName(p) : 'One leader';
+        if (own === 'joint') { lvl = 0.5; why = `${fn} leader only; this area also needs the ${sd === 'tech' ? 'business' : 'technology'} view, which is missing`; }
+        else if (sd && sd === own) { lvl = 1; why = `${fn} leader’s view of capabilities ${sd === 'tech' ? 'technology' : 'the business'} owns: the most credible single source here`; }
+        else { lvl = 0; why = `${fn} leader only; this area sits mainly with ${own === 'tech' ? 'technology' : 'business'} leaders`; }
+      }
+      const sp = cs.filter(c => c.split);
+      if (sp.length) { const c = sp[0]; why += `; they disagree on ${this.PLAIN[c.id]} (${Math.min(...c.lv)} vs ${Math.max(...c.lv)})`; if ((cited || []).includes(c.id)) lvl = Math.max(0, lvl - 1); }
+      return { lvl, label: lvl >= 2 ? 'High' : lvl >= 1 ? 'Medium' : lvl > 0 ? 'Low to medium' : 'Low', why };
+    };
+
+    /* ---------- the storyline ---------- */
+    const ok = id => G[id].cur != null && G[id].ok, weak = id => G[id].cur != null && !G[id].ok;
+    const lows = (ids, max = 2) => { const cs = ids.map(id => caps[id]).filter(c => c.cur != null).sort((p, q) => p.cur - q.cur); if (!cs.length) return null; const v = cs[0].cur, at = cs.filter(c => c.cur === v).slice(0, max); return { v, cs: at, txt: `${this.and(at.map(c => this.PLAIN[c.id]))} score${at.length > 1 ? '' : 's'} ${v} of 5` }; };
+    const capsOf = g => Object.values(caps).filter(c => c.g === g).map(c => c.id);
+    const kinds = PL ? PL.list.map(p => ({ ...p, plain: this.KIND[p.id] || p.name.toLowerCase() })) : [];
+    const ready = kinds.filter(k => k.ready), notReady = kinds.filter(k => !k.ready);
+    const guardIds = ['F1', 'F4', 'P5.3'].filter(id => caps[id].cur != null && caps[id].gap > 0 && caps[id].cur <= 2);
+    const blocked = notReady.filter(k => k.caps.some(c => guardIds.includes((NAV.bcaps.find(x => x.n === c.n) || {}).id) && c.gap));
+    const weakest = Math.min(...order.slice(0, 6).filter(id => G[id].cur != null).map(id => G[id].cur));
+    const msgs = [];
+    const okStages = order.filter(ok);
+    if (okStages.length) {
+      const data = ok('P2') && ok('P3'), only = okStages.length === order.filter(id => G[id].cur != null).length ? '' : 'only ';
+      const top = okStages.flatMap(capsOf).map(id => caps[id]).filter(c => c.cur >= 4).sort((p, q) => q.cur - p.cur).slice(0, 2);
+      const LBL = { P1: 'choosing and funding AI', P2: 'finding data', P3: 'shaping data', P4: 'building AI', P5: 'proving AI works', P6: 'running AI', F: 'the foundations' };
+      const nm = this.and(okStages.map(id => LBL[id]));
+      const rated = order.filter(id => G[id].cur != null), notOk = rated.filter(id => !G[id].ok);
+      if (okStages.length >= 4) msgs.push({ key: 'strength', head: notOk.length ? `${this.cap(this.words(okStages.length))} of ${this.words(rated.length)} areas are reliable` : 'Every stage is reliable',
+        text: `${notOk.length ? `Only ${this.and(notOk.map(id => LBL[id]))} ${notOk.length > 1 ? 'are' : 'is'} not yet reliable. ` : ''}The reliable areas score ${this.f1(Math.min(...okStages.map(id => G[id].cur)))} or more.${top.length ? ` ${this.cap(this.and(top.map(c => this.PLAIN[c.id])))} reach${top.length > 1 ? '' : 'es'} ${top.every(c => c.cur === 5) ? 'the top level' : 'level 4 or above'}.` : ''}`, ids: okStages.flatMap(capsOf), cited: top.map(c => c.id) });
+      else msgs.push({ key: 'strength', head: data && okStages.length === 2 ? 'Data is ready' : `${this.cap(nm)} ${okStages.length > 1 || id0(okStages) ? 'are' : 'is'} reliable`,
+        text: `${data && okStages.length === 2 ? `Finding and shaping data are the ${only}reliable stages (${this.f1(G.P2.cur) === this.f1(G.P3.cur) ? 'both ' + this.f1(G.P2.cur) : this.f1(G.P2.cur) + ' and ' + this.f1(G.P3.cur)} of 5)` : `${this.cap(nm)} ${okStages.length > 1 ? `are the ${only}reliable stages` : `is the ${only}reliable stage`} (${this.and(okStages.map(id => this.f1(G[id].cur)))} of 5)`}.${top.length ? ` ${this.cap(this.and(top.map(c => this.PLAIN[c.id])))} reach${top.length > 1 ? '' : 'es'} ${top.every(c => c.cur === 5) ? 'the top level' : 'level 4 or above'}.` : ''}`,
+        ids: okStages.flatMap(capsOf), cited: top.map(c => c.id) });
+    }
+    function id0(a) { return a.length === 1 && a[0] === 'F'; }
+    if (weak('P1')) { const l = lows(capsOf('P1')), sp = capsOf('P1').map(id => caps[id]).find(c => c.split);
+      msgs.push({ key: 'front', head: 'The front door is weak', text: `${G.P1.cur < 2.5 ? 'There is no discipline for choosing and funding AI' : 'Choosing and funding AI is not yet disciplined'}: ${l.txt}.${sp ? ` The ${n === 2 ? 'two leaders' : 'leaders'} disagree on ${this.PLAIN[sp.id]} (${Math.min(...sp.lv)} vs ${Math.max(...sp.lv)}).` : ''}`, ids: capsOf('P1'), cited: l.cs.map(c => c.id) }); }
+    if (weak('P5')) { const l = lows(capsOf('P5'), 1), ties = order.slice(0, 6).filter(id => id !== 'P5' && G[id].cur != null && this.f1(G[id].cur) === this.f1(G.P5.cur));
+      const isW = this.f1(G.P5.cur) === this.f1(weakest), big = order.every(id => G[id].steps <= G.P5.steps);
+      msgs.push({ key: 'prove', head: G.P5.cur < 2.5 ? 'Nothing is proven before it scales' : 'Validation is not yet reliable', text: `Validation is${isW ? (ties.length >= 2 ? ' one of the weakest stages' : ties.length ? `, with ${this.and(ties.map(id => this.STG[id][0]))}, the weakest stage` : ' the weakest stage') : ' not yet reliable'} (${this.f1(G.P5.cur)} of 5)${big && G.P5.steps ? ` and the largest gap to the goal: ${G.P5.steps} of ${totalSteps} steps` : ''}. ${this.cap(l.txt)}.`, ids: capsOf('P5'), cited: l.cs.map(c => c.id) }); }
+    if (guardIds.length) { const l = lows(guardIds, 2);
+      msgs.push({ key: 'guard', head: l.v <= 1 ? 'Guardrails are missing' : 'Guardrails are thin', text: `${this.cap(l.cs.length > 1 ? l.txt.replace(' score ', ' both score ') : l.txt)}${blocked.length ? `, which rules out ${this.and(blocked.slice().sort((p, q) => q.steps - p.steps).slice(0, 2).map(k => k.plain))} for now` : ''}. ${ready.length ? `Only ${this.and(ready.map(k => k.plain))} ${ready.length > 1 ? 'are' : 'is'} ready to run at scale.` : kinds.length ? 'No planned kind of AI is ready to run at scale.' : ''}`.trim(), ids: guardIds, cited: l.cs.map(c => c.id) }); }
+    if (weak('P2') || weak('P3')) { const ids = [...(weak('P2') ? capsOf('P2') : []), ...(weak('P3') ? capsOf('P3') : [])], l = lows(ids);
+      msgs.push({ key: 'data', head: 'Data is not yet AI-ready', text: `${this.cap(l.txt)}. Without reliable data, every later stage is held back.`, ids, cited: l.cs.map(c => c.id) }); }
+    if (weak('P4')) { const l = lows(capsOf('P4')); msgs.push({ key: 'build', head: 'Build capacity is thin', text: `${this.cap(l.txt)}: AI work depends on a few people and ad hoc tools.`, ids: capsOf('P4'), cited: l.cs.map(c => c.id) }); }
+    if (weak('P6')) { const l = lows(capsOf('P6')); msgs.push({ key: 'run', head: 'AI cannot yet be run at scale', text: `${this.cap(l.txt)}, so successful pilots struggle to become everyday tools.`, ids: capsOf('P6'), cited: l.cs.map(c => c.id) }); }
+    const key4 = msgs.slice(0, 4);
+
+    /* governing thought */
+    const STR = { data: 'the data foundations to pursue AI', P1: 'a clear way to choose and fund AI', P4: 'the people and platforms to build AI', P5: 'a way to prove AI works', P6: 'the ability to run AI in production', F: 'sound governance and leadership for AI' };
+    const strengths = []; if (ok('P2') && ok('P3')) strengths.push(STR.data); ['P1', 'P4', 'P5', 'P6', 'F'].forEach(id => { if (ok(id)) strengths.push(STR[id]); });
+    const verbs = [...(weak('P1') ? ['select', 'fund'] : []), ...(weak('P5') ? ['validate'] : []), ...(weak('P6') ? ['scale'] : [])];
+    const gaps = verbs.length ? [`a disciplined mechanism to ${this.and(verbs)} it`] : [...(weak('P4') ? ['the people and platforms to build it'] : []), ...(guardIds.length || weak('F') ? ['the guardrails to scale it safely'] : []), ...(weak('P2') || weak('P3') ? ['AI-ready data'] : [])];
+    const thought = !A.scored ? `${orgShort} has not been assessed yet` : strengths.length && gaps.length ? `${orgShort} has ${this.and(strengths.slice(0, 2))}, but lacks ${this.and(gaps)}` : gaps.length ? `${orgShort} is not yet ready to pursue AI at scale: it lacks ${this.and(gaps)}` : `${orgShort} has a reliable AI delivery engine${A.gapCount ? `; the task now is to raise it to what “${I.amb ? I.amb.name : 'its goal'}” needs` : ` that already meets what “${I.amb ? I.amb.name : 'its goal'}” needs`}`;
+    const coverTitle = !gaps.length ? 'Scaling a reliable AI engine' : ok('P2') && ok('P3') && verbs.length ? 'From data foundations to a disciplined AI engine' : verbs.length ? 'Building a disciplined AI engine' : 'Closing the gaps that hold AI back';
+    const coverSub = verbs.length ? `How ${orgShort} can ${this.and(verbs)} AI initiatives` : `How ${orgShort} can take AI from pilots to production`;
+
+    /* implication */
+    const oc = id => R.map(r => r.outcomes && r.outcomes[id] && r.outcomes[id].v != null && !r.outcomes[id].dk ? { r, v: r.outcomes[id].v } : null).filter(Boolean);
+    const val = oc('o3'), whoV = val.length === 1 ? `The ${fnLow(val[0].r)} leader reports` : val.length ? 'Leaders report' : null;
+    const valTxt = !val.length ? '' : val.every(x => x.v <= 1) ? `${whoV} no measured business value from AI yet` : val.some(x => x.v >= 3) ? `${whoV} significant, measured value from AI in places` : `${whoV} some measured value from AI, still small`;
+    const implication = (weak('P1') || weak('P5') || weak('P6')) ? `AI spend risks staying in pilots.${valTxt ? ` ${valTxt}` : ''}${weak('P1') && (weak('P5') || weak('P6')) ? `${valTxt ? ', and' : ' And'} the leadership team has no agreed way to decide which AI bets to fund, prove and scale` : ''}.`.replace('..', '.') : valTxt ? `${valTxt}.` : '';
+
+    /* workstreams and decisions */
+    const has = ids => ids.some(id => caps[id] && caps[id].gap > 0);
+    const trig = { portfolio: weak('P1'), value: has(['P1.2', 'P5.1', 'P5.2']), guard: guardIds.length > 0 || has(['F1', 'F4', 'P5.3']), data: weak('P2') || weak('P3'), build: weak('P4'), run: weak('P6') };
+    const wsKeys = Object.keys(trig).filter(k => trig[k]).slice(0, 3);
+    const light = ready[0] || notReady.find(k => k.verdict === 'Closest to ready') || null;
+    const ws = wsKeys.map(k => ({ key: k, ...this.WS[k], fixes: this.WS[k].caps.filter(id => caps[id] && caps[id].gap > 0).map(id => this.SHORT[id]) }));
+    if (light) {
+      const lc = light.caps.filter(c => c.gap).map(c => c.n);
+      ws.push({ key: 'light', name: 'Lighthouse use case', owner: 'CIO, with the business sponsor', deliver: light.ready ? `Take ${light.plain}, the ${ready.length > 1 ? 'most valuable' : 'one'} ready kind of AI, through the new gates to production` : `Close the gaps for ${light.plain}, the kind of AI closest to ready, and take it to a go or no-go decision`, measure: light.ready ? 'First AI use case live and monitored' : 'Go or no-go decision by week 12', short: light.ready ? 'one AI use case taken to production' : `${light.plain} brought to a go or no-go decision`,
+        fixes: lc.length ? lc.map(nm => this.SHORT[(NAV.bcaps.find(x => x.n === nm) || {}).id] || nm) : ['Deployment and MLOps', 'monitoring'],
+        bars: light.ready ? [[4, 8, `${this.cap(light.plain)}: value case and gate`], [8, 12, 'Release to production']] : [[4, 9, 'Close its capability gaps'], [9, 12, 'Validation and go or no-go']], ms: [[12, light.ready ? 'Live and monitored' : 'Go or no-go']] });
+    }
+    const decisions = ws.filter(w => w.dec).slice(0, 3).map(w => w.dec);
+    const recTitle = !A.gapCount ? 'Keep the engine running and scale what works' : (weak('P1') || weak('P5')) ? 'Install an AI investment mechanism within 90 days' : trig.data ? 'Make priority data AI-ready within 90 days' : trig.guard ? 'Put minimum AI guardrails in place within 90 days' : (weak('P4') || weak('P6')) ? 'Build the capacity to take AI to production within 90 days' : 'Raise the AI engine to the goal within 90 days';
+    const parts = [decisions.length ? `${this.words(decisions.length)} leadership decision${decisions.length === 1 ? '' : 's'}` : '', `${this.words(ws.length)} accountable workstream${ws.length === 1 ? '' : 's'}`].filter(Boolean);
+    const recText = ws.length ? `${this.cap(parts.join(' and '))}: ${this.and(ws.map(w => w.short))}.` : 'Keep the current mechanism and lift the remaining capabilities to the goal.';
+
+    /* prioritisation */
+    const kindDep = {}; kinds.forEach(k => k.caps.forEach(c => { if (c.gap) { const id = (NAV.bcaps.find(x => x.n === c.n) || {}).id; if (id) kindDep[id] = (kindDep[id] || 0) + 1; } }));
+    const breadth = c => (c.g === 'P1' || c.g === 'F') ? 0 : (kindDep[c.id] || 0) >= 2 ? 1 : 2;
+    const gapCaps = scored.filter(c => c.gap > 0);
+    const cell = {}; gapCaps.forEach(c => { const k = breadth(c) + ':' + Math.min(c.gap, 3); (cell[k] = cell[k] || []).push(c); });
+    const fixFirst = gapCaps.filter(c => breadth(c) <= 1 && c.gap >= 2);
+
+    return { b, I, A, R, n, org, orgShort, PL, caps, G, order, totalSteps, scored, single, multi, thin, evidenceWho, tag, confidence, msgs: key4, thought, coverTitle, coverSub, implication, ws, decisions, recTitle, recText, kinds, ready, notReady, cell, fixFirst, roleName, side, light };
+  },
+
+  /* ---------- page furniture ---------- */
+  page(M, section, title, body, no, note) {
+    const e = this.e, C = this.C;
+    return `<section class="sl">${section ? `<div class="trk">${this.SECTIONS.map(s => `<span class="${s === section ? 'on' : ''}">${s}</span>`).join('')}</div>` : ''}${title ? `<h2 class="ttl${title.length > 150 ? ' xl' : title.length > 115 ? ' l' : ''}">${e(title)}</h2>` : ''}<div class="bd">${body}</div><div class="ftr"><span>${e(note || this.source(M))}</span><span class="nw"><b>Enterprise AI Navigator</b>  |  ${e(M.orgShort)}  |  Confidential  |  ${no}</span></div></section>`;
+  },
+  source(M) {
+    const d = new Date(M.b.meta.date || Date.now()).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    if (!M.n) return `Source: Enterprise AI Navigator assessment, ${d}. Scores entered by an assessor.`;
+    const P = M.I.people.slice().sort((p, q) => q.k - p.k);
+    return `Source: Enterprise AI Navigator assessment, ${d}. ` + (P.length <= 4 ? `${this.cap(this.words(P.length))} leader${P.length > 1 ? 's' : ''} answered: ${this.and(P.map(p => `${p.role || 'function not given'} (${p.k === 28 ? 'all 28 questions' : p.k + ' of 28'})`))}.` : `${P.length} leaders answered, from ${this.and([...new Set(P.map(p => p.role).filter(Boolean))].slice(0, 6))}.`);
+  },
+  ev(t) { return t ? `<span class="ev ${t.cls}">${this.e(t.t)}</span>` : ''; },
+
+  /* ---------- pages ---------- */
+  cover(M) {
+    const e = this.e, C = this.C, d = new Date(M.b.meta.date || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    const nodes = [['Goal', M.I.amb ? M.I.amb.name : 'Not set', null], ...['P1', 'P2', 'P3', 'P4', 'P5', 'P6'].map(id => [this.STG[id][0], this.STG[id][1], M.G[id].cur == null ? undefined : M.G[id].ok])];
+    const chain = nodes.map(([a, s, ok], i) => `${i ? '<div class="cl"></div>' : ''}<div class="cn"><i class="${ok === null ? 'g' : ok ? 'k' : ''}"></i><b>${e(a)}</b><span>${e(s)}</span></div>`).join('');
+    return `<section class="sl cover"><div class="cbar"></div><div class="ctop"><div class="kick">Enterprise AI Navigator  |  AI readiness review</div><h1>${e(M.coverTitle)}</h1><p>${e(M.coverSub)}</p></div>
+      <div class="chain">${chain}</div>
+      <div class="cfoot"><div><b>Prepared for the CEO and leadership team</b><br>${e(M.org)}  |  Discussion document  |  ${e(d)}</div><div class="ckey"><span><i class="k"></i> Reliable today</span><span><i></i> Not yet</span></div><div class="r">${M.n ? `Based on answers from ${this.words(M.n)} leader${M.n > 1 ? 's' : ''}.<br>` : ''}${M.thin ? 'Findings to be confirmed with the wider business.<br>' : ''}<b>Confidential</b></div></div></section>`;
+  },
+  summary(M) {
+    const e = this.e;
+    const rows = M.msgs.map((m, i) => `<div class="msg"><div class="mn">${i + 1}</div><div><b>${e(m.head)}</b><p>${e(m.text)}</p></div><div class="mt">${this.ev(M.tag(m.cited && m.cited.length ? m.ids : m.ids))}</div></div>`).join('');
+    const firm = !M.n ? 'Scores were entered by an assessor and have not been checked with leaders.' : M.thin ? `${M.single.length === M.scored.length ? `All ${M.scored.length}` : `${M.single.length} of the ${M.scored.length}`} capability scores reflect ${M.evidenceWho} alone. Treat this as a well-founded hypothesis, and confirm it with ${M.single.length && M.side(M.single[0].rs[0]) === 'tech' ? 'business leaders' : 'more leaders'} before committing budget.` : M.single.length ? `${M.single.length} of the ${M.scored.length} capability scores rest on one view. Confirm them before committing budget.` : 'Every capability was rated by more than one leader, so the findings are a sound basis for decisions.';
+    return this.page(M, 'Summary', M.thought, `<div class="g2s"><div>${rows}<div class="rule"></div>${M.implication ? `<div class="impl"><i></i><p><b>What it means for the business:</b> ${e(M.implication)}</p></div>` : ''}</div>
+      <div class="side"><div class="rec"><div class="kick">What we recommend</div><h3>${e(M.recTitle)}</h3><p>${e(M.recText)}</p></div><div class="firm"><div class="kick">How firm is this?</div><p>${e(firm)}</p></div></div></div>`, 2);
+  },
+  reading(M) {
+    const e = this.e, ex = NAV.bq && NAV.bq['P1.1'];
+    const chain = `<div class="rc gold"><small>Start</small><b>Goal</b><span>What leaders want AI to achieve. Here: “${e(M.I.amb ? M.I.amb.name : 'not set')}”</span></div>` + ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'].map(id => `<div class="ra">›</div><div class="rc"><small>Stage ${id.slice(1)}</small><b>${this.STG[id][0]}</b><span>${e(this.QS[id])}</span></div>`).join('');
+    const lv = NAV.levels.slice().reverse().map(L => `<div class="lr${L.n === 3 ? ' rel' : ''}"><div><i>${L.n}</i><b>${e(L.name)}</b></div><div>${e(L.d)}</div>${ex ? `<div class="mu">${e(ex.o[L.n - 1])}</div>` : ''}</div>`).join('');
+    const keys = [['<i class="sw" style="background:#1F7470"></i>', 'Reliable stage: capabilities average about 3, none below 2'], ['<i class="sw" style="background:#A8483A"></i>', 'Not reliable yet: work tends to stall here'], ['<i class="sw dash"></i>', 'The reliable level, 3'], ['<i class="sw solid"></i>', 'What the goal needs'], ['<b>2→4</b>', 'Today → needed. From 2 to 4 is two steps'], [this.ev({ cls: 'one', t: 'IT view only' }), 'Whose answers a finding rests on']];
+    return this.page(M, 'Approach', 'The review follows AI work from the goal through six stages; a stage that is not reliable holds back every stage after it',
+      `<div class="rchain">${chain}</div><div class="fnd"><b>Foundations</b> sit under every stage: AI governance, leadership and culture, a delivery method, and security for AI.</div>
+      <div class="g2r"><div><div class="lab">What the levels mean${ex ? ', with one question as an example' : ''}</div><div class="lr hd"><div>Level</div><div>In general</div>${ex ? `<div>${e(ex.q)}</div>` : ''}</div>${lv}</div>
+      <div><div class="lab">Reading the charts</div>${keys.map(([a, b]) => `<div class="kr"><div>${a}</div><div>${e(b)}</div></div>`).join('')}</div></div>`, 3, 'Levels 1 to 5 apply to every one of the 28 capabilities. Each question has its own five statements, written for that capability.');
+  },
+  method(M) {
+    const e = this.e, P = M.I.people;
+    const who = !M.n ? 'Scores were entered by an assessor, not collected from leaders.' : `${this.cap(this.words(M.n))} leader${M.n > 1 ? 's' : ''}${P.length <= 3 ? `: ${this.and(P.map(p => `${p.role || 'function not given'} answered ${p.k === 28 ? 'all 28 questions' : p.k + ' of 28'}`))}` : `, from ${this.and([...new Set(P.map(p => p.role).filter(Boolean))].slice(0, 5))}`}. Answers are grouped by work email domain into one organisation.`;
+    const items = [['Questionnaire', '28 questions, four per stage and four for the foundations, each with five statements from 1 to 5 plus “Don’t know”. Leaders also set the goal, the kinds of AI planned, and five questions on results.'], ['Who answered', who],
+      ['Scoring', 'Each capability takes the middle answer of the leaders who rated it, rounded down. “Don’t know” and blank answers are left out. A stage is the average of its four capabilities.'], ['Reliable stages', 'A stage is reliable at an average of about 3 with none below 2. The first stage that is not reliable is where work gets stuck.'],
+      ['Readiness score', 'The average of the six stages out of 100, held to one step above the weakest, so one strong area cannot hide a weak one.'], ['Targets', 'Set by the goal the leaders chose, one step higher where a planned kind of AI depends on the capability.'],
+      ['Priorities', 'Gaps are ranked by size and by breadth of impact: how many planned kinds of AI depend on them. Frame and foundations affect every initiative.'], ['Confidence', 'Each message is rated by how many leaders stand behind it, whether their function owns that area, and whether they agree.'],
+      ['Fixed rules, then review', 'Findings follow fixed rules, so the same answers give the same report. Recommendations are proposals the team reviews before release.'], ['Confidentiality', 'Individual answers are never published. Comments are shown by function. Only the participating organisation receives its report.']];
+    const cards = M.order.map(g => `<div class="cv"><b>${g === 'F' ? 'Foundations' : `Stage ${g.slice(1)} · ${this.STG[g][0]}`}</b><ul>${NAV.bcaps.filter(c => c.g === g).map(c => `<li>${e(this.SHORT[c.id])}</li>`).join('')}</ul></div>`).join('') + '<div class="cv res"><b>Results so far</b><ul><li>Use cases live</li><li>Pilots reaching production</li><li>Measured business value</li><li>AI share of IT budget</li><li>Use of AI agents</li></ul></div>';
+    const flow = ['Leaders answer online', 'Answers combined by organisation', 'Scored by fixed rules', 'Reviewed by the team', 'Report shared'];
+    return this.page(M, 'Approach', 'Findings come from leaders’ answers to 28 questions, scored by fixed rules and reviewed before release',
+      `<div class="g2m"><div class="mcol">${items.map(([h, t]) => `<p><b>${e(h)}.</b> ${e(t)}</p>`).join('')}</div><div><div class="lab">What the questionnaire covers</div><div class="cvg">${cards}</div></div></div>
+      <div class="flow"><div class="fl"></div>${flow.map((f, i) => `<div><span><i class="${i === 0 || i === flow.length - 1 ? 'big' : ''}"></i></span>${e(f)}</div>`).join('')}</div>`, 4);
+  },
+  dashboard(M, no) {
+    const e = this.e, C = this.C, H = 300, y = v => H - (v - 1) / 4 * H, A = M.A;
+    const tg = g => { const cs = Object.values(M.caps).filter(c => c.g === g && c.t != null); return cs.length ? cs.reduce((s, c) => s + c.t, 0) / cs.length : null; };
+    let svg = [1, 2, 3, 4, 5].map(v => `<line x1="22" x2="676" y1="${y(v)}" y2="${y(v)}" stroke="${C.line}"/><text x="14" y="${y(v) + 4}" text-anchor="end" font-size="10.5" fill="${C.muted}">${v}</text>`).join('') + `<line x1="22" x2="676" y1="${y(3)}" y2="${y(3)}" stroke="${C.gold}" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+    M.order.forEach((g, i) => { const cur = M.G[g].cur, x = 40 + i * 92, col = M.G[g].ok ? C.teal : C.red, t = tg(g);
+      if (cur != null) svg += `<rect x="${x}" y="${y(cur)}" width="46" height="${Math.max(2, H - y(cur))}" fill="${col}"/><text x="${x + 23}" y="${y(cur) - 8}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${this.f1(cur)}</text>`;
+      else svg += `<text x="${x + 23}" y="${H - 8}" text-anchor="middle" font-size="12" fill="${C.muted}">—</text>`;
+      if (t != null) svg += `<line x1="${x - 6}" x2="${x + 52}" y1="${y(t)}" y2="${y(t)}" stroke="${C.navy}" stroke-width="2.5"/>`;
+      svg += `<text x="${x + 23}" y="${H + 20}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${C.navy}">${this.STG[g][0]}</text><text x="${x + 23}" y="${H + 36}" text-anchor="middle" font-size="10.5" fill="${C.muted}">${this.STG[g][1]}</text>`; });
+    const okN = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'].filter(id => M.G[id].ok);
+    const kp = [[A.index == null ? '—' : Math.round(A.index), 'out of 100', 'AI readiness score'], [`${okN.length} of 6`, 'stages', okN.length ? `reliable today: ${this.and(okN.map(id => this.STG[id][0]))}` : 'reliable today'], [`${A.gapCount} of ${A.scored < 28 ? A.scored : 28}`, 'capabilities', `below what the goal${M.I.amb ? ` “${M.I.amb.name}”` : ''} needs`]];
+    if (M.kinds.length) kp.push([`${M.ready.length} of ${M.kinds.length}`, 'kinds of AI', 'could run safely at scale today']);
+    const strong = M.order.filter(id => id !== 'F' && M.G[id].ok), verbsW = [...(!M.G.P1.ok ? ['select'] : []), ...(!M.G.P4.ok ? ['build'] : []), ...(!M.G.P5.ok ? ['validate'] : []), ...(!M.G.P6.ok ? ['scale'] : [])];
+    const dataOK = M.G.P2.ok && M.G.P3.ok && strong.length === 2;
+    const title = !strong.length ? `No stage of AI delivery is reliable yet; work stalls from ${this.STG['P' + (A.stall || 1)][0]} onwards` : !verbsW.length ? `${this.cap(this.and(strong.map(id => this.STG[id][0])))} ${strong.length > 1 ? 'are' : 'is'} reliable; the remaining gaps sit in the foundations` : `${dataOK ? 'The data stages are' : `${this.and(strong.map(id => this.STG[id][0]))} ${strong.length > 1 ? 'are' : 'is'}`} reliable; the stages that ${this.and(verbsW)} AI are not`;
+    return this.page(M, 'Diagnosis', title, `<div class="g2d"><div>${kp.map((k, i) => `<div class="kpi${i ? '' : ' first'}"><div class="kv">${e(k[0])} <span>${e(k[1])}</span></div><p>${e(k[2])}</p></div>`).join('')}</div>
+      <div><div class="lab">Maturity by stage today (bars) against what the goal needs (dark line), 1 to 5</div><svg width="700" height="${H + 50}" viewBox="-20 -14 720 ${H + 64}" font-family="Inter,Arial">${svg}</svg>
+      <div class="lg"><span><i style="background:${C.teal}"></i> Reliable</span><span><i style="background:${C.red}"></i> Not reliable yet</span><span><i class="dash"></i> Reliable level (3, none below 2)</span><span><i class="solid"></i> Needed for the goal</span></div></div></div>`, no, this.source(M) + ' A stage is reliable when its capabilities average about 3, with none below 2.');
+  },
+  heatmap(M, no) {
+    const e = this.e, C = this.C, markMulti = M.n >= 2 && M.multi.length <= M.single.length;
+    const cols = M.order.map(g => `<div><div class="hh"><b>${this.STG[g][0]}</b><span>${this.STG[g][1]}  |  ${this.f1(M.G[g].cur)}</span></div>${Object.values(M.caps).filter(c => c.g === g).map(c => { const [bg, fg] = c.cur == null ? ['#F1F3F5', C.muted] : this.HEAT[c.cur];
+      const mk = !M.n ? '' : markMulti ? (c.rs.length >= 2 ? '◆◆' : '') : (c.rs.length === 1 ? '1 view' : '');
+      return `<div class="hc${c.gap >= 2 ? ' big' : ''}" style="background:${bg};color:${fg}">${mk ? `<em>${mk}</em>` : ''}<b>${e(this.SHORT[c.id])}</b><div><span>${c.cur == null ? '—' : c.cur}</span><small>${c.cur == null ? 'not rated' : c.gap ? `needs ${c.t}` : 'at target'}</small></div></div>`; }).join('')}</div>`).join('');
+    const AREA = { P1: 'funding', P2: 'data', P3: 'data', P4: 'build capacity', P5: 'validation', P6: 'running AI', F: 'guardrails' };
+    const ranked = M.order.filter(g => M.G[g].steps > 0).sort((p, q) => M.G[q].steps - M.G[p].steps), areas = [...new Set(ranked.map(g => AREA[g]))].slice(0, 3);
+    const title = !areas.length ? 'Every capability is at or above what the goal needs' : `Weakness concentrates in ${this.and(areas)}${!areas.includes('data') && M.G.P2.ok && M.G.P3.ok ? ', not in data' : ''}`;
+    return this.page(M, 'Diagnosis', title, `<div class="hm">${cols}</div><div class="lg" style="margin-top:12px"><span>Level today ${[1, 2, 3, 4, 5].map(k => `<i style="background:${this.HEAT[k][0]};width:16px"></i>${k}`).join(' ')}</span><span><i class="ol"></i> Two or more steps below the goal</span>${M.n >= 2 ? `<span><b>${markMulti ? '◆◆' : '1 view'}</b> ${markMulti ? 'Rated by more than one leader; all others by one leader only' : 'Rated by one leader only'}</span>` : ''}</div>`, no);
+  },
+  kindsPage(M, no) {
+    const e = this.e, C = this.C;
+    const rows = M.kinds.map(p => { const col = p.ready ? C.teal : p.verdict === 'Closest to ready' ? C.gold : C.red, bl = p.caps.filter(c => c.gap); return `<div class="kr2"><b>${e(p.name)}</b><div><i style="background:${col}"></i><b style="color:${col}">${e(p.verdict)}</b></div><div class="kv2">${p.steps}<span> steps</span></div><div>${e(bl.length ? bl.map(c => `${c.n} (${c.cur}→${c.t})`).join(', ') : 'No gaps on the capabilities it depends on')}</div></div>`; }).join('');
+    const far = M.notReady.slice().sort((p, q) => q.steps - p.steps), maxS = far.length ? far[0].steps : 0, furthest = far.filter(k => k.steps === maxS).slice(0, 2).map(k => k.plain);
+    const title = M.ready.length ? `${M.ready.length === 1 ? 'Only ' : ''}${this.and(M.ready.map(k => k.plain))} could run safely at scale today${furthest.length ? `; ${this.and(furthest)} ${furthest.length > 1 ? 'are' : 'is'} furthest away` : ''}` : `No planned kind of AI could run safely at scale yet; ${M.notReady[0] ? M.notReady[0].plain + ' is closest' : ''}`;
+    return this.page(M, 'Diagnosis', this.cap(title), `<div class="kr2 hd"><div>Kind of AI the leaders plan to use</div><div>Verdict</div><div>Gap</div><div>What holds it back (today → needed)</div></div>${rows}<div class="rule"></div><p class="mu" style="font-size:12px;margin-top:12px;max-width:900px">Steps are levels still to climb on the capabilities each kind of AI depends on.</p>`, no);
+  },
+  priorities(M, no) {
+    const e = this.e, C = this.C, hasK = M.kinds.length > 0;
+    const rl = ['Affects every AI initiative<small>Frame and foundations</small>', hasK ? 'Holds back 2 or more kinds of AI' : '', hasK ? 'Holds back 0 or 1 kind of AI' : 'Other capabilities'];
+    let mx = '<div></div>' + [1, 2, 3].map(g => `<div class="lab c">${g} step${g > 1 ? 's' : ''} below goal</div>`).join('');
+    [0, 1, 2].forEach(r => { if (!hasK && r === 1) return; mx += `<div class="pr">${rl[r]}</div>` + [1, 2, 3].map(g => { const hot = r <= 1 && g >= 2; return `<div class="pc${hot ? ' hot' : ''}">${(M.cell[r + ':' + g] || []).map(c => `<div class="chip" style="border-left-color:${this.HEAT[c.cur][0]}"><span>${e(this.SHORT[c.id])}</span><span class="mu">${c.cur}→${c.t}${M.n >= 2 && c.rs.length >= 2 ? ' ◆◆' : ''}</span></div>`).join('')}</div>`; }).join(''); });
+    const k = M.fixFirst.length, title = k ? `${this.cap(this.words(k))} capabilit${k === 1 ? 'y combines' : 'ies combine'} wide impact with gaps of two steps or more, and should be fixed first` : 'No capability combines wide impact with a large gap; close the remaining gaps in lifecycle order';
+    const maxN = Math.max(0, ...Object.values(M.cell).map(a => a.length)), dense = maxN > 5;
+    return this.page(M, 'Priorities', title, `<div class="pm${dense ? ' dense' : ''}${maxN > 8 ? ' xdense' : ''}">${mx}</div><div class="lg" style="margin-top:${dense ? 8 : 12}px"><span><i class="hotk"></i> Fix first: wide impact and a gap of two steps or more</span><span>Chip edge colour shows today’s level; “2→4” is today → needed</span>${M.n >= 2 ? '<span><b>◆◆</b> Rated by more than one leader</span>' : ''}</div>`, no, this.source(M) + (hasK ? ' Breadth of impact counts the planned kinds of AI that depend on each capability; Frame and foundations affect them all.' : ''));
+  },
+  decisionsPage(M, no) {
+    const e = this.e;
+    const dh = M.decisions.map((d, i) => `<div class="dc"><i>${i + 1}</i><p><b>${e(d[0])}</b> ${e(d[1])}</p></div>`).join('');
+    const wh = `<div class="wr hd"><div>Workstream</div><div>Accountable</div><div>Delivers in 90 days</div><div>Measure of success</div></div>` + M.ws.map(w => `<div class="wr"><div><b>${e(w.name)}</b><small>Fixes: ${e(w.fixes.slice(0, 3).join(', '))}</small></div><div>${e(w.owner)}</div><div>${e(w.deliver)}</div><div>${e(w.measure)}</div></div>`).join('');
+    const title = !M.decisions.length ? `${this.cap(this.words(M.ws.length))} accountable workstream${M.ws.length === 1 ? '' : 's'} would take the next step` : `${this.cap(this.words(M.decisions.length))} leadership decision${M.decisions.length === 1 ? '' : 's'} and ${this.words(M.ws.length)} accountable workstream${M.ws.length === 1 ? '' : 's'} would ${M.G.P1.ok && M.G.P5.ok ? 'close the remaining gaps' : 'install the missing mechanism'}`;
+    return this.page(M, 'Plan', title, `<div class="g2p"><div class="decs"><div class="lab">Decisions for the leadership team</div>${dh || '<p class="mu" style="font-size:12.5px;line-height:1.5">No new decisions are needed: the mechanism is in place. Keep funding through it and review progress each quarter.</p>'}${M.thin ? '<p class="mu dnote">Before committing budget: ask the leaders who have not answered, or answered only part, to complete the questionnaire, so the plan rests on more than one view.</p>' : ''}</div><div>${wh}<div class="rule"></div></div></div>`, no, this.source(M) + ' Owners are suggested roles; the leadership team assigns named individuals.');
+  },
+  roadmap(M, no) {
+    const e = this.e, W = 12, LW = 190, PX = (1152 - LW) / W;
+    const lanes = [M.thin ? ['Confirm the evidence', [[0, 2, 'Complete the answers'], [2, 3, 'Workshop']], [[3, 'Agreed picture']], true] : ['Align leadership', [[0, 2, 'Leadership workshop on the findings']], [[2, 'Agreed priorities']], true], ...M.ws.map(w => [w.name, w.bars, w.ms])];
+    let g = `<div class="gantt" style="height:${40 + lanes.length * 74}px">`;
+    for (let w = 0; w <= W; w++) { const x = LW + w * PX; g += `<div class="gl${w % 4 ? '' : ' strong'}" style="left:${x}px"></div>${w % 2 ? '' : `<div class="gw" style="left:${x - 16}px">Wk ${w}</div>`}`; }
+    lanes.forEach(([name, bars, ms, grey], i) => { const yy = 34 + i * 74; g += `<div class="gn" style="top:${yy + 8}px;width:${LW - 14}px">${e(name)}</div>`;
+      bars.forEach(([a, b, t]) => { g += `<div class="gb${grey ? ' grey' : ''}" style="left:${LW + a * PX + 2}px;width:${(b - a) * PX - 4}px;top:${yy}px">${e(t)}</div>`; });
+      ms.forEach(([w, t]) => { const x = LW + w * PX; g += `<div class="gm" style="left:${x - 7}px;top:${yy + 36}px"></div><div class="gt" style="left:${w < 12 ? x - 80 : x - 160}px;top:${yy + 52}px;text-align:${w < 12 ? 'center' : 'right'}">${e(t)}</div>`; }); });
+    g += '</div>';
+    const title = `A 90-day plan puts the ${M.G.P1.ok && M.G.P5.ok ? 'fixes' : 'mechanism'} in place${M.light ? (M.light.ready ? ' and takes a first AI use case through it to production' : ` and brings ${M.light.plain} to a go or no-go decision`) : ''}`;
+    return this.page(M, 'Plan', title, g + '<div class="mu" style="font-size:11px;margin-top:6px"><i class="gmk"></i>Milestones for the leadership team to review. Re-run the assessment at week 12 to measure progress.</div>', no);
+  },
+  evidence(M, no) {
+    const e = this.e, C = this.C, P = M.I.people.slice().sort((p, q) => q.k - p.k);
+    const conf = M.msgs.map(m => ({ m, c: M.confidence(m.ids, m.cited) })).filter(x => x.c);
+    const ccol = l => l >= 2 ? C.teal : l >= 1 ? C.gold : C.red;
+    const sN = M.single.length, mN = M.multi.length, tot = M.scored.length || 1;
+    const splitC = M.scored.filter(c => c.split);
+    const title = !M.n ? 'The scores were entered by an assessor and should be checked with leaders before decisions are taken' : M.thin ? `The findings rest mainly on ${M.evidenceWho}, so they should be confirmed with the business before budgets are set` : splitC.length > 3 ? `The findings rest on ${M.n} leaders, but they disagree on ${splitC.length} capabilities that need a shared view` : `The findings rest on ${M.n} leaders who largely agree, so they are a sound basis for decisions`;
+    const who = M.n ? P.slice(0, 8).map(p => `<div class="pw"><span><b>${e(p.role || 'Function not given')}</b> leader</span><span>${p.k === 28 ? 'all 28' : p.k + ' of 28'} questions</span></div>`).join('') + (P.length > 8 ? `<div class="pw"><span class="mu">and ${P.length - 8} more leaders</span><span></span></div>` : '') : '<p class="mu">Scores entered by an assessor.</p>';
+    const cov = M.n ? `<div class="cov">${sN ? `<div style="width:${sN / tot * 100}%" class="c1">${sN >= 6 ? `${sN} rated by one leader only` : sN}</div>` : ''}${mN ? `<div style="flex:1" class="c2">${mN >= 6 ? `${mN} rated by two or more` : mN}</div>` : ''}</div><p class="mu" style="font-size:11.5px">Of the ${tot} capabilities rated.${splitC.length ? ` Leaders disagree (answers two or more steps apart) on ${this.and(splitC.slice(0, 3).map(c => `${this.PLAIN[c.id]} (${Math.min(...c.lv)} vs ${Math.max(...c.lv)})`))}${splitC.length > 3 ? ` and ${splitC.length - 3} more` : ''}.` : ''}</p>` : '';
+    const firm = M.single.length ? `<div class="firmup"><b>To firm up the findings:</b> invite six to eight leaders across business, finance, risk and IT, so each capability rests on at least three views.</div>` : '';
+    return this.page(M, 'Evidence', title, `<div class="g2e"><div><div class="lab">Who answered</div>${who}<div class="rule" style="margin-bottom:20px"></div>${M.n ? `<div class="lab">Coverage of the 28 capabilities</div>${cov}` : ''}${firm}</div>
+      <div><div class="lab">How much weight each message can bear</div>${conf.map(({ m, c }) => `<div class="cr"><b>${e(m.head)}</b><b style="color:${ccol(c.lvl)}">${e(c.label)}</b><span>${e(c.why)}</span></div>`).join('')}<div class="rule"></div>
+      <p class="mu" style="font-size:11.5px;margin-top:12px;line-height:1.5">Scores take the middle answer of the leaders who rated a capability, rounded down. Where only one leader answered, the score is that leader’s view, not an organisation-wide consensus.</p></div></div>`, no);
+  },
+
+  html(b) {
+    const M = this.model(b), e = this.e;
+    let no = 4; const nx = () => ++no;
+    const pages = [this.cover(M)];
+    if (!M.A.scored) pages.push(this.page(M, 'Summary', M.thought, '<p class="mu" style="font-size:16px">Leaders have not rated any of the 28 capabilities yet, so there is nothing to report. Ask them to complete the questionnaire.</p>', 2));
+    else {
+      pages.push(this.summary(M), this.reading(M), this.method(M), this.dashboard(M, nx()), this.heatmap(M, nx()));
+      if (M.kinds.length) pages.push(this.kindsPage(M, nx()));
+      pages.push(this.priorities(M, nx()));
+      if (M.ws.length) pages.push(this.decisionsPage(M, nx()), this.roadmap(M, nx()));
+      pages.push(this.evidence(M, nx()));
+    }
+    return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>AI Readiness Review - ${e(M.org)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600;700&display=swap">
+<style>${this.css()}</style></head><body>${pages.join('')}</body></html>`;
+  },
+  css() {
+    const C = this.C;
+    return `@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box}body{margin:0;background:#E9EDF0;font-family:Inter,Arial,sans-serif;color:${C.ink};-webkit-print-color-adjust:exact;print-color-adjust:exact}
+p{margin:0}.mu{color:${C.muted}}.nw{white-space:nowrap}
+.sl{width:1280px;height:720px;position:relative;background:#fff;overflow:hidden;margin:16px auto;break-after:page;page-break-after:always}
+@media print{body{background:#fff}.sl{margin:0}}
+.trk{position:absolute;top:26px;left:64px;right:64px;display:flex;gap:22px;font-size:11px;color:#9AA7B3}
+.trk span.on{color:${C.navy};font-weight:700;border-bottom:2px solid ${C.gold};padding-bottom:3px}
+.ttl.l{font-size:26px}.ttl.xl{font-size:23px}
+.ttl{position:absolute;top:58px;left:64px;right:64px;margin:0;font:600 29px/1.18 'Source Serif 4',Georgia,serif;color:${C.navy}}
+.bd{position:absolute;top:150px;left:64px;right:64px;bottom:70px}
+.ftr{position:absolute;left:64px;right:64px;bottom:24px;display:flex;justify-content:space-between;align-items:flex-end;gap:30px;font-size:10px;color:${C.muted};border-top:1px solid ${C.line};padding-top:8px}
+.ftr b{color:${C.navy};font-weight:600}
+.lab{font-size:11px;font-weight:700;color:${C.teal};margin-bottom:8px}.lab.c{text-align:center;margin:0 0 2px}
+.kick{font-size:11px;font-weight:700;color:${C.gold};margin-bottom:8px}
+.rule{border-top:1px solid ${C.line}}
+.ev{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.ev.one{background:${C.sand};color:${C.goldText}}.ev.two{background:#E3EFEE;color:${C.teal}}.ev.split{background:#F5E1DC;color:#8E3A2E}
+.lg{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:11px;color:${C.muted};align-items:center}
+.lg i{display:inline-block;width:11px;height:11px;vertical-align:-1px;margin-right:2px}.lg i.dash{width:18px;height:0;border-top:2px dashed ${C.gold};vertical-align:3px}.lg i.solid{width:18px;height:0;border-top:2.5px solid ${C.navy};vertical-align:3px}
+.lg i.ol{width:14px;height:12px;outline:2px solid ${C.navy};outline-offset:-2px}.lg i.hotk{width:14px;height:12px;background:#FBF3E2;border:1px solid ${C.line}}
+/* cover */
+.cover{background:${C.navy};color:#fff}.cbar{position:absolute;left:64px;top:80px;width:6px;height:250px;background:${C.gold}}
+.ctop{position:absolute;left:98px;top:90px;right:120px}.ctop .kick{font-size:13px;font-weight:600}
+.ctop h1{margin:26px 0 0;font:400 54px/1.08 'Source Serif 4',Georgia,serif;max-width:900px}.ctop p{font-size:19px;line-height:1.5;color:#C9D4DE;margin-top:22px;max-width:760px}
+.chain{position:absolute;left:98px;right:104px;top:450px;display:flex;align-items:flex-start}
+.cn{width:96px;text-align:center}.cn i{display:block;width:16px;height:16px;border-radius:50%;border:2px solid #6F879B;margin:0 auto 9px}.cn i.k{background:${C.teal};border-color:${C.teal}}.cn i.g{background:${C.gold};border-color:${C.gold}}
+.cn b{display:block;font-size:13px;font-weight:600}.cn span{display:block;font-size:10.5px;color:#8FA2B3;margin-top:2px}.cl{flex:1;height:1px;background:#3B5468;margin-top:8px}
+.cfoot{position:absolute;left:98px;right:64px;bottom:50px;display:flex;justify-content:space-between;align-items:flex-end;color:#9FB0BF;font-size:12px;line-height:1.7}.cfoot b{color:#fff;font-weight:600}.cfoot .r{text-align:right}
+.ckey{display:flex;gap:16px;font-size:11px}.ckey i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #6F879B;vertical-align:-1px}.ckey i.k{background:${C.teal};border-color:${C.teal}}
+/* summary */
+.g2s{display:grid;grid-template-columns:1fr 330px;gap:40px;height:100%}
+.msg{display:grid;grid-template-columns:28px 1fr 130px;gap:14px;padding:12px 0;border-top:1px solid ${C.line};align-items:start}
+.mn{font:400 22px/1 'Source Serif 4',Georgia,serif;color:${C.gold}}.msg b{display:block;font-size:15px;color:${C.navy};margin-bottom:3px}.msg p{font-size:13px;line-height:1.5}.mt{text-align:right}
+.impl{margin-top:14px;display:grid;grid-template-columns:28px 1fr;gap:14px}.impl i{display:block;width:20px;height:3px;background:${C.navy};margin-top:9px}.impl p{font-size:13.5px;line-height:1.5}.impl b{color:${C.navy}}
+.side{display:flex;flex-direction:column;gap:14px}.rec{background:${C.navy};color:#fff;padding:18px 20px}.rec h3{margin:0 0 10px;font:400 19px/1.3 'Source Serif 4',Georgia,serif}.rec p{font-size:12.5px;line-height:1.55;color:#D5DEE6}
+.firm{border:1px solid ${C.line};border-left:3px solid ${C.gold};padding:14px 16px;background:${C.sand}}.firm .kick{color:${C.goldText};margin-bottom:6px}.firm p{font-size:12px;line-height:1.5}
+/* reading */
+.rchain{display:flex;align-items:stretch}.rc{flex:1;border:1px solid ${C.line};border-top:3px solid ${C.navy};padding:9px 10px}.rc.gold{border-top-color:${C.gold};background:${C.sand}}
+.rc small{display:block;font-size:10px;font-weight:700;color:${C.muted}}.rc.gold small{color:${C.goldText}}.rc b{display:block;font:400 18px 'Source Serif 4',Georgia,serif;color:${C.navy};margin:2px 0 4px}.rc span{font-size:11px;line-height:1.35;display:block}
+.ra{display:flex;align-items:center;color:${C.gold};font-size:20px;font-weight:600;padding:0 3px}
+.fnd{margin:6px 0 0 calc(100%/7 + 4px);border:1px solid ${C.line};border-left:3px solid ${C.navy};background:${C.soft};padding:7px 12px;font-size:11.5px}.fnd b{color:${C.navy}}
+.g2r{display:grid;grid-template-columns:1fr 380px;gap:40px;margin-top:20px}
+.lr{display:grid;grid-template-columns:118px 1fr 1fr;gap:12px;padding:6px 8px;border-top:1px solid ${C.line};font-size:11.5px;line-height:1.35}.lr.hd{border:0;padding-bottom:5px;font-size:10.5px;font-weight:600;color:${C.muted}}
+.lr.rel{border-top:1.5px dashed ${C.gold};border-bottom:1.5px dashed ${C.gold};background:${C.sand}}.lr i{display:inline-block;width:18px;height:18px;border-radius:50%;background:${C.navy};color:#fff;font-size:10.5px;font-weight:700;font-style:normal;text-align:center;line-height:18px;margin-right:7px}.lr b{color:${C.navy}}
+.kr{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;padding:6px 0;border-top:1px solid ${C.line};font-size:11.5px}
+.sw{display:inline-block;width:26px;height:11px}.sw.dash{height:0;border-top:2px dashed ${C.gold};vertical-align:3px}.sw.solid{height:0;border-top:2.5px solid ${C.navy};vertical-align:3px}
+/* method */
+.g2m{display:grid;grid-template-columns:1fr 430px;gap:36px}.mcol{column-count:2;column-gap:26px}.mcol p{margin:0 0 8px;break-inside:avoid;font-size:11.5px;line-height:1.42}.mcol b{color:${C.navy}}
+.cvg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cv{border:1px solid ${C.line};border-top:3px solid ${C.navy};padding:6px 9px}.cv.res{border-top-color:${C.gold};background:${C.sand}}
+.cv b{display:block;font-size:11px;color:${C.navy};margin-bottom:2px}.cv.res b{color:${C.goldText}}.cv ul{margin:0;padding-left:13px;font-size:10.5px;line-height:1.3}
+.flow{position:absolute;left:0;right:0;bottom:0;background:${C.navy};padding:13px 20px 11px;display:flex}.flow>div{flex:1;text-align:center;font-size:11.5px;font-weight:600;color:#fff;position:relative}
+.flow span{height:16px;display:flex;align-items:center;justify-content:center;margin-bottom:7px}.flow i{display:block;width:10px;height:10px;border-radius:50%;background:${C.gold}}.flow i.big{width:16px;height:16px;border:2px solid #fff}
+.flow .fl{position:absolute;left:11%;right:11%;top:21px;height:1px;background:#6F879B;flex:none}
+/* dashboard */
+.g2d{display:grid;grid-template-columns:250px 1fr;gap:46px;height:100%}.kpi{border-top:3px solid ${C.line};padding:12px 0 14px}.kpi.first{border-top-color:${C.navy}}
+.kv{font:400 30px/1 'Source Serif 4',Georgia,serif;color:${C.navy}}.kpi.first .kv{font-size:38px}.kv span{font:400 12px Inter,Arial;color:${C.muted}}.kpi p{font-size:12.5px;margin-top:6px}
+/* heatmap */
+.hm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.hh b{display:block;font-size:12.5px;color:${C.navy}}.hh span{display:block;font-size:10.5px;color:${C.muted};margin-bottom:7px}
+.hc{position:relative;height:92px;padding:9px 10px;margin-bottom:4px;display:flex;flex-direction:column;justify-content:space-between}.hc.big{outline:2px solid ${C.navy};outline-offset:-2px}
+.hc b{font-size:11.5px;font-weight:600;line-height:1.25;padding-right:22px}.hc em{position:absolute;top:5px;right:6px;font-size:9px;font-weight:700;font-style:normal}
+.hc div{display:flex;justify-content:space-between;align-items:baseline}.hc div span{font:400 24px/1 'Source Serif 4',Georgia,serif}.hc small{font-size:10px;opacity:.85}
+/* kinds */
+.kr2{display:grid;grid-template-columns:240px 150px 70px 1fr;gap:18px;padding:11px 0;border-top:1px solid ${C.line};align-items:center;font-size:13px}.kr2.hd{border:0;font-size:11px;font-weight:700;color:${C.teal};padding:0 0 6px}
+.kr2>b{color:${C.navy}}.kr2 i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}.kv2{font:400 18px 'Source Serif 4',Georgia,serif;color:${C.navy}}.kv2 span{font:400 10.5px Inter,Arial;color:${C.muted}}.kr2>div:last-child{font-size:12px}
+/* priorities */
+.pm{display:grid;grid-template-columns:210px repeat(3,minmax(0,1fr));gap:6px}.pr{font-size:12px;font-weight:700;color:${C.navy};padding:10px 12px 10px 0;line-height:1.35;border-top:1px solid ${C.line}}.pr small{display:block;font-weight:400;color:${C.muted}}
+.pc{background:${C.soft};border-top:1px solid ${C.line};padding:10px;min-height:92px}.pc.hot{background:#FBF3E2}
+.pm.dense .pc{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:60px;padding:7px}.pm.dense .chip{margin:0;font-size:10.5px;padding:3px 6px;flex:1 1 130px}.pm.dense .pr{padding:7px 12px 7px 0}.pm.dense .pc{min-height:0}.pm.xdense .pc{padding:5px;gap:3px}.pm.xdense .chip{font-size:10px;padding:2px 5px;flex-basis:110px}
+.chip{background:#fff;border:1px solid ${C.line};border-left:3px solid;padding:5px 8px;font-size:11.5px;margin-bottom:5px;display:flex;justify-content:space-between;gap:8px}
+/* decisions */
+.g2p{display:grid;grid-template-columns:330px 1fr;gap:40px;height:100%}.decs{background:${C.soft};padding:18px 20px}
+.dc{display:grid;grid-template-columns:30px 1fr;gap:8px;margin-bottom:12px}.dc i{width:24px;height:24px;border-radius:50%;background:${C.gold};color:#fff;font-weight:700;font-size:12px;font-style:normal;text-align:center;line-height:24px}.dc p{font-size:12.5px;line-height:1.45}.dc b{color:${C.navy}}
+.dnote{border-top:1px solid ${C.line};padding-top:10px;font-size:11.5px;line-height:1.45}
+.wr{display:grid;grid-template-columns:150px 150px 1fr 150px;gap:14px;padding:10px 0;border-top:1px solid ${C.line};font-size:12px;line-height:1.4}.wr.hd{border:0;font-size:10.5px;font-weight:700;color:${C.teal};padding:0 0 6px}
+.wr b{color:${C.navy}}.wr small{display:block;font-size:10.5px;color:${C.muted};margin-top:3px}
+/* roadmap */
+.gantt{position:relative}.gl{position:absolute;top:22px;bottom:0;border-left:1px solid ${C.line}}.gl.strong{border-left-color:#B9C4CE}.gw{position:absolute;top:0;width:32px;text-align:center;font-size:10.5px;color:${C.muted}}
+.gn{position:absolute;left:0;font-size:12.5px;font-weight:700;color:${C.navy}}.gb{position:absolute;height:30px;background:${C.navy};color:#fff;font-size:11px;line-height:1.2;padding:4px 8px;display:flex;align-items:center;border-radius:2px}.gb.grey{background:${C.muted}}
+.gm{position:absolute;width:14px;height:14px;background:${C.gold};transform:rotate(45deg)}.gt{position:absolute;width:160px;font-size:10.5px;color:${C.goldText};font-weight:600}
+.gmk{display:inline-block;width:10px;height:10px;background:${C.gold};transform:rotate(45deg);margin-right:8px}
+/* evidence */
+.g2e{display:grid;grid-template-columns:360px 1fr;gap:44px}.pw{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid ${C.line};font-size:13px}.pw b{color:${C.navy}}
+.cov{display:flex;height:26px;margin:8px 0 6px;border-radius:2px;overflow:hidden;font-size:11px;font-weight:600}.cov .c1{background:${C.sand};color:${C.goldText};padding:5px 8px;border:1px solid #E5D5B0;white-space:nowrap;overflow:hidden}.cov .c2{background:${C.teal};color:#fff;padding:5px 6px;white-space:nowrap;overflow:hidden}
+.firmup{margin-top:22px;background:${C.soft};padding:14px 16px;font-size:12px;line-height:1.5}.firmup b{color:${C.navy}}
+.cr{display:grid;grid-template-columns:230px 120px 1fr;gap:14px;padding:9px 0;border-top:1px solid ${C.line};font-size:12px;line-height:1.4}.cr>b:first-child{color:${C.navy}}`;
+  },
   open(b) {
     const w = window.open('', '_blank');
     if (!w) { UI.toast('Allow pop-ups for this page to open the report.'); return false; }
@@ -5185,6 +5673,7 @@ const App = {
           p.impact.costs.push({ id: nid, ref: x.id, cat: x.g, name: x.n, mode: x.m, term: x.t || (x.m === 'compute' ? 'rec' : 'one'), q: 0, q2: 0, q3: 0, r: 0, r2: 0, m: x.m === 'fte' ? 12 : 0, one: 0, rec: 0, g: 0, unit: 0, kind: x.k, life: x.life || (x.k === 'capex' ? 5 : 0), phase: x.ph || (cc ? cc.phase : 1), owner: cc ? cc.owner : 'Technology' });
           if (p.impact.costNA) delete p.impact.costNA[x.id]; this.ui = this.ui || {}; this.ui.openCat = x.g; rr(); UI.toast('Added: ' + x.n); break; }
         case 'naCost': { const na = p.impact.costNA || (p.impact.costNA = {}); if (na[d.ref]) delete na[d.ref]; else na[d.ref] = true; const x = NAV.costCatalogById(d.ref); this.ui = this.ui || {}; this.ui.openCat = x ? x.g : null; rr(); break; }
+        case 'baseExec': { if (RPTX.open(this.ws.baseline)) UI.toast('Executive report opened in a new tab. Choose “Save as PDF” in the print window.'); break; }
         case 'baseDesigned': { if (RPTH.open(this.ws.baseline)) UI.toast('Report opened in a new tab. Choose “Save as PDF” in the print window.'); break; }
         case 'baseDocx': { UI.toast('Building the Word report…'); RPT.blob(this.ws.baseline).then(bl => bl.arrayBuffer()).then(buf => this.save(RPT.fname(this.ws.baseline), new Uint8Array(buf))).catch(err => { console.error(err); UI.toast('Could not build the Word report.'); }); break; }
         case 'refK': this.ui = this.ui || {}; this.ui.refK = d.v; this.render(); break;
