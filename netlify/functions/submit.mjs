@@ -46,9 +46,10 @@ export default async (req, context) => {
     const usual = Object.keys(o.names).sort((x, y) => o.names[y] - o.names[x])[0] || org;
     const n = Object.keys(o.people).length, team = new URL('/team/', req.url).href, e = (t) => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const who = `${p.respondent.name}${p.respondent.roleName ? ', ' + p.respondent.roleName : ''}${p.respondent.seniorityName ? ' (' + p.respondent.seniorityName + ')' : ''}`;
+    const copy = body.emailCopy !== true ? 'not requested' : emailed ? 'sent' : `not sent (${emailNote || 'unknown reason'})`;
     try { await sendMail(notify, { subject: `New readiness response: ${usual} (${n} so far)`,
-      html: `<p style="font:14px Arial,sans-serif">${e(who)} from <b>${e(usual)}</b> (${e(domain)}) has completed the AI readiness assessment. ${n} response${n === 1 ? '' : 's'} from this organisation so far.</p><p style="font:14px Arial,sans-serif"><a href="${e(team)}">Open the team page</a> to see responses and build the report.</p>`,
-      text: `${who} from ${usual} (${domain}) has completed the AI readiness assessment. ${n} response${n === 1 ? '' : 's'} from this organisation so far.\nTeam page: ${team}` }); } catch (err) { /* the response is stored; a missed notification is not an error */ }
+      html: `<p style="font:14px Arial,sans-serif">${e(who)} from <b>${e(usual)}</b> (${e(domain)}) has completed the AI readiness assessment. ${n} response${n === 1 ? '' : 's'} from this organisation so far.</p><p style="font:14px Arial,sans-serif"><a href="${e(team)}">Open the team page</a> to see responses and build the report.</p><p style="font:13px Arial,sans-serif;color:#5E6E7D">Copy of answers to the respondent: ${e(copy)}.</p>`,
+      text: `${who} from ${usual} (${domain}) has completed the AI readiness assessment. ${n} response${n === 1 ? '' : 's'} from this organisation so far.\nTeam page: ${team}\nCopy of answers to the respondent: ${copy}.` }); } catch (err) { /* the response is stored; a missed notification is not an error */ }
   }
   return json(200, { ok: true, emailed, emailNote });
 };
