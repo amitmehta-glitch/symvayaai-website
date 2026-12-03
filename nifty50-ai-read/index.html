@@ -263,6 +263,7 @@
     </div>
     <form name="nifty50-ai-read" method="POST" action="/nifty50-ai-read/thanks.html" data-netlify="true" netlify-honeypot="bot-field" class="card-form" aria-label="Get each finding by email">
       <input type="hidden" name="form-name" value="nifty50-ai-read">
+      <input type="hidden" name="source" id="n50-source" value="">
       <p class="hp"><label>Leave this empty: <input type="text" name="bot-field" tabindex="-1" autocomplete="off"></label></p>
       <div class="row">
         <div class="field"><label for="n50-name">Full name</label><input id="n50-name" name="name" type="text" autocomplete="name" required maxlength="120"></div>
@@ -335,5 +336,19 @@
   </div>
 </footer>
 <script src="/js/site.js"></script>
+<script>
+/* Record which ad or post brought the visitor (utm_ tags), so each sign-up shows its source. */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search), parts = [];
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { if (q.get(k)) parts.push(k.slice(4) + '=' + q.get(k).slice(0, 60)); });
+    var key = 'n50-source';
+    if (parts.length) { try { sessionStorage.setItem(key, parts.join('; ')); } catch (e) {} }
+    var v = parts.join('; ');
+    if (!v) { try { v = sessionStorage.getItem(key) || ''; } catch (e) {} }
+    var f = document.getElementById('n50-source'); if (f) f.value = v || 'direct';
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
