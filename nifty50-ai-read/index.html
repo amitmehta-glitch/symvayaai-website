@@ -37,6 +37,7 @@
   .dots.hollow i{background:none;border:2.5px solid var(--c)}
 
   .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,24px)}
+  .tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tile{border-top:2px solid var(--gold);padding-top:18px}
   .tile .n{font-family:var(--serif);font-size:clamp(2.2rem,3.6vw,3rem);line-height:1;color:var(--ink);margin-bottom:10px;white-space:nowrap}
   .tile p{font-size:.95rem;margin:0 0 .4em}
@@ -91,7 +92,7 @@
   }
   @media (max-width:640px){
     .voice{grid-template-columns:1fr;gap:12px}
-    .tiles,.tech,.quotes,.series{grid-template-columns:1fr}
+    .tiles,.tiles.three,.tech,.quotes,.series{grid-template-columns:1fr}
     .timeline li{grid-template-columns:1fr;gap:4px}
   }
 </style>
@@ -146,16 +147,16 @@
   <div class="wrap">
     <div class="section-head">
       <p class="finding-no">Finding 2</p>
-      <h2>AI hiring is rising. Few companies say how many.</h2>
-      <p class="lede">Most of the 50 report AI training, not AI hiring. Across Indian tech, Nasscom counts more than 2 million people upskilled in AI in FY26, 2–3 lakh of them in advanced AI.</p>
+      <h2>India has about 2.6 lakh people in core AI jobs. Demand is heading past 10 lakh.</h2>
+      <p class="lede">Training is not the same as jobs. Nasscom counts more than 2 million people upskilled in AI in FY26, but far fewer work in AI roles, and few Nifty 50 companies disclose how many AI people they hire.</p>
     </div>
-    <div class="tiles">
+    <div class="tiles three">
+      <div class="tile"><div class="n">2.6 lakh</div><p>people in core AI roles in India today, out of about 9.2 lakh AI professionals in all</p><span class="src">Quess, India AI Workforce Analysis 2026</span></div>
+      <div class="tile"><div class="n">10 lakh+</div><p>GenAI roles employers are expected to need by 2026, with a supply gap of about 53%</p><span class="src">TeamLease Digital, FY2026–27</span></div>
       <div class="tile"><div class="n">+16%</div><p>AI hiring in Indian IT in June 2026, while IT job listings overall fell 3%</p><span class="src">Naukri JobSpeak</span></div>
-      <div class="tile"><div class="n">8,900</div><p>forward-deployed AI engineers TCS is building, 1–1.5% of its staff</p><span class="src">Reuters, July 2026</span></div>
-      <div class="tile"><div class="n">328</div><p>people in Bajaj Finance’s dedicated AI team, up from 203 in March 2026</p><span class="src">Bajaj Finance disclosures</span></div>
-      <div class="tile"><div class="n">6</div><p>senior AI roles SBI is recruiting, led by a Chief AI Officer</p><span class="src">SBI, October 2026</span></div>
     </div>
-    <p class="chart-note">Naukri counts job listings, not hires.</p>
+    <p style="margin-top:32px;max-width:72ch"><strong>Inside the Nifty 50, few disclose AI hiring at all.</strong> TCS is building up to 8,900 forward-deployed AI engineers, Bajaj Finance’s AI team is 328 people, and SBI is recruiting six senior AI leaders.</p>
+    <p class="chart-note">Sources define AI roles differently, so read these as orders of magnitude. Job postings are not hires.</p>
   </div>
 </section>
 
@@ -280,6 +281,8 @@
   <div class="wrap"><div class="sources"><strong>Sources.</strong> Company annual reports, earnings calls and AGMs for FY26 and Q2 FY27, and the following, as published in 2026.<ol>
     <li><a href="https://www.outlookbusiness.com/news/demand-for-agentic-ai-talent-rises-260-as-enterprises-embrace-ai-report" rel="noopener" target="_blank">CIEL HR via Outlook Business: agentic AI demand</a></li>
     <li><a href="https://www.thecore.in/business/ai-dampens-tech-hiring-in-india-23-growth-in-fy26-vs-fy25-859053" rel="noopener" target="_blank">The Core: Nasscom Strategic Review 2026</a></li>
+    <li><a href="https://www.thehansindia.com/business/ai-workforce-tops-92-lakh-as-hiring-priorities-evolve-1087495" rel="noopener" target="_blank">The Hans India: Quess India AI Workforce Analysis 2026</a></li>
+    <li><a href="https://yourstory.com/2026/09/talent-gap-genai-cloud-india-stands-53-60-teamlease-digital-report" rel="noopener" target="_blank">YourStory: TeamLease Digital, GenAI talent gap</a></li>
     <li><a href="https://techrepublic.com/article/news-india-ai-hiring-outpaces-it-recruitment-apac" rel="noopener" target="_blank">TechRepublic: Naukri JobSpeak, June 2026</a></li>
     <li><a href="https://www.thestar.com.my/tech/tech-news/2026/07/13/india039s-tata-consultancy-services-plans-up-to-8900-ai-deployment-engineers-seeks-ai-acquisitions" rel="noopener" target="_blank">Reuters: TCS forward-deployed AI engineers</a></li>
     <li><a href="https://www.thepeoplesboard.com/?p=24060" rel="noopener" target="_blank">The People’s Board: Bajaj Finance’s AI team</a></li>
