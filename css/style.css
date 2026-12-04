@@ -350,7 +350,8 @@ textarea{min-height:150px;resize:vertical}
 
 /* AI Readiness menu item: keep the six links on one line on small laptops */
 .nav a{white-space:nowrap}
-@media (min-width:861px) and (max-width:1060px){.nav{gap:0}.nav a{padding:8px 7px;font-size:.88rem}.nav a.btn{margin-left:4px;padding:9px 12px}}
+@media (min-width:861px) and (max-width:1060px){.nav{gap:0}.nav a{padding:8px 6px;font-size:.85rem}.nav a.btn{margin-left:4px;padding:9px 12px}}
+.brand span{white-space:nowrap}
 /* Decorative circle must not block taps on page-header buttons (phones) */
 .page-head::after{pointer-events:none}
 .page-head .wrap{position:relative;z-index:1}
