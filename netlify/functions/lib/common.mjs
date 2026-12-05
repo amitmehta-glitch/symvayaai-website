@@ -86,6 +86,6 @@ export async function sendMail(to, msg) {
   const from = env('MAIL_FROM', 'Enterprise AI Navigator <onboarding@resend.dev>'), replyTo = env('MAIL_REPLY_TO');
   const res = await fetch(env('MAIL_API_URL', 'https://api.resend.com/emails'), { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from, to: [to], subject: msg.subject, html: msg.html, text: msg.text, ...(replyTo ? { reply_to: replyTo } : {}) }) });
-  if (!res.ok) return { ok: false, reason: 'email service ' + res.status };
+  if (!res.ok) { let why = ''; try { const j = await res.json(); why = String(j.message || j.error || '').slice(0, 160); } catch (e) { /* no body */ } return { ok: false, reason: `email service ${res.status}${why ? ': ' + why : ''}` }; }
   return { ok: true };
 }

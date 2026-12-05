@@ -2658,7 +2658,7 @@ const Q = {
     const body = new URLSearchParams({ 'form-name': 'readiness-response', name: r.name, email: r.email, organisation: r.org, code: RCODE.enc(p), role: r.roleName, industry: r.industryName, size: r.sizeName, region: r.regionName, seniority: r.seniorityName, ownership: r.ownershipName, research_consent: p.consent.research ? 'yes' : 'no', named_consent: p.consent.named ? 'yes' : 'no', contact_consent: p.consent.contact ? 'yes' : 'no', wave: p.wave, invited_by: p.invitedBy, response: JSON.stringify(p) });
     this.sending = true; this.render();
     /* The server files the response by company and emails the copy; the Netlify form is kept as a backup. Either one is enough. */
-    let apiOk = false, formOk = false; this.emailed = false;
+    let apiOk = false, formOk = false; this.emailed = false; this.emailWanted = this.s.resp.emailCopy !== false;
     try { const ra = await fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ response: p, emailCopy: this.s.resp.emailCopy !== false }) });
       const o = await ra.json().catch(() => ({})); if (ra.ok && o.ok) { apiOk = true; this.emailed = !!o.emailed; } } catch (e) { /* server not reachable: the form still counts */ }
     try { const rf = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() }); formOk = rf.ok; } catch (e) { /* network */ }
@@ -2673,7 +2673,7 @@ const Q = {
     const to = this.s.invitedBy ? esc(this.s.invitedBy) : 'the person who invited you';
     const mailTo = `<a href="mailto:${esc(NAV.contactEmail)}">${esc(NAV.contactEmail)}</a>`;
     const head = this.canSend()
-      ? (this.sent ? `<h1>Done. Your response has reached the Enterprise AI Navigator team</h1><p class="why">Thank you. Your answers will be combined with your colleagues’ to build your organisation’s readiness report.${this.emailed ? ` We have emailed a copy of your answers to ${esc(p.respondent.email)}.` : ''}</p>`
+      ? (this.sent ? `<h1>Done. Your response has reached the Enterprise AI Navigator team</h1><p class="why">Thank you. Your answers will be combined with your colleagues’ to build your organisation’s readiness report.${this.emailed ? ` We have emailed a copy of your answers to ${esc(p.respondent.email)}.` : this.emailWanted ? ' We could not email you a copy just now. To keep one, press <b>Save a PDF of your answers</b>.' : ''}</p>`
         : this.sending ? `<h1>Sending your response…</h1><p class="why">This takes a moment.</p>`
         : `<h1>${this.sendFail ? 'Sending did not work. Please try again' : 'One last step: send your response'}</h1><p class="why">${this.sendFail ? `Check your connection and press Send again. If it still fails, download your answers and email the file to ${mailTo}.` : 'Press Send to share your answers with the Enterprise AI Navigator team.'}</p>`)
       : `<h1>One last step: send your response file</h1><p class="why">${this.dl ? 'Your file should have downloaded. If it did not, download it again or copy the response code below.' : 'Copy your response code below and paste it into an email.'} Send it to ${to}.</p>`;
