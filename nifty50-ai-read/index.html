@@ -131,6 +131,12 @@
   .all50 td.pg{white-space:nowrap;font-size:.82rem}
   .all50 th:nth-child(1){width:16%}.all50 th:nth-child(2){width:34%}.all50 th:nth-child(3){width:38%}
   .all50 .muted{color:var(--muted)}
+  .all50.inv{min-width:640px}
+  .all50.inv th:nth-child(1){width:18%}.all50.inv th:nth-child(2){width:18%}.all50.inv th:nth-child(3){width:46%}
+  .tiles.four8{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .method li{margin:4px 0}
+  @media (max-width:980px){.tiles.four8{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:640px){.all50.inv{min-width:0}}
   @media (max-width:640px){
     .inds li,.hb li{grid-template-columns:1fr;gap:6px}
     .hb .bn{text-align:left}
@@ -158,7 +164,7 @@
       <h1>What India’s 50 largest companies tell their shareholders about AI.</h1>
       <p class="lede">We read all 50 Nifty 50 annual reports for FY2025–26, and only the annual reports. Every company is named, and every finding has a page number you can check.</p>
       <ul class="toc" aria-label="Findings">
-        <li><a href="#ladder">Adoption ladder</a></li><li><a href="#industries">Industries</a></li><li><a href="#functions">Functions</a></li><li><a href="#usecases">Use cases</a></li><li><a href="#people">People</a></li><li><a href="#organising">Organising for AI</a></li><li><a href="#leaders">In their own words</a></li><li><a href="#all-50">All 50</a></li>
+        <li><a href="#ladder">Adoption ladder</a></li><li><a href="#industries">Industries</a></li><li><a href="#functions">Functions</a></li><li><a href="#usecases">Use cases</a></li><li><a href="#people">People</a></li><li><a href="#investing">Investing in AI</a></li><li><a href="#organising">Organising for AI</a></li><li><a href="#leaders">In their own words</a></li><li><a href="#all-50">All 50</a></li>
       </ul>
     </div>
     <div class="big17">
@@ -271,10 +277,52 @@
   </div>
 </section>
 
-<section id="organising" class="ink">
+<section id="investing" class="paper">
   <div class="wrap">
     <div class="section-head">
       <p class="finding-no">Finding 6</p>
+      <h2>How the Nifty 50 are investing in AI</h2>
+      <p class="lede">The biggest figures are for capacity: data centres and AI compute built at national scale. Technology budgets are rising, and research money is moving to AI. The nuance: 24 of the 50 report what AI delivered, but only 2 put a rupee figure on an AI project. AI budgets are the next thing for boards to disclose.</p>
+    </div>
+    <h3>Building India’s AI and data-centre capacity</h3>
+    <div class="tbl-wrap"><table class="all50 inv">
+      <thead><tr><th scope="col">Company</th><th scope="col">Figure</th><th scope="col">What the report says</th><th scope="col">Where</th></tr></thead>
+      <tbody>
+      <tr><td><b>Reliance Industries</b></td><td>₹10 lakh crore</td><td>Planned for multi-gigawatt AI-ready data centres; ₹855 crore jointly invested with Meta in an enterprise-AI venture</td><td class="pg">AR pp15, 79</td></tr>
+      <tr><td><b>Adani group</b></td><td>$100 bn · 2 GW</td><td>AI-ready data centres over the next decade; 2 GW by 2030; a gigawatt-scale data centre with Google in Visakhapatnam</td><td class="pg">Adani Enterprises AR pp10–11, 32–33</td></tr>
+      <tr><td><b>TCS</b></td><td>Up to ₹18,000 crore</td><td>HyperVault, with TPG: 1 GW of AI data-centre capacity, the first 100 MW for OpenAI</td><td class="pg">AR pp86–87</td></tr>
+      <tr><td><b>Bharti Airtel</b></td><td>1 GW</td><td>Nxtra on track to build 1 GW of data-centre capacity, backed by a US$1 billion fund raise</td><td class="pg">AR pp22–23</td></tr>
+      <tr><td><b>Larsen &amp; Toubro</b></td><td>36 → 100 MW</td><td>An AI-ready data centre at Mahape, scalable to 100 MW; a proposed AI factory venture with NVIDIA</td><td class="pg">AR p128</td></tr>
+      <tr><td><b>SBI</b></td><td>GPU farm</td><td>GPUs offered as a service inside the bank to support AI</td><td class="pg">AR p105</td></tr>
+      </tbody>
+    </table></div>
+    <h3 style="margin-top:36px">Technology budgets are rising</h3>
+    <p class="method">All eight companies that report technology or IT spend for both years spent more in FY26.</p>
+    <div class="tiles four8">
+      <div class="tile"><div class="n">+61%</div><p>SBI Life, IT expenses</p><p class="src">AR pp283–285</p></div>
+      <div class="tile"><div class="n">+21%</div><p>BSE, technology expense</p><p class="src">AR p65</p></div>
+      <div class="tile"><div class="n">+17.6%</div><p>Tata Motors PV, IT spend, to ₹7,082 crore</p><p class="src">AR p267</p></div>
+      <div class="tile"><div class="n">+12%</div><p>IndiGo, software operating cost</p><p class="src">AR p205</p></div>
+      <div class="tile"><div class="n">+11%</div><p>Nestlé India, IT and MIS expense</p><p class="src">AR p110</p></div>
+      <div class="tile"><div class="n">+9%</div><p>HDFC Life, IT expenses</p><p class="src">AR p168</p></div>
+      <div class="tile"><div class="n">+7%</div><p>Axis Bank, investment in technology (₹4,000+ crore of tech opex)</p><p class="src">AR pp46–47, 202</p></div>
+      <div class="tile"><div class="n">+0.8%</div><p>ITC, IT services</p><p class="src">AR p175</p></div>
+    </div>
+    <h3 style="margin-top:36px">Research money is moving to AI</h3>
+    <ul class="method">
+      <li>Bajaj Finserv: 70% of new fixed assets went to IT and AI, up from 67% (AR p157).</li>
+      <li>HCLTech: R&amp;D up 36%, to ₹802 crore, in a report written around AI (AR p180).</li>
+      <li>TCS: ₹2,900 crore of R&amp;D and innovation, up 10%, with future R&amp;D going to AI (AR p76).</li>
+      <li>Infosys and Tech Mahindra: a rising share of R&amp;D on AI and digital, 19.9% from 16.9% (Infosys AR p187) and 33.2% from 30% (Tech Mahindra AR pp391–392).</li>
+    </ul>
+    <p class="method">21 of the 50 reports say they are stepping up AI or technology investment; HDFC Bank and Hindustan Unilever both write that they are “accelerating” investments in AI.</p>
+  </div>
+</section>
+
+<section id="organising" class="ink">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="finding-no">Finding 7</p>
       <h2>Organising for AI: policies, units, standards and dates</h2>
     </div>
     <div class="tiles">
@@ -291,14 +339,13 @@
       <li><time>18–24 months</time><p>Axis Bank: meaningful bottom-line impact from AI (AR p67)</p></li>
       <li><time>FY2030</time><p>Bajaj Finance: operations and service costs down 50% (AR p39)</p></li>
     </ol>
-    <p class="method on-ink">47 of the 50 reports set out AI plans. Few yet put a rupee figure on their own AI spend; the largest figures are for AI capacity built for others, such as Reliance’s planned ₹10 lakh crore for AI-ready data centres (AR p15).</p>
   </div>
 </section>
 
 <section id="leaders" class="paper">
   <div class="wrap">
     <div class="section-head">
-      <p class="finding-no">Finding 7</p>
+      <p class="finding-no">Finding 8</p>
       <h2>In their own words</h2>
       <p class="lede">In 43 of the 50 reports, the chairman, MD or CEO writes about AI.</p>
     </div>
@@ -408,7 +455,7 @@
       <li><time datetime="2026-12-24">Thursday 24 December</time><p>Industries: who leads, and with what</p></li>
       <li><time datetime="2026-12-31">Thursday 31 December</time><p>Functions and use cases: where AI is working</p></li>
       <li><time datetime="2027-01-07">Thursday 7 January</time><p>People: skilling, roles and redeployment</p></li>
-      <li><time datetime="2027-01-14">Thursday 14 January</time><p>Plans and investment: the AI timetable</p></li>
+      <li><time datetime="2027-01-14">Thursday 14 January</time><p>Investment: capacity, budgets and the AI timetable</p></li>
       <li><time datetime="2027-01-21">Thursday 21 January</time><p>Leadership and governance, in their own words</p></li>
     </ol>
   </div>
