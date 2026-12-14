@@ -214,8 +214,8 @@ td:nth-child(2){white-space:nowrap}
 
 /* Decision Compass */
 .nav-page .page-head::after{border-color:rgba(143,124,255,.35)}
-.nav-logo{background:var(--white);display:inline-block;padding:14px 20px;border-radius:var(--radius-s);margin-bottom:28px}
-.nav-logo img{height:28px;width:auto}
+.nav-logo{display:inline-block;margin-bottom:30px}
+.nav-logo img{height:64px;width:auto;display:block}
 .qtabs{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
 .qtab-list{display:flex;flex-direction:column;gap:6px}
 .qtab{display:flex;align-items:center;gap:14px;text-align:left;font:inherit;font-weight:600;font-size:1.05rem;background:var(--white);border:1px solid var(--line);border-left:6px solid var(--c);padding:16px 18px;border-radius:var(--radius-s);cursor:pointer;color:var(--text)}
