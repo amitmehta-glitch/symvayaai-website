@@ -5,6 +5,7 @@
 import { getStore } from '@netlify/blobs';
 import { json, sha, env, workDomain, sendMail } from './lib/common.mjs';
 import { clean, assess, missing, LEVELS, INDICATIVE } from '../../ai-governance/gov-engine.js';
+import { links, siteOf, ids } from './lib/gov.mjs';
 
 const MAX_BODY = 100 * 1024, PER_IP_HOUR = 30, MAILS_PER_DAY = 3;
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,12 +14,12 @@ const noLinks = (t) => String(t || '').replace(/(https?:\/\/|www\.)\S*/gi, '').r
 
 async function bump(store, key, max) { const n = (await store.get(key, { type: 'json' })) || 0; if (n >= max) return false; await store.setJSON(key, n + 1); return true; }
 
-export function resultEmail(p, r) {
+export function resultEmail(p, r, L) {
   const name = noLinks(p.respondent.name), org = noLinks(p.ctx.org), td = 'padding:7px 8px;border-bottom:1px solid #D8DEE8;vertical-align:top;font-size:14px;';
   const col = { priority: '#B8402F', gap: '#A86F08', meets: '#2D7A50', unknown: '#8592A3' }, word = { priority: 'Well below', gap: 'Below', meets: 'Meets', unknown: 'Not rated' };
   const headline = noLinks(r.headline);
   const rows = r.areas.map(a => `<tr><td style="${td}">${esc(a.name)}</td><td style="${td}text-align:center">${a.score == null ? '—' : a.score.toFixed(1)}</td><td style="${td}text-align:center">${a.target}</td><td style="${td}color:${col[a.status]};font-weight:bold">${word[a.status]}</td></tr>`).join('');
-  const gaps = r.gaps.map((g, i) => `<tr><td style="${td}width:24px;font-weight:bold;color:#C99632">${i + 1}</td><td style="${td}"><b>${esc(g.question)}</b><br>Your answer: ${esc(g.answer)}<br>Expected: ${esc(g.good)}<br><span style="color:#556275">How to close it: ${esc(g.capability)}.</span></td></tr>`).join('');
+  const gaps = r.gaps.slice(0, 3).map((g, i) => `<tr><td style="${td}width:24px;font-weight:bold;color:#C99632">${i + 1}</td><td style="${td}"><b>${esc(g.question)}</b><br>Your answer: ${esc(g.answer)}<br>Expected: ${esc(g.good)}<br><span style="color:#556275">How to close it: ${esc(g.capability)}.</span></td></tr>`).join('');
   const regRows = r.regs.map(g => `<tr><td style="${td}">${esc(g.name)}<br><span style="color:#556275;font-size:12.5px">${esc(g.country)} · ${esc(g.status)}${g.daysLeft != null ? ' · starts in ' + g.daysLeft + ' days' : ''}</span></td><td style="${td}text-align:right;font-weight:bold;white-space:nowrap">${g.inPlace} of ${g.total}</td></tr>`).join('');
   const fw = r.frameworks.map(f => `<p style="font-size:14px;margin:8px 0 0"><b>${esc(f.short)}:</b> ${f.inPlace} of ${f.total} practices in place${f.most ? `; most work in ${esc(f.most)}` : ''}. ${f.groups.map(g => esc(g.name) + ' ' + g.inPlace + '/' + g.total).join(' · ')}</p>`).join('');
   const laws = (regRows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="${td}color:#556275">Rule</td><td style="${td}color:#556275;text-align:right">Practices in place</td></tr>${regRows}</table>` : '<p style="font-size:14px">No AI-specific rule in this version applies to the countries and uses selected.</p>')
@@ -37,12 +38,12 @@ export function resultEmail(p, r) {
 <p style="font-size:12px;color:#556275;margin:6px 0 0">Scale: ${LEVELS.map((l, i) => (i + 1) + ' ' + l.toLowerCase()).join(', ')}.</p>
 ${gaps ? `<h2 style="font-family:Georgia,serif;font-weight:normal;font-size:19px;color:#0E1A2C;margin:20px 0 6px">Your largest gaps</h2><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${gaps}</table>` : ''}
 <h2 style="font-family:Georgia,serif;font-weight:normal;font-size:19px;color:#0E1A2C;margin:20px 0 6px">Readiness by regulation</h2>${laws}
-<p style="margin:22px 0 0"><a href="${esc(site)}/contact.html?interest=governance" style="background:#C99632;color:#0E1A2C;font-weight:bold;text-decoration:none;padding:11px 18px;border-radius:6px;display:inline-block">Talk to us about a full assessment</a></p>
+<div style="border:2px solid #C99632;border-radius:8px;padding:16px 18px;margin:22px 0 0"><p style="font-family:Georgia,serif;font-size:18px;color:#0E1A2C;margin:0 0 6px">Get your detailed report</p><p style="font-size:14px;line-height:1.5;margin:0 0 12px">Which practices fall short for each regulation, the provision behind each one, your full list of gaps and a PDF to share. Our team reviews it and emails it within two working days.</p><a href="${esc(L ? L.request : site + '/contact.html?interest=governance')}" style="background:#C99632;color:#0E1A2C;font-weight:bold;text-decoration:none;padding:11px 18px;border-radius:6px;display:inline-block">Request my detailed report</a></div>
 <p style="font-size:12px;line-height:1.5;color:#556275;margin:18px 0 0">You received this because you asked for a copy of your results. To see, correct or delete your data, write to ${esc(contact)}.</p>
 </td></tr></table></td></tr></table></body></html>`;
   const text = `AI Governance Gap Assessment: ${org}\n\n${headline}\n\nRegulatory exposure: ${r.exposure}\n\n` + r.areas.map(a => `${a.name}: ${a.score == null ? '—' : a.score.toFixed(1)} (expected ${a.target}) ${word[a.status]}`).join('\n')
-    + (r.gaps.length ? '\n\nLargest gaps:\n' + r.gaps.map((g, i) => `${i + 1}. ${g.question} Your answer: ${g.answer}. Expected: ${g.good}.`).join('\n') : '')
-    + (r.regs.length ? '\n\nReadiness by regulation (indicative):\n' + r.regs.map(g => `${g.name}: ${g.inPlace} of ${g.total} practices in place`).join('\n') : '') + '\n\n' + r.frameworks.map(f => `${f.short}: ${f.inPlace} of ${f.total} in place${f.most ? ', most work in ' + f.most : ''}`).join('\n') + `\n\n${INDICATIVE}` + `\n\nTalk to us: ${site}/contact.html?interest=governance\nTo see, correct or delete your data, write to ${contact}.`;
+    + (r.gaps.length ? '\n\nLargest gaps:\n' + r.gaps.slice(0, 3).map((g, i) => `${i + 1}. ${g.question} Your answer: ${g.answer}. Expected: ${g.good}.`).join('\n') : '')
+    + (r.regs.length ? '\n\nReadiness by regulation (indicative):\n' + r.regs.map(g => `${g.name}: ${g.inPlace} of ${g.total} practices in place`).join('\n') : '') + '\n\n' + r.frameworks.map(f => `${f.short}: ${f.inPlace} of ${f.total} in place${f.most ? ', most work in ' + f.most : ''}`).join('\n') + `\n\n${INDICATIVE}` + `\n\nRequest your detailed report: ${L ? L.request : site + '/contact.html?interest=governance'}\nTo see, correct or delete your data, write to ${contact}.`;
   return { subject: `Your AI governance results: ${org}`.slice(0, 140), html, text };
 }
 
@@ -69,10 +70,12 @@ export default async (req, context) => {
   /* one record per person per organisation: a resubmission replaces the earlier one */
   const person = sha(p.respondent.email).slice(0, 24);
   await getStore({ name: 'gov-responses', consistency: 'strong' }).setJSON(`${domain}/${person}`, p);
+  await ids().setJSON(p.id, { key: `${domain}/${person}` });
+  const L = links(siteOf(req), p.id);
 
   let emailed = false, emailNote = '';
   if (body.emailCopy === true) {
-    if (await bump(limits, `mail/${person}/${day}`, MAILS_PER_DAY)) { const m = await sendMail(p.respondent.email, resultEmail(p, r)); emailed = m.ok; if (!m.ok) emailNote = m.reason; }
+    if (await bump(limits, `mail/${person}/${day}`, MAILS_PER_DAY)) { const m = await sendMail(p.respondent.email, resultEmail(p, r, L)); emailed = m.ok; if (!m.ok) emailNote = m.reason; }
     else emailNote = 'daily email limit reached';
   }
 
@@ -85,9 +88,10 @@ export default async (req, context) => {
       `Exposure: ${r.exposure}. Overall: ${r.overall == null ? 'not rated' : r.overall.toFixed(1) + ' of 4'}. Areas below expected: ${short}.`,
       `Countries: ${p.ctx.countries.join(', ')}. Size: ${R.sizeName || 'not given'}.`,
       r.insight || 'No regulation-level gaps flagged.',
+      L ? `Review link (private; forward only after review): ${L.review}` : '',
       `Open to contact: ${p.consent.contact ? 'YES, at ' + R.email : 'no'}. Copy of results: ${body.emailCopy !== true ? 'not requested' : emailed ? 'sent' : 'not sent (' + (emailNote || 'unknown') + ')'}.`];
     try { await sendMail(notify, { subject: `Governance assessment: ${org}${p.consent.contact ? ' (open to contact)' : ''}`.slice(0, 140),
-      html: lines.map(l => `<p style="font:14px Arial,sans-serif;margin:0 0 8px">${esc(l)}</p>`).join(''), text: lines.join('\n') }); } catch (err) { /* stored already; a missed notification is not an error */ }
+      html: lines.filter(Boolean).map(l => `<p style="font:14px Arial,sans-serif;margin:0 0 8px">${esc(l).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>')}</p>`).join(''), text: lines.filter(Boolean).join('\n') }); } catch (err) { /* stored already; a missed notification is not an error */ }
   }
   return json(200, { ok: true, emailed, emailNote });
 };

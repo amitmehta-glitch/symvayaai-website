@@ -349,7 +349,7 @@ export function clean(r) {
   const ctx = { org: s(R.org, 160), countries, states: countries.includes('US') ? ids(C.states, US_STATES) : [],
     industry: INDUSTRIES.some(x => x.id === C.industry) ? C.industry : null, decisions: ids(C.decisions, DECISIONS), uses: ids(C.uses, USES), count };
   return {
-    type: 'symvaya/ai-governance-gap-response', v: V, id: s(r.id, 40) || 'gv' + Date.now().toString(36), submittedAt: new Date().toISOString(),
+    type: 'symvaya/ai-governance-gap-response', v: V, id: s(r.id, 40).replace(/[^a-z0-9]/gi, '') || 'gv' + Date.now().toString(36), submittedAt: new Date().toISOString(),
     durationSec: Number.isFinite(Number(r.durationSec)) ? Math.max(0, Math.round(Number(r.durationSec))) : null, source: s(r.source, 80),
     respondent: { name: s(R.name, 120), email: s(R.email, 160).toLowerCase(), org: ctx.org, role, roleName: role != null ? ROLES[role] : '', size, sizeName: size != null ? SIZES[size] : '' },
     consent: { contact: r.consent && r.consent.contact === true },

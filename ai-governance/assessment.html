@@ -320,8 +320,8 @@ function chart(r) {
   return s + '</g></svg>';
 }
 
-function report(r, sendState) {
-  const c = S.ctx, y = S.you, date = new Date(S.done.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+function report(r, o) {
+  const date = new Date(o.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   const below = r.areas.filter(a => a.status === 'priority' || a.status === 'gap').length;
   const tiles = `<div class="tiles">
     <div class="tile"><p class="l">Overall maturity</p><p class="v">${r.overall == null ? '—' : r.overall.toFixed(1) + ' of 4'}</p><p class="s">${esc(r.overall == null ? 'Not rated' : r.overallName)}</p></div>
@@ -333,20 +333,22 @@ function report(r, sendState) {
   const fixList = (items) => `<ul>${items.map(t => `<li>${t.ref ? `<span class="ref">${esc(t.ref)}:</span> ` : ''}${esc(t.question)} <span class="small">Your answer: ${esc(t.answer)}. Expected: ${esc(t.good)}.</span></li>`).join('')}</ul>`;
   const regCards = r.regs.map(g => `<div class="reg"><div class="reg-top"><div><h3>${esc(g.name)}<span class="tag ${g.binding ? 'b' : 'g'}">${g.binding ? 'Binding' : 'Guidance'}</span></h3><span class="c">${esc(g.country)} · ${esc(g.status)}</span></div>${g.daysLeft != null ? `<span class="due${g.daysLeft <= 180 ? ' soon' : ''}">Starts in ${g.daysLeft} day${g.daysLeft === 1 ? '' : 's'}</span>` : ''}</div>
     ${meter(g.pct, `${g.inPlace} of ${g.total} practices in place · ${esc(g.band)}`)}
-    <details><summary>${g.toFix.length ? `What it needs, and the ${g.toFix.length === 1 ? 'practice' : g.toFix.length + ' practices'} to strengthen` : 'What it needs'}</summary><p style="margin-top:8px">${esc(r.byCountry.find(k => k.id === g.c).laws.find(l => l.id === g.id).needs)}.</p>${g.toFix.length ? fixList(g.toFix) : ''}</details></div>`).join('');
+    ${!o.full ? '' : `<details><summary>${g.toFix.length ? `What it needs, and the ${g.toFix.length === 1 ? 'practice' : g.toFix.length + ' practices'} to strengthen` : 'What it needs'}</summary><p style="margin-top:8px">${esc(r.byCountry.find(k => k.id === g.c).laws.find(l => l.id === g.id).needs)}.</p>${g.toFix.length ? fixList(g.toFix) : ''}</details>`}</div>`).join('');
   const countryNotes = r.byCountry.filter(k => k.note).map(k => `<p class="note"><b>${esc(k.name)}:</b> ${esc(k.note)}</p>`).join('');
-  const fwBlocks = r.frameworks.map(f => `<h3 style="font-size:18px;margin-top:22px">${esc(f.name)}</h3><p class="small">${f.inPlace} of ${f.total} practices in place (${f.pct}%)${f.most ? `. Most work: <b>${esc(f.most)}</b>` : ''}.</p><div class="fw">${f.groups.map(g => `<div class="fw-row"><span class="n">${esc(g.name)}${f.most === g.name ? '<span class="most">Most work</span>' : ''}<span class="d">${esc(g.desc)}</span></span><div class="track"><div class="fill ${fillClass(g.pct)}" style="width:${Math.max(2, g.pct)}%"></div></div><span class="lbl small">${g.inPlace} of ${g.total}</span></div>${g.toFix.length && f.most === g.name ? `<details><summary>Practices to strengthen under ${esc(g.name)}</summary>${fixList(g.toFix)}</details>` : ''}`).join('')}</div>`).join('');
-  const gaps = r.gaps.length ? r.gaps.map(g => `<div class="gap${g.steps < 2 ? ' s1' : ''}"><p class="a">${esc(g.area)}</p><h3>${esc(g.question)}</h3><dl>
+  const fwBlocks = r.frameworks.map(f => `<h3 style="font-size:18px;margin-top:22px">${esc(f.name)}</h3><p class="small">${f.inPlace} of ${f.total} practices in place (${f.pct}%)${f.most ? `. Most work: <b>${esc(f.most)}</b>` : ''}.</p><div class="fw">${f.groups.map(g => `<div class="fw-row"><span class="n">${esc(g.name)}${f.most === g.name ? '<span class="most">Most work</span>' : ''}<span class="d">${esc(g.desc)}</span></span><div class="track"><div class="fill ${fillClass(g.pct)}" style="width:${Math.max(2, g.pct)}%"></div></div><span class="lbl small">${g.inPlace} of ${g.total}</span></div>${o.full && g.toFix.length && f.most === g.name ? `<details><summary>Practices to strengthen under ${esc(g.name)}</summary>${fixList(g.toFix)}</details>` : ''}`).join('')}</div>`).join('');
+  const shown = o.full ? r.gaps : r.gaps.slice(0, 3);
+  const gaps = shown.length ? shown.map(g => `<div class="gap${g.steps < 2 ? ' s1' : ''}"><p class="a">${esc(g.area)}</p><h3>${esc(g.question)}</h3><dl>
     <dt>Your answer</dt><dd>${esc(g.answer)}</dd><dt>Expected for you</dt><dd>${esc(g.good)}</dd>
     <dt>Why it matters</dt><dd>${esc(g.why)}${g.laws.length ? ` Drawn on by: ${esc(g.laws.join('; '))}.` : ''}</dd>
     <dt>How to close it</dt><dd>${esc(g.capability)}, plus: ${esc(g.service.charAt(0).toLowerCase() + g.service.slice(1))}.</dd></dl></div>`).join('')
     : '<p>No practice sits below the level we would expect for your exposure.</p>';
   const rows = r.areas.map(a => `<tr><td><b>${esc(a.name)}</b>${a.dk ? `<br><span class="small">${a.dk} “Don’t know”</span>` : ''}</td><td>${a.score == null ? '—' : a.score.toFixed(1) + ' · ' + esc(a.level)}</td><td>${a.target} · ${esc(a.targetName)}</td><td><span class="pill p-${a.status}">${statusText[a.status]}</span></td></tr>`).join('');
-  const sent = sendState === 'sending' ? 'Saving your results…' : sendState === 'ok-mail' ? `Saved. A copy is on its way to ${esc(y.email)}.` : sendState === 'ok' ? 'Saved.' : sendState && sendState.startsWith('fail') ? `We could not save your results (${esc(sendState.slice(5) || 'connection problem')}). Your report is below; you can download it as a PDF.` : '';
-  return `<article><div class="rep-head"><p class="k">AI Governance Gap Assessment</p><h1>${esc(c.org)}</h1><p class="meta">${esc(y.name)}${S.you.role !== '' ? ', ' + esc(G.ROLES[Number(S.you.role)]) : ''} · ${esc(date)} · ${esc(c.countries.map(id => G.COUNTRIES.find(x => x.id === id).name).join(', '))}</p></div>
+  const st = o.send || '';
+  const sent = o.full ? '' : st === 'sending' ? 'Saving your results…' : st === 'ok-mail' ? `Saved. A copy is on its way to ${esc(o.email)}.` : st === 'ok' ? 'Saved.' : st.startsWith('fail') ? `We could not save your results (${esc(st.slice(5) || 'connection problem')}). Your snapshot is below, but a detailed report cannot be requested until your results are saved.` : '';
+  return `<article><div class="rep-head"><p class="k">AI Governance Gap Assessment · ${o.full ? 'Detailed report' : 'Your snapshot'}</p><h1>${esc(o.org)}</h1><p class="meta">${esc(o.name)}${o.role ? ', ' + esc(o.role) : ''} · ${o.full ? 'Answers given ' : ''}${esc(date)} · ${esc(o.countries.map(id => G.COUNTRIES.find(x => x.id === id).name).join(', '))}</p></div>
   <div class="rep-body">
     <h2>In short</h2><p class="lead">${esc(r.headline)}</p>${r.insight ? `<p style="margin-top:10px">${esc(r.insight)}</p>` : ''}${tiles}
-    <p class="status no-print" id="status">${sent}</p>
+    <p class="status no-print" id="status">${sent}</p>${o.full ? '' : '<p class="small no-print">This is your snapshot. <a href="#req">Request the detailed report</a> for the practice-by-practice gaps behind each regulation.</p>'}
     <h2>Where you stand</h2><p class="sub">Your average level in each area, against the level we would expect for your regulatory exposure (the dark marker). ${esc(drivers)}</p>
     <div class="chart">${chart(r)}</div>
     <h2>Readiness by regulation</h2><p class="sub">Each rule likely to apply, from the countries and uses you selected, with the share of its main provisions your practices already cover. Binding rules come first, soonest deadline first.</p>
@@ -354,11 +356,15 @@ function report(r, sendState) {
     ${r.regs.length ? regCards : '<p>No AI-specific rule in this version applies to the countries and uses you selected.</p>'}${countryNotes}
     <p class="note">${esc(G.STANDARDS)}</p>
     <h2>Against the main frameworks</h2><p class="sub">Your practices mapped to the NIST AI RMF functions and to ISO/IEC 42001, the standard for certifying an AI management system. Indicative only, as above.</p>${fwBlocks}
-    <h2>${!r.gaps.length ? 'Gaps against the expected level' : r.gaps.length > 1 ? `Your ${r.gaps.length === 5 ? 'five' : ['', '', 'two', 'three', 'four'][r.gaps.length]} largest gaps` : 'Your largest gap'}</h2>${r.gaps.length ? '<p class="sub">The practices furthest below the expected level. A “Don’t know” counts as the lowest level until it is checked.</p>' : ''}${gaps}
+    <h2>${!shown.length ? 'Gaps against the expected level' : shown.length > 1 ? `Your ${['', '', 'two', 'three', 'four', 'five'][shown.length]} largest gaps` : 'Your largest gap'}</h2>${shown.length ? '<p class="sub">The practices furthest below the expected level. A “Don’t know” counts as the lowest level until it is checked.</p>' : ''}${gaps}
+${o.full ? '' : `<div class="next" id="req" style="border:2px solid var(--gold);background:#fff"><h3 style="font-size:21px">Get your detailed report</h3><p style="margin-top:6px">See exactly which practices fall short for each regulation, the article or provision behind each one, your full list of gaps and a PDF to share with your board. Our team reviews it and emails it to you within two working days.</p>
+      <div class="checks one" style="margin-top:12px"><label><input type="checkbox" id="wantcall"${o.requested && o.requested.call ? ' checked' : ''}${o.requested ? ' disabled' : ''}> <span>I would also like a short call to discuss it (optional)</span></label></div>
+      <div class="actions"><button class="btn btn-gold" id="request"${o.requested || (st && st.startsWith('fail')) ? ' disabled' : ''}>${o.requested ? 'Detailed report requested' : 'Request my detailed report'}</button><button class="btn btn-ghost" id="edit">Change my answers</button></div>
+      <p class="status" id="reqstatus" role="status">${o.requested ? 'Requested. We will email your detailed report within two working days.' : ''}</p></div>`}
     <h2>Area by area</h2><table class="t"><thead><tr><th>Area</th><th>Your level</th><th>Expected</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
     <h2>What to do next</h2><div class="next"><p>This self-assessment shows where to look. A full SymVaya AI Governance Gap Assessment confirms it with evidence in four weeks:</p>
       <ol><li><b>Week 1:</b> find every AI system you run, including supplier and shadow AI.</li><li><b>Week 2:</b> screen each one for risk and the laws that apply in each country.</li><li><b>Week 3:</b> test the evidence behind each area and trace every gap to the law.</li><li><b>Week 4:</b> a 12-month roadmap, platform options and a board readout.</li></ol>
-      <div class="actions"><a class="btn btn-gold" href="/contact.html?interest=governance">Talk to us about a full assessment</a><button class="btn btn-ghost" id="print">Download as PDF</button><button class="btn btn-ghost" id="edit">Change my answers</button></div></div>
+      <div class="actions"><a class="btn ${o.full ? 'btn-gold' : 'btn-ghost'}" href="/contact.html?interest=governance">Talk to us about a full assessment</a>${o.full ? '<button class="btn btn-ghost" id="print">Download as PDF</button>' : ''}</div></div>
     <div class="method"><b>How this report is worked out.</b><p>You answered 32 questions, four in each of eight areas, on a four-level scale: 1 ad hoc, 2 defined, 3 managed, 4 automated. An area’s level is the average of its answers (below 2 is ad hoc, 2 to 2.9 defined, 3 to 3.9 managed, 4 automated); “Don’t know” answers are counted but not averaged. The expected level is 3 (managed) in every area when exposure is high. When exposure is medium it is 3 for inventory, classification, policy and evidence, and 2 elsewhere. When exposure is low it is 2. Areas rise to 3 when you use AI for decisions about people (impact and testing), AI agents (runtime) or supplier AI (vendors). For readiness by regulation and framework, each question is mapped to the main provisions it supports; a practice counts as in place when its answer meets the expected level, and “Don’t know” does not. The rules listed were checked in December 2026 and change often. This is a self-assessment based on one person’s answers, not an audit or legal advice.</p></div>
   </div></article>`;
 }
@@ -366,7 +372,7 @@ function report(r, sendState) {
 /* ---------- moving between steps ---------- */
 function render() {
   progress();
-  if (S.done) { const r = G.assess(S.answers, ctxForEngine()); app.innerHTML = report(r, S.done.send); bindReport(); window.scrollTo(0, 0); return; }
+  if (S.done) { app.innerHTML = report(G.assess(S.answers, ctxForEngine()), snapOpts()); bindReport(); window.scrollTo(0, 0); return; }
   const k = STEPS[S.step];
   app.innerHTML = k === 'scope' ? scope() : k === 'you' ? you() : area(S.step - 1);
   bindStep(); window.scrollTo(0, 0);
@@ -393,9 +399,38 @@ function bindStep() {
   });
 }
 window.addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d => { d.open = true; }));
+const snapOpts = () => ({ org: S.ctx.org, name: S.you.name, role: S.you.role !== '' ? G.ROLES[Number(S.you.role)] : '', countries: S.ctx.countries, at: S.done.at,
+  send: S.done.send, email: S.you.email, requested: S.done.requested || null, full: false });
 function bindReport() {
-  app.querySelector('#print').addEventListener('click', () => window.print());
-  app.querySelector('#edit').addEventListener('click', () => { S.done = null; S.step = 0; save(); render(); });
+  const pr = app.querySelector('#print'); if (pr) pr.addEventListener('click', () => window.print());
+  const ed = app.querySelector('#edit'); if (ed) ed.addEventListener('click', () => { S.done = null; S.step = 0; save(); render(); });
+  const rq = app.querySelector('#request'); if (rq) rq.addEventListener('click', requestReport);
+}
+async function requestReport() {
+  const btn = app.querySelector('#request'), out = app.querySelector('#reqstatus'), call = app.querySelector('#wantcall').checked;
+  btn.disabled = true; btn.textContent = 'Sending your request…';
+  try {
+    const res = await fetch('/api/governance/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: S.id, email: S.you.email, call }) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || 'server ' + res.status);
+    S.done.requested = { at: Date.now(), call }; save();
+    btn.textContent = 'Detailed report requested'; app.querySelector('#wantcall').disabled = true;
+    out.textContent = 'Requested. We will email your detailed report within two working days.';
+  } catch (e) { btn.disabled = false; btn.textContent = 'Request my detailed report'; out.textContent = `We could not send your request (${e.message}). Please try again, or write to amitmehta@symvayaai.com.`; }
+}
+
+/* the detailed report, opened from the signed link in the team's email */
+async function fullReport(id, k) {
+  document.getElementById('progress').hidden = true;
+  app.innerHTML = '<div class="card">Loading the detailed report…</div>';
+  try {
+    const res = await fetch(`/api/governance/report?id=${encodeURIComponent(id)}&k=${encodeURIComponent(k)}`);
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.response) throw new Error(j.error || 'server ' + res.status);
+    const p = j.response, at = Date.parse(p.submittedAt) || Date.now();
+    app.innerHTML = report(G.assess(p.answers, p.ctx), { org: p.ctx.org, name: p.respondent.name, role: p.respondent.roleName, countries: p.ctx.countries, at, full: true });
+    bindReport(); document.title = `${p.ctx.org} · AI Governance Gap Assessment · SymVaya AI`;
+  } catch (e) { app.innerHTML = `<div class="card"><h1 class="step-title">This report link does not work</h1><p class="step-lede">It may be incomplete or out of date (${esc(e.message)}). Please write to amitmehta@symvayaai.com and we will send a new one.</p></div>`; }
 }
 
 async function finish() {
@@ -415,10 +450,10 @@ async function finish() {
     state = res.ok ? (j.emailed ? 'ok-mail' : 'ok') : 'fail:' + (j.error || 'server ' + res.status);
   } catch (e) { state = 'fail:connection problem'; }
   S.done.send = state; save();
-  const st = document.getElementById('status'); if (st) { const r = G.assess(S.answers, ctxForEngine()); app.innerHTML = report(r, state); bindReport(); }
+  if (document.getElementById('status')) { app.innerHTML = report(G.assess(S.answers, ctxForEngine()), snapOpts()); bindReport(); }
 }
 
-render();
+if (params.get('report') && params.get('k')) fullReport(params.get('report'), params.get('k')); else render();
 </script>
 </body>
 </html>
