@@ -212,7 +212,7 @@ td:nth-child(2){white-space:nowrap}
 .ink .stat-item .n{color:var(--gold-soft)}
 .ink .stat-item .src a{color:var(--on-ink-muted)}
 
-/* Navigator */
+/* Decision Compass */
 .nav-page .page-head::after{border-color:rgba(143,124,255,.35)}
 .nav-logo{background:var(--white);display:inline-block;padding:14px 20px;border-radius:var(--radius-s);margin-bottom:28px}
 .nav-logo img{height:28px;width:auto}

@@ -1,4 +1,4 @@
-/* SymVaya AI — small site script: mobile menu, Navigator question tabs, contact form */
+/* SymVaya AI — small site script: mobile menu, Decision Compass question tabs, contact form */
 document.documentElement.classList.remove('no-js');
 document.documentElement.classList.add('js');
 
@@ -17,7 +17,7 @@ document.documentElement.classList.add('js');
 // Footer year
 document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
-// Enterprise AI Navigator: question tabs
+// SymVaya AI Decision Compass: question tabs
 (function () {
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.qtab'));
   if (!tabs.length) return;

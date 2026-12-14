@@ -1,4 +1,4 @@
-/* /api/team/*: private routes for the Enterprise AI Navigator team. Every call needs the
+/* /api/team/*: private routes for the SymVaya AI Decision Compass team. Every call needs the
    x-team-token header to match the TEAM_TOKEN environment variable.
      GET    /api/team/orgs                              organisations with response counts
      GET    /api/team/responses?domain=d                all responses for one organisation (tool-importable)
