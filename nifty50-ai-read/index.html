@@ -100,6 +100,15 @@
     .timeline li{grid-template-columns:1fr;gap:4px}
   }
 
+  .playbook{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px}
+  .playbook li{border-top:2px solid #C99632;padding-top:12px;display:flex;flex-direction:column;gap:4px}
+  .playbook .pn{font-size:.75rem;color:var(--muted);letter-spacing:.1em}
+  .playbook h3{margin:0;font-size:1.15rem}
+  .playbook .pv{margin:0;font-family:var(--serif);font-size:1.8rem;line-height:1.1;color:#A87A1E}
+  .playbook .pv span{font-family:inherit;font-size:.95rem;color:var(--muted)}
+  .playbook p{margin:0;font-size:.95rem}
+  @media (max-width:640px){.playbook{grid-template-columns:1fr}}
+
   .legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:.88rem;color:var(--muted);margin:0 0 14px}
   .legend .k{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:-10px}
   .s4{background:#C99632}.s3{background:#E8C77D}.s2{background:#7A8AA3}.s1{background:#B9C2D0}
@@ -171,13 +180,33 @@
       <h1>What India’s 50 largest companies tell their shareholders about AI.</h1>
       <p class="lede">We read all 50 Nifty 50 annual reports for FY2025–26, and only the annual reports. Every company is named, and every finding has a page number you can check.</p>
       <ul class="toc" aria-label="Findings">
-        <li><a href="#top10">Top 10 results</a></li><li><a href="#ladder">Adoption ladder</a></li><li><a href="#industries">Industries</a></li><li><a href="#functions">Functions</a></li><li><a href="#usecases">Use cases</a></li><li><a href="#people">People</a></li><li><a href="#investing">Investing in AI</a></li><li><a href="#organising">Organising for AI</a></li><li><a href="#leaders">In their own words</a></li><li><a href="#all-50">All 50</a></li>
+        <li><a href="#playbook">Success playbook</a></li><li><a href="#top10">Top 10 results</a></li><li><a href="#ladder">Adoption ladder</a></li><li><a href="#industries">Industries</a></li><li><a href="#functions">Functions</a></li><li><a href="#usecases">Use cases</a></li><li><a href="#people">People</a></li><li><a href="#investing">Investing in AI</a></li><li><a href="#organising">Organising for AI</a></li><li><a href="#leaders">In their own words</a></li><li><a href="#all-50">All 50</a></li>
       </ul>
     </div>
     <div class="big17">
       <div class="n">24 <small>of 50</small></div>
       <p>already report a result from AI in their own business. Every one of the 50 is on the journey.</p>
     </div>
+  </div>
+</section>
+
+<section id="playbook">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="finding-no">The AI success playbook</p>
+      <h2>Seven things the 24 companies delivering value from AI have in common</h2>
+      <p class="lede">We compared the annual reports of the 24 companies that report a result from AI with the 16 still deploying or exploring it. Seven success factors emerge.</p>
+    </div>
+    <ol class="playbook">
+      <li><span class="pn">01</span><h3>Executive sponsorship</h3><p class="pv">23 of 24</p><p>have a chairman, MD or CEO championing AI in the annual report. “Across the Group, we are embedding AI into how we think, operate, and serve our customers.” Dr Anish Shah, Mahindra &amp; Mahindra (pp3–4).</p></li>
+      <li><span class="pn">02</span><h3>Clear targets, with a date</h3><p class="pv">7 of 24 <span>vs 0 of 16</span></p><p>give a dated or numbered AI target. Axis Bank: AI to cover over 50% of calls by fiscal 2027 (p67). Bajaj Finance: from 27 AI agents to 600+ in FY2027 (p13).</p></li>
+      <li><span class="pn">03</span><h3>Clear ownership</h3><p class="pv">11 of 24 <span>vs 3 of 16</span></p><p>describe an AI unit, centre of excellence or council. Bajaj Finance: a dedicated 200-plus member AI organisation (p61). ONGC: an AI &amp; Analytics Task Force (p102).</p></li>
+      <li><span class="pn">04</span><h3>Strong partnerships</h3><p class="pv">11 of 24 <span>vs 4 of 16</span></p><p>name the AI partners they work with. HCLTech: a multi-year collaboration with OpenAI (p21). Maruti Suzuki: investments in three AI startups (p102).</p></li>
+      <li><span class="pn">05</span><h3>Scale across the business</h3><p class="pv">6 <span>vs 3 functions</span></p><p>The typical company among the 24 describes AI in six business functions; among the 16, three. Bajaj Finance calls its AI programme “no longer a set of pilots” (p14).</p></li>
+      <li><span class="pn">06</span><h3>People ready for AI</h3><p class="pv">38 of 50</p><p>report AI training for their people. HCLTech trained 144,223 employees in AI in FY26 (p22); L&amp;T 32,000+ (p262).</p></li>
+      <li><span class="pn">07</span><h3>Board oversight: the next frontier</h3><p class="pv">6 of 50</p><p>have a board committee whose remit names AI. Bajaj Finance added AI and data privacy governance to its board committees’ terms of reference (pp130–134).</p></li>
+    </ol>
+    <p class="notice" style="margin-top:22px">A pattern in what the reports describe, not proof of cause. The 10 companies scaling AI sit between the two groups. Page numbers are the printed pages of each company’s FY2025–26 annual report.</p>
   </div>
 </section>
 
@@ -476,16 +505,13 @@
 <section id="series">
   <div class="wrap">
     <div class="section-head">
-      <h2>One finding a week, every Thursday</h2>
-      <p class="lede">On the SymVaya AI LinkedIn page, we go deeper into one finding each week.</p>
+      <h2>The series on LinkedIn</h2>
+      <p class="lede">The Nifty 50 AI Read ran in three posts from Amit Mehta. The series is complete, and every finding is on this page.</p>
     </div>
     <ol class="series">
+      <li><time datetime="2026-12-08">Tuesday 8 December</time><p>Launch: what India’s 50 largest companies tell shareholders about AI</p></li>
       <li><time datetime="2026-12-10">Thursday 10 December</time><p>The top 10 AI results, with the evidence</p></li>
-      <li><time datetime="2026-12-17">Thursday 17 December</time><p>Industries: who leads, and with what</p></li>
-      <li><time datetime="2026-12-24">Thursday 24 December</time><p>Functions and use cases: where AI is working</p></li>
-      <li><time datetime="2026-12-31">Thursday 31 December</time><p>People: skilling, roles and redeployment</p></li>
-      <li><time datetime="2027-01-07">Thursday 7 January</time><p>Investment: capacity, budgets and the AI timetable</p></li>
-      <li><time datetime="2027-01-14">Thursday 14 January</time><p>Leadership and governance, in their own words</p></li>
+      <li><time datetime="2026-12-15">Tuesday 15 December</time><p>The AI success playbook: seven things the 24 have in common</p></li>
     </ol>
   </div>
 </section>
@@ -494,7 +520,7 @@
   <div class="wrap subscribe">
     <div>
       <h2>Get each finding by email</h2>
-      <p class="lede">One email each Thursday for six weeks, with the week’s finding and the companies behind it. You can also ask for the tracker: all 50 companies, each with its strongest AI evidence and the page it’s on.</p>
+      <p class="lede">Get the full Read by email, with the tracker of all 50 companies, each with its strongest AI evidence and the page it’s on. You’ll also hear first about our next research: The Intelligent CFO survey, opening on 12 January.</p>
       <p class="method"><strong>How we read the 50.</strong> The current Nifty 50, December 2026. We read each company’s FY2025–26 annual report: the integrated report, board’s report, management discussion and analysis, and business responsibility and sustainability report. Nothing else: no earnings calls, press coverage or outside surveys. Each company is placed on the ladder by what its own report shows about its own use of AI, and we checked every figure we cite against the page it appears on. Leader quotes are from the chairman’s, MD’s or CEO’s message in the same report.</p>
       <p class="method" id="disclaimer"><strong>About this analysis.</strong> The Nifty 50 AI Read uses only the companies’ own FY2025–26 annual reports, as published. It reflects what companies chose to disclose about AI, not everything they do: a company that says little in its report may still be doing a great deal. The stages and groupings are SymVaya AI’s reading of those disclosures. It is not investment advice. If you think we have misread a report, tell us and we will review it.</p>
     </div>
@@ -513,7 +539,7 @@
       <div class="check"><input id="n50-tracker" name="tracker" type="checkbox" value="Yes"><label for="n50-tracker">Also send me the tracker: all 50 companies, each with its strongest AI evidence and the page it’s on.</label></div>
       <div class="check"><input id="n50-consent" name="consent" type="checkbox" value="Yes" required><label for="n50-consent">I agree that SymVaya AI may use these details to email me the Nifty 50 AI Read and contact me about it. I can withdraw this consent at any time. (required)</label></div>
       <p class="notice">We collect only what is on this form, to send you the series and the tracker if you ask for it. We don’t sell it or share it. We keep it for up to 12 months unless you ask us to delete it sooner. To withdraw consent, correct or delete your details, email <a href="mailto:amitmehta@symvayaai.com">amitmehta@symvayaai.com</a>.</p>
-      <button type="submit" class="btn btn-ink">Send me the series</button>
+      <button type="submit" class="btn btn-ink">Send me the Read</button>
     </form>
   </div>
   <div class="wrap"><div class="sources"><strong>Sources.</strong> The FY2025–26 annual reports of the 50 Nifty 50 companies, each linked in <a href="#all-50">the table above</a>, as filed with the <a href="https://www.nseindia.com/companies-listing/corporate-filings-annual-reports" rel="noopener" target="_blank">National Stock Exchange</a> or published on the company’s website.</div></div>
