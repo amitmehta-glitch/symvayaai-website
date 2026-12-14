@@ -1,4 +1,4 @@
-/* Shared logic for the Enterprise AI Navigator server functions. */
+/* Shared logic for the SymVaya AI Decision Compass server functions. */
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { NAV } from './nav.mjs';
 
@@ -63,7 +63,7 @@ export function summaryEmail(p) {
   const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0;background:#F4F6F8;font-family:Arial,Helvetica,sans-serif;color:#1C2B39">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:16px 8px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#fff;border-radius:8px;overflow:hidden">
-<tr><td style="background:#0F2235;padding:22px 26px"><div style="color:#E3B05A;font-weight:bold;font-size:13px">Enterprise AI Navigator</div><div style="color:#fff;font-family:Georgia,serif;font-size:24px;margin-top:6px">Your AI readiness answers</div><div style="color:#C9D4DE;font-size:13px;margin-top:4px">${esc(r.name)} · ${esc(r.roleName)} · ${esc(r.org)}</div></td></tr>
+<tr><td style="background:#0F2235;padding:22px 26px"><div style="color:#E3B05A;font-weight:bold;font-size:13px">SymVaya AI Decision Compass</div><div style="color:#fff;font-family:Georgia,serif;font-size:24px;margin-top:6px">Your AI readiness answers</div><div style="color:#C9D4DE;font-size:13px;margin-top:4px">${esc(r.name)} · ${esc(r.roleName)} · ${esc(r.org)}</div></td></tr>
 <tr><td style="padding:22px 26px">
 <p style="font-size:15px;line-height:1.5;margin:0 0 12px">Thank you for taking the AI readiness assessment. Here is a copy of your answers.</p>
 <h2 style="font-family:Georgia,serif;font-weight:normal;font-size:19px;color:#0F2235;margin:18px 0 8px">Your view, in short</h2>
@@ -74,7 +74,7 @@ export function summaryEmail(p) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
 <h2 style="font-family:Georgia,serif;font-weight:normal;font-size:19px;color:#0F2235;margin:22px 0 8px">Results so far</h2>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${outs}</table>
-<p style="font-size:13px;line-height:1.5;color:#33475B;margin:20px 0 0">This is your own view. Your organisation’s report combines your answers with your colleagues’ and is shared after the Enterprise AI Navigator team has reviewed it.</p>
+<p style="font-size:13px;line-height:1.5;color:#33475B;margin:20px 0 0">This is your own view. Your organisation’s report combines your answers with your colleagues’ and is shared after the SymVaya AI Decision Compass team has reviewed it.</p>
 <p style="font-size:12px;line-height:1.5;color:#586A7B;margin:10px 0 0">You received this because you asked for a copy of your answers. To see, correct or delete your data, write to ${esc(contact)}.</p>
 </td></tr></table></td></tr></table></body></html>`;
   const text = `Your AI readiness answers\n${r.name} · ${r.roleName} · ${r.org}\n\n${view.replace(/<[^>]+>/g, '')}\n\n` + st.map(x => `${x.g.id === 'F' ? 'Foundations' : 'Stage ' + x.g.id.slice(1) + ' · ' + x.g.short}: ${x.av == null ? '—' : x.av.toFixed(1)}`).join('\n') + `\n\nTo see, correct or delete your data, write to ${contact}.`;
@@ -83,7 +83,7 @@ export function summaryEmail(p) {
 
 export async function sendMail(to, msg) {
   const key = env('RESEND_API_KEY'); if (!key) return { ok: false, reason: 'email not set up' };
-  const from = env('MAIL_FROM', 'Enterprise AI Navigator <onboarding@resend.dev>'), replyTo = env('MAIL_REPLY_TO');
+  const from = env('MAIL_FROM', 'SymVaya AI Decision Compass <onboarding@resend.dev>'), replyTo = env('MAIL_REPLY_TO');
   const res = await fetch(env('MAIL_API_URL', 'https://api.resend.com/emails'), { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from, to: [to], subject: msg.subject, html: msg.html, text: msg.text, ...(replyTo ? { reply_to: replyTo } : {}) }) });
   if (!res.ok) { let why = ''; try { const j = await res.json(); why = String(j.message || j.error || '').slice(0, 160); } catch (e) { /* no body */ } return { ok: false, reason: `email service ${res.status}${why ? ': ' + why : ''}` }; }

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Readiness Assessment · Enterprise AI Navigator</title><meta name="description" content="A 15-minute assessment of how ready your organisation is to deliver AI, across the six stages of an AI project.">
+<title>AI Readiness Assessment · SymVaya AI Decision Compass</title><meta name="description" content="A 15-minute assessment of how ready your organisation is to deliver AI, across the six stages of an AI project.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>:root {
@@ -693,7 +693,7 @@ legend.qnum { float: left; width: 100%; margin: 0 0 2px; }
 <body><form name="readiness-response" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field"><input name="name"><input name="email"><input name="organisation"><input name="code"><input name="role"><input name="industry"><input name="size"><input name="region"><input name="seniority"><input name="ownership"><input name="research_consent"><input name="named_consent"><input name="contact_consent"><input name="wave"><input name="invited_by"><textarea name="response"></textarea></form><div id="app"><p style="padding:40px;font-family:system-ui">Loading questionnaire…</p></div>
 <script>
 /* ============================================================
-   Enterprise AI Navigator — framework content (original wording).
+   SymVaya AI Decision Compass — framework content (original wording).
    The six-stage AI lifecycle follows the public CRISP-DM tradition.
    Trustworthiness characteristics follow NIST AI RMF 1.0 (public).
    ============================================================ */
@@ -909,7 +909,7 @@ NAV.currencies = {
   GBP: { sym: '£', locale: 'en-GB', name: 'Pound sterling' }
 };
 
-/* ---------------- Sample: original Navigator case (fictional bank, INR) ---------------- */
+/* ---------------- Sample: original Compass case (fictional bank, INR) ---------------- */
 NAV.sample = function () {
   const f = (s, ev, note, lens, action, owner) => ({ s, ev, note, lens: lens || [null, null, null, null], action: action || '', owner: owner || '', due: '' });
   return {
@@ -1061,18 +1061,18 @@ NAV.glossary = [
   // value
   { g: 'value', t: 'Value driver', d: 'A business KPI movement converted into annual money, using one of eight formula types (automation, time saved, revenue uplift, churn, loss reduction, cost avoidance, working capital, custom).' },
   { g: 'value', t: 'Theoretical value', d: 'What a driver is worth per year at 100% adoption with nothing lost. The starting point of the waterfall.' },
-  { g: 'value', t: 'Achievable without AI', d: 'Share of the value a simpler non-AI fix (rules, process change, more staff) could deliver. Navigator rule: AI only gets credit for the increment over the best non-AI option.' },
+  { g: 'value', t: 'Achievable without AI', d: 'Share of the value a simpler non-AI fix (rules, process change, more staff) could deliver. Compass rule: AI only gets credit for the increment over the best non-AI option.' },
   { g: 'value', t: 'Adoption curve', d: 'Share of target users or volume actually using the AI in each year.' },
   { g: 'value', t: 'Time to value', d: 'Months before a driver starts producing value. Year 1 counts only the months after it.' },
   { g: 'value', t: 'Model effectiveness', d: 'Production performance as a share of the target assumed in the drivers (90% = reaches 90% of target accuracy or containment).' },
   { g: 'value', t: 'Capture to P&L', d: 'Share of the benefit that reaches the profit and loss. Hours saved are not cash until they are redeployed or not re-hired.' },
   { g: 'value', t: 'Drift & decay', d: 'Value lost each year when data and behaviour change and the model is not monitored and retrained. Zero if retraining is budgeted.' },
-  { g: 'value', t: 'Readiness risk', d: 'Value removed by applying realisation confidence from the Decision Compass.' },
+  { g: 'value', t: 'Readiness risk', d: 'Value removed by applying realisation confidence from the Go/No-Go Check.' },
   { g: 'value', t: 'Errors & human review', d: 'AI transactions × (error rate × cost per error + review rate × cost per review).' },
   { g: 'value', t: 'Expected risk loss', d: 'Sum of probability × impact across the trustworthiness risk register, per year.' },
   { g: 'value', t: 'Realised value', d: 'What is left after all leakage, error and risk: the value used in NPV and ROI.' },
   { g: 'value', t: 'Vendor view', d: 'Theoretical value × adoption, with no other leakage and no contingency — what most ROI calculators show.' },
-  { g: 'value', t: 'Navigator view', d: 'The fully adjusted case: all leakage points, error and risk costs, contingency.' },
+  { g: 'value', t: 'Compass view', d: 'The fully adjusted case: all leakage points, error and risk costs, contingency.' },
   { g: 'value', t: 'Estimate confidence', d: 'How firm a driver’s estimate is: High ±15%, Medium ±30%, Low ±50%. Sets its range in the simulation.' },
   { g: 'value', t: 'Leading / lagging indicator', d: 'Leading: an early signal you can track weekly (e.g. containment rate). Lagging: the business outcome it moves (e.g. cost per contact).' },
   { g: 'value', t: 'Strategic index', d: 'Average of five 1–5 ratings (competitive advantage, resilience, return on employee, data asset, option value). Shown beside the financials, never added to them.' },
@@ -1103,7 +1103,7 @@ NAV.glossary = [
   { g: 'charts', t: 'Tornado chart', d: 'How much NPV changes when one input moves ±20% (discount rate ±3 points). Longest bars at the top are the inputs to firm up first.' },
   { g: 'charts', t: 'Decision matrix', d: 'Each bubble is a use case: across = evidence-weighted readiness, up = probability of positive NPV, size = realised value.' },
   // badges
-  { g: 'badge', sw: 'cp', t: 'Lifecycle practice', d: 'Widely used AI-lifecycle or stage-gate practice, rather than a Navigator invention.' },
+  { g: 'badge', sw: 'cp', t: 'Lifecycle practice', d: 'Widely used AI-lifecycle or stage-gate practice, rather than a Compass invention.' },
   { g: 'badge', sw: 'cp', t: 'Critical', d: 'An item that must be met before the gate can pass.' },
   { g: 'badge', t: 'Current stage', d: 'The lifecycle stage this iteration is in; outlined in blue on the journey.' },
   { g: 'badge', t: 'Iteration', d: 'One pass through the six stages for one user story. Duplicate a use case to start the next iteration with its own record.' },
@@ -1113,11 +1113,11 @@ NAV.glossary = [
 
 /* ---------------- Seven AI use-case categories: metrics, error economics, ROI timing ----------------
    Category names, descriptions, metrics, error models and time-to-ROI views are
-   Enterprise AI Navigator content. Internal ids (conv, recog, pred, ...) are unchanged. */
+   SymVaya AI Decision Compass content. Internal ids (conv, recog, pred, ...) are unchanged. */
 NAV.ttr = {
-  short: { label: 'Short time to ROI', ttv: 4, adoption: [60, 85, 95, 95, 95], note: 'Navigator view: mature technology that assists people pays back within the first year.' },
-  medium: { label: 'Medium time to ROI', ttv: 9, adoption: [35, 70, 90, 95, 95], note: 'Navigator view: predictions must prove themselves over several cycles before decisions rely on them.' },
-  long: { label: 'Long time to ROI', ttv: 15, adoption: [10, 40, 70, 85, 90], note: 'Navigator view: removing people from the loop raises the bar for performance and assurance, so plan a longer runway.' }
+  short: { label: 'Short time to ROI', ttv: 4, adoption: [60, 85, 95, 95, 95], note: 'Compass view: mature technology that assists people pays back within the first year.' },
+  medium: { label: 'Medium time to ROI', ttv: 9, adoption: [35, 70, 90, 95, 95], note: 'Compass view: predictions must prove themselves over several cycles before decisions rely on them.' },
+  long: { label: 'Long time to ROI', ttv: 15, adoption: [10, 40, 70, 85, 90], note: 'Compass view: removing people from the loop raises the bar for performance and assurance, so plan a longer runway.' }
 };
 NAV.errModels = {
   quality: { e1: ['Wrong or unusable output rate (%)', 'Cost per wrong output'], e2: ['Human review rate (%)', 'Cost per review'] },
@@ -1235,15 +1235,15 @@ NAV.patternCfg = function (pt) {
 
 NAV.keyGroups.splice(4, 0, { id: 'pattern', name: 'AI use-case categories', tool: 'imp' });
 NAV.glossary.push(
-  { g: 'pattern', t: 'Seven AI use-case categories', d: 'The Navigator’s seven categories of AI use case: conversation, recognition, prediction, personalisation, anomaly detection, optimisation and autonomous agents. Projects in one category share objectives, data needs and pitfalls.' },
+  { g: 'pattern', t: 'Seven AI use-case categories', d: 'The Compass’s seven categories of AI use case: conversation, recognition, prediction, personalisation, anomaly detection, optimisation and autonomous agents. Projects in one category share objectives, data needs and pitfalls.' },
   { g: 'pattern', t: 'Primary success metric', d: 'The model metric that best shows the category doing its job (e.g. containment rate for conversational AI, recall for fraud detection). Target vs expected sets model effectiveness for linked drivers.' },
   { g: 'pattern', t: 'Failure mode', d: 'How the category goes wrong, priced per AI transaction: wrong outputs and reviews (conversation, personalisation), false positives and negatives (recognition, prediction, anomaly detection), sub-optimal decisions (optimisation), interventions and incidents (autonomous agents).' },
-  { g: 'pattern', t: 'Time to ROI', d: 'The Navigator’s view of how fast a category typically pays back. Short: conversation, recognition, anomaly detection. Medium: prediction, personalisation, optimisation. Long: autonomous agents.' },
+  { g: 'pattern', t: 'Time to ROI', d: 'The Compass’s view of how fast a category typically pays back. Short: conversation, recognition, anomaly detection. Medium: prediction, personalisation, optimisation. Long: autonomous agents.' },
   { g: 'pattern', t: 'Linked driver', d: 'A value driver tagged to a category. It uses that category’s effectiveness instead of the general figure.' }
 );
 
 /* ============================================================
-   Enterprise AI Navigator — CFO cost catalogue (original content)
+   SymVaya AI Decision Compass — CFO cost catalogue (original content)
    Eleven cost groups and ~75 named cost heads covering the full AI lifecycle.
    Each head carries a default estimating basis, capex/opex treatment,
    lifecycle stage and budget holder. Amounts are always entered by the client.
@@ -1374,7 +1374,7 @@ NAV.glossary.push(
 );
 
 /* ============================================================
-   Enterprise AI Navigator — ROI source library (original content)
+   SymVaya AI Decision Compass — ROI source library (original content)
    For each of the seven AI use-case categories: where the return comes from,
    by business function, how it is valued, which KPIs move, and where the
    data usually lives. Published ranges are shown only where a source exists,
@@ -1618,7 +1618,7 @@ NAV.glossary.push(
 );
 
 /* ============================================================
-   Readiness Baseline — enterprise capability model (Enterprise AI Navigator content)
+   Readiness Baseline — enterprise capability model (SymVaya AI Decision Compass content)
    Capabilities are organised by the six AI lifecycle stages,
    plus four cross-cutting foundations.
    ============================================================ */
@@ -1700,14 +1700,14 @@ NAV.patternUplift = {
 /* Upstream-first weighting: earlier gaps block everything after them */
 NAV.upstream = { P1: 1.3, P2: 1.25, P3: 1.15, P4: 1.0, P5: 1.0, P6: 1.05, F: 1.1 };
 
-/* Map baseline capabilities to Decision Compass factors for pre-filling a new use case */
+/* Map baseline capabilities to Go/No-Go Check factors for pre-filling a new use case */
 NAV.baseToFactor = { B1: ['P1.1'], B2: ['P1.4', 'F2'], B3: ['P1.2'], D1: ['P2.1'], D2: ['P2.2'], D3: ['P2.3'], E1: ['P4.1', 'P4.2'], E2: ['P6.1', 'P3.4'], E3: ['P6.3'] };
 
 /* Archetypes: recognisable failure profiles on the AI journey */
 NAV.archetypes = [
   { id: 'explorer', name: 'Early explorer', test: s => s.avg < 2, d: 'AI is still mostly experiments and conversations. Few capabilities exist yet.', move: 'Pick one high-value, low-risk use case and run it through all six stages end to end to build the muscle.' },
   { id: 'idea', name: 'Idea factory', test: s => s.g.P1 >= 3 && (s.g.P2 + s.g.P3) / 2 < 2.5, d: 'Strong at spotting AI opportunities, weak at the data needed to deliver them. Projects stall in Stages 2–3.', move: 'Fund a data readiness sprint for the top two use cases before approving more ideas.' },
-  { id: 'datanovalue', name: 'Data-rich, value-poor', test: s => (s.g.P2 + s.g.P3) / 2 >= 3 && s.g.P1 < 2.5, d: 'Good data and platforms, but AI work is not anchored in business problems or value cases.', move: 'Run Stage 1 workshops with business owners; require a value case and a Decision Compass check for every project.' },
+  { id: 'datanovalue', name: 'Data-rich, value-poor', test: s => (s.g.P2 + s.g.P3) / 2 >= 3 && s.g.P1 < 2.5, d: 'Good data and platforms, but AI work is not anchored in business problems or value cases.', move: 'Run Stage 1 workshops with business owners; require a value case and a Go/No-Go Check for every project.' },
   { id: 'purgatory', name: 'Pilot purgatory', test: s => s.g.P6 < 2.5 && ((s.g.P1 + s.g.P2 + s.g.P3 + s.g.P4 + s.g.P5) / 5) >= 2.6, d: 'Pilots succeed, but few reach production or stay accurate there. Value never shows up in the P&L.', move: 'Invest in MLOps, monitoring and adoption for the best pilot before starting new ones.' },
   { id: 'unguarded', name: 'Lab without guardrails', test: s => (s.g.P4 + s.g.P5) / 2 >= 3 && (s.c['F1'] || 0) < 2.5, d: 'Technically capable teams build quickly, but governance and responsible AI lag behind.', move: 'Stand up an AI policy, risk tiers and release gates before the next production launch.' },
   { id: 'balanced', name: 'Balanced builder', test: s => s.spread <= 1 && s.avg >= 3, d: 'Capabilities are even across the journey. The task is to raise the whole chain, not fix one link.', move: 'Move to portfolio-level management: stage-gated funding, value tracking and reuse.' },
@@ -1786,7 +1786,7 @@ NAV.outcomeQs = [
   { id: 'o5', q: 'How are AI agents used?', o: ['Not used', 'Exploring or piloting', 'In production, with a person approving actions', 'Some workflows run on their own', 'Don’t know'] }
 ];
 NAV.consentText = {
-  research: 'Use my answers, anonymised and combined with other organisations, for the Enterprise AI Navigator benchmark and industry research.',
+  research: 'Use my answers, anonymised and combined with other organisations, for the SymVaya AI Decision Compass benchmark and industry research.',
   named: 'Name my organisation (not me) as a participant in benchmark reports.',
   contact: 'Contact me about my organisation’s results and future waves of the benchmark.',
   notice: 'SymVaya AI is responsible for your data. Your name, email and organisation are never published. During testing, your answers are stored on servers outside India. Write to amitmehta@symvayaai.com to see, correct or delete your data.'
@@ -2028,7 +2028,7 @@ const fmtPct = (v, d) => (v == null || !isFinite(v)) ? '—' : (v * 100).toFixed
 const fmtNum = (v, p) => Math.round(v || 0).toLocaleString(cur(p).locale);
 
 /* ============================================================
-   DECISION COMPASS ENGINE (stage-gate scoring)
+   GO/NO-GO ENGINE (stage-gate scoring)
    ============================================================ */
 const RAG = { red: { label: 'No-Go', cls: 'red' }, amber: { label: 'Cautious', cls: 'amber' }, green: { label: 'Go', cls: 'green' }, unset: { label: 'Not scored', cls: 'unset' } };
 function ragOf(s) { if (s == null || s === '') return 'unset'; return s <= 1 ? 'red' : (s === 2 ? 'amber' : 'green'); }
@@ -2067,7 +2067,7 @@ function assessPhase1(p) {
 
   let verdict, reason;
   if (count.unset > 0) { verdict = 'incomplete'; reason = `${count.unset} of 9 factors not yet scored.`; }
-  else if (count.red > 0) { verdict = 'nogo'; reason = `${count.red} red light${count.red > 1 ? 's' : ''}. Navigator rule: do not proceed while any light is red — hold and resolve.`; }
+  else if (count.red > 0) { verdict = 'nogo'; reason = `${count.red} red light${count.red > 1 ? 's' : ''}. Compass rule: do not proceed while any light is red — hold and resolve.`; }
   else if (count.amber >= 3) { verdict = 'caution'; reason = `${count.amber} amber lights. Several ambers together sharply raise the chance of failure — turn them green or rescope this iteration.`; }
   else if (count.amber > 0) { verdict = 'conditional'; reason = `${count.amber} amber light${count.amber > 1 ? 's' : ''}. Proceed only with named actions that turn ${count.amber > 1 ? 'them' : 'it'} green.`; }
   else { verdict = 'go'; reason = 'All nine lights are green.'; }
@@ -2098,7 +2098,7 @@ function assessGate(p, gid) {
   let verdict, reason, back = null;
   if (!touched) { verdict = 'incomplete'; reason = 'Gate not yet assessed.'; }
   else if (fails.length) { verdict = 'nogo'; back = Math.min(...fails.map(x => x.back)); reason = `${fails.length} critical criteri${fails.length > 1 ? 'a' : 'on'} failed. Iterate back: ${NAV.backReasons[back]}.`; }
-  else if (unknownCrit.length) { verdict = 'notready'; reason = `${unknownCrit.length} critical question${unknownCrit.length > 1 ? 's' : ''} still unanswered. Navigator rule: an unanswered critical question blocks the gate.`; }
+  else if (unknownCrit.length) { verdict = 'notready'; reason = `${unknownCrit.length} critical question${unknownCrit.length > 1 ? 's' : ''} still unanswered. Compass rule: an unanswered critical question blocks the gate.`; }
   else if (conds.length) { verdict = 'conditional'; reason = `${conds.length} item${conds.length > 1 ? 's' : ''} partial or open — proceed with named actions.`; }
   else { verdict = 'go'; reason = 'All criteria met for this iteration.'; }
   return { score: n ? pts / n : null, verdict, reason, back, fails, unknownCrit, conds };
@@ -2332,7 +2332,7 @@ function scenarios(p) {
   ].map(s => ({ name: s.name, r: computeImpact(p, s.ov) }));
 }
 
-/* Navigator Decision Matrix */
+/* Compass Decision Matrix */
 function decisionQuadrant(ready, pPos) {
   const R = ready >= 70, V = pPos >= 0.7;
   if (R && V) return { id: 'invest', label: 'Invest & scale', tip: 'Ready to execute and value is robust.', cls: 'green' };
@@ -2438,15 +2438,15 @@ const Chart = {
       <text x="${X(35)}" y="${Y(0.04)}" class="qlbl" text-anchor="middle">Park or rescope</text>`;
     [0, 25, 50, 70, 100].forEach(v => s += `<text x="${X(v)}" y="${Hh - pb + 16}" class="axis" text-anchor="middle">${v}</text>`);
     [0, 0.25, 0.5, 0.7, 1].forEach(v => s += `<text x="${pl - 8}" y="${Y(v) + 4}" class="axis" text-anchor="end">${Math.round(v * 100)}%</text>`);
-    s += `<text x="${(pl + W - pr) / 2}" y="${Hh - 6}" class="axis" text-anchor="middle">Evidence-weighted readiness index (Decision Compass)</text>`;
+    s += `<text x="${(pl + W - pr) / 2}" y="${Hh - 6}" class="axis" text-anchor="middle">Evidence-weighted readiness index (Go/No-Go Check)</text>`;
     s += `<text transform="translate(14 ${(pt + Hh - pb) / 2}) rotate(-90)" class="axis" text-anchor="middle">Probability NPV &gt; 0 (Impact Model)</text>`;
     points.forEach(pt2 => { s += `<circle cx="${X(pt2.x)}" cy="${Y(pt2.y)}" r="${pt2.r}" class="bubble ${pt2.active ? 'active' : ''}"><title>${esc(pt2.label)}</title></circle><text x="${X(pt2.x) + pt2.r + 4}" y="${Y(pt2.y) + 4}" class="lbl">${esc(pt2.label)}</text>`; });
-    return `<svg viewBox="0 0 ${W} ${Hh}" class="chart" role="img" aria-label="Navigator decision matrix">${s}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${Hh}" class="chart" role="img" aria-label="Compass decision matrix">${s}</svg>`;
   }
 };
 
 /* ============================================================
-   Enterprise AI Navigator — customer readiness questionnaire
+   SymVaya AI Decision Compass — customer readiness questionnaire
    No login: answers stay in this browser until the respondent
    sends them (hosted) or downloads a response file.
    ============================================================ */
@@ -2544,12 +2544,12 @@ const Q = {
     const stepper = STEPS.map((x, i) => { const lbl = x === 'intro' ? 'About you' : x === 'ambition' ? 'Ambition' : x === 'outcomes' ? 'Results' : x === 'review' ? 'Review and send' : (x === 'F' ? 'Foundations' : x.slice(1) + ' · ' + NAV.bgroups.find(g => g.id === x).short); const cnt = SECTIONS.includes(x) ? NAV.bcaps.filter(c => c.g === x && this.s.answers[c.id] && this.s.answers[c.id].l != null).length : null;
       return `<button type="button" class="qstep ${i === this.s.step && !this.done ? 'on' : ''} ${cnt === 4 ? 'full' : ''}" data-q="go" data-i="${i}" ${i > 0 && !this.canLeaveIntro() ? 'disabled' : ''}><span>${lbl}</span>${cnt != null ? `<i>${cnt}/4</i>` : ''}</button>`; }).join('');
     document.getElementById('app').innerHTML = `<header class="top"><div class="wrap qtop">
-        <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><circle cx="17" cy="17" r="11" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1" stroke-dasharray="1.5 3"/><path d="M17 3.5 L20.6 17 L17 30.5 L13.4 17 Z" fill="#e3b05a" transform="rotate(32 17 17)"/><path d="M17 17 L20.6 17 L17 30.5 Z" fill="#0e2a44" opacity=".55" transform="rotate(32 17 17)"/><circle cx="17" cy="17" r="2" fill="#eaf0f5"/></svg>
-          <div><b>${window.Q_BRAND === 'symvaya' ? 'SymVaya AI' : 'Enterprise AI Navigator'}</b><span>${window.Q_BRAND === 'symvaya' ? 'AI readiness assessment' : 'AI readiness questionnaire'}</span></div></div>
+        <div class="brand"><svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#E8EDF5" stroke-width="4.5"/><line x1="50" y1="6.5" x2="50" y2="12" stroke="#E8EDF5" stroke-width="3" stroke-linecap="round" transform="rotate(0 50 50)"/><line x1="50" y1="6.5" x2="50" y2="12" stroke="#E8EDF5" stroke-width="3" stroke-linecap="round" transform="rotate(90 50 50)"/><line x1="50" y1="6.5" x2="50" y2="12" stroke="#E8EDF5" stroke-width="3" stroke-linecap="round" transform="rotate(180 50 50)"/><line x1="50" y1="6.5" x2="50" y2="12" stroke="#E8EDF5" stroke-width="3" stroke-linecap="round" transform="rotate(270 50 50)"/><g transform="rotate(40 50 50)"><path d="M50 14 L60 50 L50 50 Z" fill="#E8C77D"/><path d="M50 14 L40 50 L50 50 Z" fill="#C99632"/><path d="M50 86 L60 50 L50 50 Z" fill="#1F4FC4"/><path d="M50 86 L40 50 L50 50 Z" fill="#2F6BEA"/></g><circle cx="50" cy="50" r="4.2" fill="#E8EDF5"/></svg>
+          <div><b>${window.Q_BRAND === 'symvaya' ? 'SymVaya AI' : 'SymVaya AI Decision Compass'}</b><span>${window.Q_BRAND === 'symvaya' ? 'AI readiness assessment' : 'AI readiness questionnaire'}</span></div></div>
         <div class="qprog" aria-label="Progress"><span>${n} of ${total} answered</span><div class="qbar"><i style="width:${(n / total * 100).toFixed(1)}%"></i></div></div></div></header>
       ${this.done ? '' : `<nav class="sub" aria-label="Sections"><div class="wrap qsteps">${stepper}</div></nav>`}
       <main><div class="wrap qwrap">${this.resumed && !this.done ? `<div class="callout info small row qback" style="justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px"><span>${this.s.resp.name.trim() ? `Welcome back, ${esc(this.s.resp.name.trim().split(' ')[0])}. Your saved answers are here.` : 'Saved answers from an earlier visit are here.'}</span><span class="row" style="gap:8px"><button class="btn sm" data-q="keep">${this.s.resp.name.trim() ? 'Continue as ' + esc(this.s.resp.name.trim().split(' ')[0]) : 'Continue'}</button><button class="btn sm pri" data-q="fresh">${this.s.resp.name.trim() ? 'Not ' + esc(this.s.resp.name.trim().split(' ')[0]) + '? ' : ''}Start a fresh form</button></span></div>` : ''}${body}</div></main>
-      <footer class="foot"><div class="wrap">${window.Q_BRAND === 'symvaya' ? '© SymVaya AI · AI readiness assessment. Your answers stay in this browser until you send them. <a href="/">symvayaai.com</a> · <a href="/ai-readiness/">About this assessment</a>' : (this.canSend() ? '© Enterprise AI Navigator · AI readiness assessment. Your answers stay in this browser until you send them. <a href="/ai-readiness/">About this assessment</a>' : 'Enterprise AI Navigator readiness questionnaire. Your answers stay in this browser until you send the response file.')}</div></footer>`;
+      <footer class="foot"><div class="wrap">${window.Q_BRAND === 'symvaya' ? '© SymVaya AI · AI readiness assessment. Your answers stay in this browser until you send them. <a href="/">symvayaai.com</a> · <a href="/ai-readiness/">About this assessment</a>' : (this.canSend() ? '© SymVaya AI Decision Compass · AI readiness assessment. Your answers stay in this browser until you send them. <a href="/ai-readiness/">About this assessment</a>' : 'SymVaya AI Decision Compass readiness questionnaire. Your answers stay in this browser until you send the response file.')}</div></footer>`;
     const on = document.querySelector('.qsteps .qstep.on'); if (on) { const bar = on.parentElement; const l = on.offsetLeft - bar.offsetLeft, r = l + on.offsetWidth; if (l < bar.scrollLeft || r > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = Math.max(0, l - (bar.clientWidth - on.offsetWidth) / 2); }
   },
 
@@ -2582,7 +2582,7 @@ const Q = {
           <li>Answer for <b>the organisation</b>, not your best project: what is true for most AI work today.</li>
           <li>Pick the statement closest to the truth. <b>“Don’t know” is a useful answer</b>: it shows where leaders lack visibility.</li>
           <li>Your answers save as you go. To finish on another device, use <b>Continue on another device</b> at the bottom of any page.</li>
-          ${this.canSend() ? '<li>At the end, press <b>Send</b>. Your answers go to the Enterprise AI Navigator team.</li>' : `<li>At the end you download a response file and email it to ${this.s.invitedBy ? esc(this.s.invitedBy) : 'the person who invited you'}. Nothing is sent automatically.</li>`}</ul>
+          ${this.canSend() ? '<li>At the end, press <b>Send</b>. Your answers go to the SymVaya AI Decision Compass team.</li>' : `<li>At the end you download a response file and email it to ${this.s.invitedBy ? esc(this.s.invitedBy) : 'the person who invited you'}. Nothing is sent automatically.</li>`}</ul>
           <p class="small muted" id="introNeed">${esc(this.introNeed())}</p></div></div>
       ${this.nav(!!this.canLeaveIntro(), resumed ? 'Continue' : 'Start')}`;
   },
@@ -2625,7 +2625,7 @@ const Q = {
     return `<div class="sec-head"><div><span class="eyebrow">Review</span><h2>Check your answers and send them</h2><p>${n === NAV.bcaps.length ? 'All 28 readiness questions answered. Thank you.' : `${missing.length} question${missing.length > 1 ? 's are' : ' is'} still open. You can send now, but unanswered questions count as missing.`}</p></div></div>
       <div class="grid2"><div class="card"><div class="tbl-wrap"><table class="t"><thead><tr><th>Section</th><th class="n">Answered</th><th class="n">Don’t know</th><th></th></tr></thead><tbody>
         <tr><td>Ambition and AI types</td><td class="n">${s.ambition != null ? '✓' : '—'}</td><td class="n"></td><td><button class="btn sm" data-q="go" data-i="1">Edit</button></td></tr>${rows}<tr><td>Results so far</td><td class="n">${Object.keys(s.outcomes || {}).length} / ${NAV.outcomeQs.length}</td><td class="n"></td><td><button class="btn sm" data-q="go" data-i="${STEPS.indexOf('outcomes')}">Edit</button></td></tr></tbody></table></div></div>
-      <div class="card stack"><h3>Send your response</h3><p class="small">${this.canSend() ? 'Press send and your answers go to the Enterprise AI Navigator team, who combine them with your colleagues’ answers into your organisation’s report. You can download a copy afterwards.' : 'Download your response file, then email it to ' + (this.s.invitedBy ? esc(this.s.invitedBy) : 'the person who invited you') + '. It contains your details and your answers — nothing else.'}</p>
+      <div class="card stack"><h3>Send your response</h3><p class="small">${this.canSend() ? 'Press send and your answers go to the SymVaya AI Decision Compass team, who combine them with your colleagues’ answers into your organisation’s report. You can download a copy afterwards.' : 'Download your response file, then email it to ' + (this.s.invitedBy ? esc(this.s.invitedBy) : 'the person who invited you') + '. It contains your details and your answers — nothing else.'}</p>
         <div class="consents">${this.canSend() ? `<label class="consent" for="r_emailCopy"><input type="checkbox" id="r_emailCopy" data-r="emailCopy" ${s.resp.emailCopy !== false ? 'checked' : ''}><span>Email me a copy of my answers${s.resp.email ? ' at ' + esc(s.resp.email.trim()) : ''}.</span></label>` : ''}<label class="consent" for="r_consent"><input type="checkbox" id="r_consent" data-r="consent" ${s.resp.consent ? 'checked' : ''}><span>${esc(NAV.consentText.research)}</span></label>
           <label class="consent" for="r_consentNamed"><input type="checkbox" id="r_consentNamed" data-r="consentNamed" ${s.resp.consentNamed ? 'checked' : ''}><span>${esc(NAV.consentText.named)}</span></label>
           <label class="consent" for="r_consentContact"><input type="checkbox" id="r_consentContact" data-r="consentContact" ${s.resp.consentContact ? 'checked' : ''}><span>${esc(NAV.consentText.contact)}</span></label>
@@ -2662,7 +2662,7 @@ const Q = {
     try { const ra = await fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ response: p, emailCopy: this.s.resp.emailCopy !== false }) });
       const o = await ra.json().catch(() => ({})); if (ra.ok && o.ok) { apiOk = true; this.emailed = !!o.emailed; } } catch (e) { /* server not reachable: the form still counts */ }
     try { const rf = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() }); formOk = rf.ok; } catch (e) { /* network */ }
-    try { if (!apiOk && !formOk) throw new Error('not sent'); this.sent = true; this.resumed = false; try { localStorage.removeItem(QKEY); } catch (e2) { /* private mode */ } toast('Sent to the Enterprise AI Navigator team'); }
+    try { if (!apiOk && !formOk) throw new Error('not sent'); this.sent = true; this.resumed = false; try { localStorage.removeItem(QKEY); } catch (e2) { /* private mode */ } toast('Sent to the SymVaya AI Decision Compass team'); }
     catch (e) { this.sendFail = true; toast('Not sent. Check your connection and try again.'); }
     this.sending = false; this.render();
   },
@@ -2673,13 +2673,13 @@ const Q = {
     const to = this.s.invitedBy ? esc(this.s.invitedBy) : 'the person who invited you';
     const mailTo = `<a href="mailto:${esc(NAV.contactEmail)}">${esc(NAV.contactEmail)}</a>`;
     const head = this.canSend()
-      ? (this.sent ? `<h1>Done. Your response has reached the Enterprise AI Navigator team</h1><p class="why">Thank you. Your answers will be combined with your colleagues’ to build your organisation’s readiness report.${this.emailed ? ` We have emailed a copy of your answers to ${esc(p.respondent.email)}.` : this.emailWanted ? ' We could not email you a copy just now. To keep one, press <b>Save a PDF of your answers</b>.' : ''}</p>`
+      ? (this.sent ? `<h1>Done. Your response has reached the SymVaya AI Decision Compass team</h1><p class="why">Thank you. Your answers will be combined with your colleagues’ to build your organisation’s readiness report.${this.emailed ? ` We have emailed a copy of your answers to ${esc(p.respondent.email)}.` : this.emailWanted ? ' We could not email you a copy just now. To keep one, press <b>Save a PDF of your answers</b>.' : ''}</p>`
         : this.sending ? `<h1>Sending your response…</h1><p class="why">This takes a moment.</p>`
-        : `<h1>${this.sendFail ? 'Sending did not work. Please try again' : 'One last step: send your response'}</h1><p class="why">${this.sendFail ? `Check your connection and press Send again. If it still fails, download your answers and email the file to ${mailTo}.` : 'Press Send to share your answers with the Enterprise AI Navigator team.'}</p>`)
+        : `<h1>${this.sendFail ? 'Sending did not work. Please try again' : 'One last step: send your response'}</h1><p class="why">${this.sendFail ? `Check your connection and press Send again. If it still fails, download your answers and email the file to ${mailTo}.` : 'Press Send to share your answers with the SymVaya AI Decision Compass team.'}</p>`)
       : `<h1>One last step: send your response file</h1><p class="why">${this.dl ? 'Your file should have downloaded. If it did not, download it again or copy the response code below.' : 'Copy your response code below and paste it into an email.'} Send it to ${to}.</p>`;
     const btns = (this.canSend() && !this.sent ? `<button class="btn pri" data-q="send" ${this.sending ? 'disabled' : ''}>Send my response</button>` : '') + (this.canSend() ? `<button class="btn ${this.sent ? 'pri' : ''}" data-q="pdf">Save a PDF of your answers</button>` : this.dl ? '<button class="btn pri" data-q="dl">Download response file again</button>' : '') + '<button class="btn" data-q="edit">Change my answers</button>';
     const right = this.sent
-      ? `<div class="card stack"><h3>What happens next</h3><ul class="list"><li>${this.s.invitedBy ? esc(this.s.invitedBy) + ' and the' : 'The'} Enterprise AI Navigator team combine your answers with your colleagues’.</li><li>Your organisation receives a readiness report: where you stand, the gaps to close first and a plan.</li><li>To keep your own copy, press <b>Save a PDF of your answers</b> and choose “Save as PDF”.</li><li>Questions, or want your data deleted? Write to ${mailTo}.</li></ul></div>`
+      ? `<div class="card stack"><h3>What happens next</h3><ul class="list"><li>${this.s.invitedBy ? esc(this.s.invitedBy) + ' and the' : 'The'} SymVaya AI Decision Compass team combine your answers with your colleagues’.</li><li>Your organisation receives a readiness report: where you stand, the gaps to close first and a plan.</li><li>To keep your own copy, press <b>Save a PDF of your answers</b> and choose “Save as PDF”.</li><li>Questions, or want your data deleted? Write to ${mailTo}.</li></ul></div>`
       : `<div class="card stack"><h3>${this.canSend() ? 'If sending keeps failing' : 'Sending the file'}</h3><p class="small">${this.canSend() ? `Download your answers and email the file to ${mailTo}.` : `Attach the downloaded file to an email to ${to}.`}</p>${this.canSend() && this.dl ? '<button class="btn sm" data-q="dl" style="align-self:flex-start">Download response file</button>' : ''}
         <details class="qcode"><summary>Can’t attach a file? Use your response code</summary><p class="small muted" style="margin-top:8px">Copy this code into the body of your email. It holds all your answers.</p><textarea id="respText" rows="4" readonly>${esc(code)}</textarea><button class="btn sm" data-q="copy" style="margin-top:8px">Copy response code</button></details></div>`;
     return `<section class="instrument qhero"><span class="eyebrow">${this.canSend() && !this.sent ? 'Not sent yet' : 'Thank you, ' + first}</span>${head}
@@ -2699,7 +2699,7 @@ const Q = {
     const rows = NAV.bgroups.map(g => `<tr class="pg"><td colspan="2">${esc(g.name)}</td></tr>` + NAV.bcaps.filter(c => c.g === g.id).map(c => { const a = A[c.id], q = NAV.bq[c.id]; return `<tr><td>${esc(q.q)}</td><td>${a.dk ? '<i>Don’t know</i>' : a.l ? `<b>${a.l}</b> · ${esc(q.o[a.l - 1])}` : '<i>Not answered</i>'}${a.n ? `<div class="pnote">${esc(a.n)}</div>` : ''}</td></tr>`; }).join('')).join('');
     const outs = NAV.outcomeQs.map(x => { const o = p.outcomes[x.id]; return `<tr><td>${esc(x.q)}</td><td>${!o ? '<i>Not answered</i>' : o.dk ? '<i>Don’t know</i>' : esc(x.o[o.v])}</td></tr>`; }).join('');
     const amb = NAV.ambitions.find(a => a.id === p.ambition);
-    return `<div class="phead"><div class="pbrand">Enterprise AI Navigator</div><h1>Your AI readiness answers</h1><p>${esc(r.name)} · ${esc(r.roleName)} · ${esc(r.org)} · ${date}</p></div>
+    return `<div class="phead"><div class="pbrand">SymVaya AI Decision Compass</div><h1>Your AI readiness answers</h1><p>${esc(r.name)} · ${esc(r.roleName)} · ${esc(r.org)} · ${date}</p></div>
       <h2>Your view, in short</h2>
       <p>${!answered ? 'You did not rate any capabilities.' : stuck ? `In your view, AI work at ${esc(r.org || 'your organisation')} gets stuck at <b>Stage ${stuck.g.id.slice(1)}, ${esc(stuck.g.name.replace(/^Stage \d · /, ''))}</b>: the first stage where your answers average below 3 or include a 1.` : 'In your view, AI work does not get stuck at any of the six stages: each averages 3 or more in your answers.'}${amb ? ` The goal you chose for the next 12 to 18 months: <b>${esc(amb.name)}</b>.` : ''}</p>
       <table class="pbars">${st.map(bar).join('')}</table>
