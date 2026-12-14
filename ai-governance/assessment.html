@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Governance Gap Assessment · SymVaya AI</title>
+<meta name="description" content="A free, 15-minute assessment of your AI governance against the AI laws of the countries where you operate. Instant report from SymVaya AI.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..650&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E1A2C; --ink-2:#15253C; --paper:#F3F5F9; --white:#fff; --line:#D8DEE8; --line-2:#C3CCD9; --text:#18212F; --muted:#556275;
+  --blue:#2F6BEA; --blue-soft:#E6EEFD; --gold:#C99632; --gold-soft:#F6ECD6;
+  --red:#B8402F; --red-soft:#F8E3DF; --amber:#A86F08; --amber-soft:#F8EDD3; --green:#2D7A50; --green-soft:#E0F0E7; --grey:#8592A3; --grey-soft:#EBEEF2;
+  --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.55 var(--sans);color:var(--text);background:var(--paper);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:600;color:var(--ink);margin:0;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0}
+a{color:var(--blue)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+.sr{position:absolute;left:-9999px}
+
+header.top{background:var(--ink);color:#fff}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1080px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:var(--serif);font-size:19px;font-weight:600}
+.brand img{height:30px;width:auto}
+.brand small{font-family:var(--sans);font-size:13px;font-weight:500;color:#A3B0C4;margin-left:4px}
+header.top a.out{color:#C7D1DF;font-size:14px;text-decoration:none}
+header.top a.out:hover{color:#fff}
+
+.progress{background:var(--ink-2);color:#A3B0C4;font-size:13px}
+.progress .wrap{padding-top:10px;padding-bottom:12px}
+.bar{height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:3px;transition:width .25s}
+
+main{padding:32px 0 64px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:28px}
+.step-kicker{font-size:13px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.06em}
+.step-title{font-size:30px;margin:6px 0 8px}
+.step-lede{color:var(--muted);max-width:62ch}
+.why{margin-top:14px;background:var(--paper);border-left:3px solid var(--gold);padding:10px 14px;border-radius:0 8px 8px 0;font-size:14.5px;color:var(--muted)}
+
+.q{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0;padding-top:0}
+.q legend,.q .qt{font-weight:600;font-size:17px;color:var(--ink);padding:0;margin-bottom:12px;display:block}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt label{display:flex;flex-direction:column;gap:6px;height:100%;border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;cursor:pointer;font-size:14px;line-height:1.4;background:#fff}
+.opt label b{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.opt label:hover{border-color:var(--blue)}
+.opt input:checked+label{border-color:var(--blue);background:var(--blue-soft);box-shadow:inset 0 0 0 1px var(--blue)}
+.opt input:focus-visible+label{outline:3px solid var(--gold);outline-offset:2px}
+.dk{margin-top:8px;font-size:14px;color:var(--muted)}
+.dk label{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.need{color:var(--red);font-size:13.5px;margin-top:6px}
+
+.field{margin-top:20px}
+.field>label,.field .lab{display:block;font-weight:600;color:var(--ink);margin-bottom:6px}
+.field .hint{font-weight:400;color:var(--muted);font-size:14px}
+.field input[type=text],.field input[type=email],.field select{width:100%;max-width:520px;padding:11px 12px;border:1px solid var(--line-2);border-radius:8px;background:#fff;font-size:15.5px}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}
+.checks label{display:flex;gap:9px;align-items:flex-start;font-size:15px;cursor:pointer;padding:4px 0}
+.checks input{margin-top:4px;accent-color:var(--blue);width:16px;height:16px;flex:none}
+.checks.one{grid-template-columns:1fr}
+.trap{position:absolute;left:-9999px}
+
+.nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:28px;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:8px;padding:13px 22px;font-weight:600;font-size:15.5px;cursor:pointer;text-decoration:none}
+.btn-gold{background:var(--gold);color:var(--ink)}
+.btn-gold:hover{background:#D8A746}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line-2)}
+.btn-ghost:hover{border-color:var(--ink)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.small{font-size:13.5px;color:var(--muted)}
+.err{background:var(--red-soft);color:var(--red);border-radius:8px;padding:10px 14px;margin-top:16px;font-size:14.5px}
+
+/* ---------- report ---------- */
+.rep-head{background:var(--ink);color:#fff;border-radius:14px 14px 0 0;padding:28px}
+.rep-head .k{color:var(--gold);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.rep-head h1{color:#fff;font-size:32px;margin:6px 0 4px}
+.rep-head .meta{color:#A3B0C4;font-size:14px}
+.rep-body{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:28px}
+.rep-body h2{font-size:23px;margin:34px 0 6px}
+.rep-body h2:first-child{margin-top:0}
+.lead{font-size:17.5px;line-height:1.55;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile .l{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.tile .v{font-family:var(--serif);font-size:28px;color:var(--ink);margin-top:2px;line-height:1.2}
+.tile .s{font-size:13.5px;color:var(--muted)}
+.sub{color:var(--muted);font-size:14.5px;margin-bottom:12px}
+.chart svg{width:100%;height:auto;display:block}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}
+table.t th{text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;border-bottom:2px solid var(--line);padding:8px 10px 8px 0}
+table.t td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.p-priority{background:var(--red-soft);color:var(--red)}
+.p-gap{background:var(--amber-soft);color:var(--amber)}
+.p-meets{background:var(--green-soft);color:var(--green)}
+.p-unknown{background:var(--grey-soft);color:#5B6878}
+.country{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:10px;break-inside:avoid}
+.country h3{font-family:var(--sans);font-size:16px;font-weight:700}
+.country ul{margin:8px 0 0;padding:0;list-style:none}
+.country li{padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.country li:first-child{border-top:0}
+.country .st{color:var(--muted);font-size:13.5px}
+.tag{font-size:11.5px;font-weight:600;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.tag.b{background:var(--ink);color:#fff}
+.tag.g{background:var(--grey-soft);color:#5B6878}
+.note{font-size:13.5px;color:var(--muted);margin-top:8px}
+.gap{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;padding:16px 18px;margin-top:12px;break-inside:avoid}
+.gap.s1{border-left-color:var(--amber)}
+.gap .a{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.gap h3{font-family:var(--sans);font-size:16.5px;font-weight:700;margin:4px 0 10px}
+.gap dl{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:0;font-size:14.5px}
+.gap dt{color:var(--muted)}
+.gap dd{margin:0}
+.next{background:var(--paper);border-radius:12px;padding:22px;margin-top:14px}
+.next ol{margin:10px 0 0;padding-left:20px}
+.next li{margin:6px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.status{margin-top:14px;font-size:14px;color:var(--muted)}
+.indic{background:var(--gold-soft);border-radius:10px;padding:12px 16px;font-size:14px;color:#5a4410;margin:4px 0 14px}
+.indic b{color:#3d2e08}
+.reg{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:10px;break-inside:avoid}
+.reg-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.reg h3{font-family:var(--sans);font-size:15.5px;font-weight:700}
+.reg .c{color:var(--muted);font-size:13.5px}
+.due{font-size:13px;font-weight:600;color:var(--muted)}
+.due.soon{color:var(--red)}
+.meter{display:grid;grid-template-columns:minmax(0,1fr) 19em;gap:12px;align-items:center;margin-top:10px}
+.track{height:12px;background:var(--grey-soft);border-radius:6px;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.fill{height:100%;border-radius:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.meter .lbl{font-size:13.5px}
+.f-lo{background:var(--red)}.f-mid{background:var(--amber)}.f-hi{background:var(--green)}
+details{margin-top:10px;font-size:14.5px}
+details summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px}
+details ul{margin:8px 0 0;padding-left:18px}
+details li{margin:6px 0}
+details .ref{font-weight:600}
+.fw{margin-top:14px}
+.fw-row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.fw-row .n{font-weight:600;font-size:14.5px}
+.fw-row .d{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.most{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;color:#fff;background:var(--ink);border-radius:4px;padding:1px 6px;vertical-align:1px}
+@media (max-width:760px){.meter{grid-template-columns:1fr}.fw-row{grid-template-columns:minmax(0,1fr) auto}.fw-row .track{grid-column:1/-1;grid-row:2}}
+.method{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
+.method p{margin-top:6px}
+
+@media (max-width:760px){
+  .opts{grid-template-columns:1fr 1fr}
+  .checks{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr}
+  .gap dl{grid-template-columns:1fr}
+  .step-title{font-size:25px}
+  .card,.rep-body,.rep-head{padding:20px}
+}
+@media (max-width:420px){ .opts{grid-template-columns:1fr} }
+@media (max-width:600px){ .brand small{display:none} header.top a.out{font-size:13px} }
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;font-size:12.5px}
+  header.top,.progress,.actions,.no-print{display:none!important}
+  main{padding:0}
+  .wrap{max-width:none;padding:0}
+  .rep-head{border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rep-body{border:0;padding:16px 0}
+  .pill,.tag,.gap,.tile,.next{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rep-body h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/ai-governance/"><img src="/assets/symvaya-mark.png" alt="" width="26" height="30">SymVaya AI <small>AI Governance Gap Assessment</small></a>
+  <a class="out" href="/ai-governance/">About this assessment</a>
+</div></header>
+<div class="progress" id="progress" hidden><div class="wrap"><span id="progress-label"></span><div class="bar"><i id="progress-bar"></i></div></div></div>
+<main><div class="wrap" id="app" aria-live="polite"><noscript><div class="card">This assessment needs JavaScript. Please turn it on, or write to amitmehta@symvayaai.com and we will send you a version you can fill in.</div></noscript></div></main>
+
+<script type="module">
+import * as G from './gov-engine.js';
+
+const KEY = 'symvaya-ai-governance-v' + G.V;
+const FREE = ['gmail.com','googlemail.com','yahoo.com','yahoo.co.in','yahoo.in','ymail.com','rocketmail.com','hotmail.com','hotmail.co.in','outlook.com','outlook.in','live.com','live.in','msn.com','icloud.com','me.com','mac.com','aol.com','rediffmail.com','rediff.com','proton.me','protonmail.com','pm.me','zoho.com','zohomail.com','zohomail.in','gmx.com','gmx.net','mail.com','yandex.com','yandex.ru','tutanota.com','tuta.io','fastmail.com','hey.com','inbox.com','qq.com','163.com'];
+const app = document.getElementById('app');
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- state, kept in this browser so a refresh does not lose answers ---------- */
+const blank = () => ({ step: 0, id: 'gv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), started: Date.now(),
+  ctx: { org: '', industry: '', countries: [], states: [], decisions: [], noDecisions: false, uses: [], noUses: false, count: '' },
+  answers: {}, you: { name: '', email: '', role: '', size: '', contact: false, emailCopy: true }, done: null });
+let S = blank();
+try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.ctx && saved.answers) S = Object.assign(blank(), saved); } catch (e) { /* storage unavailable: start fresh */ }
+if (S.done && S.done.send === 'sending') S.done.send = '';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
+const params = new URLSearchParams(location.search);
+if (params.get('org') && !S.ctx.org) S.ctx.org = params.get('org').slice(0, 160);
+const source = (params.get('utm_source') || params.get('src') || '').slice(0, 80);
+
+const STEPS = ['scope', ...G.AREAS.map(a => a.id), 'you'];
+const TOTAL = STEPS.length;
+
+function progress() {
+  const p = document.getElementById('progress');
+  if (S.done) { p.hidden = true; return; }
+  p.hidden = false;
+  const name = S.step === 0 ? 'Your organisation' : S.step === TOTAL - 1 ? 'Your details' : G.AREAS[S.step - 1].name;
+  document.getElementById('progress-label').textContent = `Step ${S.step + 1} of ${TOTAL} · ${name}`;
+  document.getElementById('progress-bar').style.width = Math.round((S.step) / TOTAL * 100) + '%';
+}
+
+/* ---------- step 1: scope ---------- */
+const checks = (name, list, sel, extra) => `<div class="checks">${list.map(x => `<label><input type="checkbox" name="${name}" value="${esc(x.id)}"${sel.includes(x.id) ? ' checked' : ''}> <span>${esc(x.name)}</span></label>`).join('')}${extra || ''}</div>`;
+function scope() {
+  const c = S.ctx;
+  return `<div class="card"><p class="step-kicker">Step 1 · Your organisation</p><h1 class="step-title">Where and how do you use AI?</h1>
+  <p class="step-lede">These answers decide which AI laws are likely to apply to you, and so what level of governance to expect. Think of the whole organisation, including AI bought from suppliers.</p>
+  <div class="field"><label for="org">Organisation name</label><input type="text" id="org" maxlength="160" value="${esc(c.org)}" autocomplete="organization"></div>
+  <div class="field"><label for="industry">Industry</label><select id="industry"><option value="">Choose one</option>${G.INDUSTRIES.map(x => `<option value="${x.id}"${c.industry === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
+  <fieldset class="field"><legend class="lab">Where is your AI used, or where does it affect people? <span class="hint">Choose all that apply.</span></legend>${checks('countries', G.COUNTRIES, c.countries)}
+    <p class="small" style="margin-top:6px">Other countries are not covered in this version; the full assessment covers them.</p></fieldset>
+  <fieldset class="field" id="states-box"${c.countries.includes('US') ? '' : ' hidden'}><legend class="lab">Which US states or cities? <span class="hint">Choose all that apply.</span></legend>${checks('states', G.US_STATES, c.states)}</fieldset>
+  <fieldset class="field"><legend class="lab">Does AI make, or strongly influence, decisions about people in any of these areas?</legend>${checks('decisions', G.DECISIONS, c.decisions, `<label><input type="checkbox" name="noDecisions"${c.noDecisions ? ' checked' : ''}> <span>None of these</span></label>`)}</fieldset>
+  <fieldset class="field"><legend class="lab">Which of these do you use?</legend>${checks('uses', G.USES, c.uses, `<label><input type="checkbox" name="noUses"${c.noUses ? ' checked' : ''}> <span>None of these</span></label>`)}</fieldset>
+  <div class="field"><label for="count">About how many AI systems or use cases are live today?</label><select id="count"><option value="">Choose one</option>${G.COUNTS.map((x, i) => `<option value="${i}"${String(c.count) === String(i) ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+  <div id="err"></div>
+  <div class="nav-btns"><span class="small">About 15 minutes in all. Your answers are saved in this browser as you go.</span><button class="btn btn-gold" id="next">Start the questions</button></div></div>`;
+}
+function readScope() {
+  const c = S.ctx, q = (n) => [...app.querySelectorAll(`input[name="${n}"]:checked`)].map(x => x.value);
+  c.org = app.querySelector('#org').value.trim(); c.industry = app.querySelector('#industry').value;
+  c.countries = q('countries'); c.states = c.countries.includes('US') ? q('states') : [];
+  c.decisions = q('decisions'); c.noDecisions = !!app.querySelector('input[name="noDecisions"]:checked');
+  c.uses = q('uses'); c.noUses = !!app.querySelector('input[name="noUses"]:checked');
+  c.count = app.querySelector('#count').value;
+  const miss = [];
+  if (!c.org) miss.push('your organisation’s name'); if (!c.industry) miss.push('your industry');
+  if (!c.countries.length) miss.push('at least one country'); if (c.countries.includes('US') && !c.states.length) miss.push('at least one US state, or “Other states”');
+  if (!c.decisions.length && !c.noDecisions) miss.push('the decisions question (or “None of these”)');
+  if (!c.uses.length && !c.noUses) miss.push('the uses question (or “None of these”)');
+  if (c.count === '') miss.push('how many AI systems are live');
+  return miss;
+}
+
+/* ---------- steps 2 to 9: one area each ---------- */
+function area(i) {
+  const a = G.AREAS[i], qs = G.QUESTIONS.filter(q => q.a === a.id);
+  return `<div class="card"><p class="step-kicker">Step ${i + 2} · Area ${i + 1} of 8</p><h1 class="step-title">${esc(a.name)}</h1>
+  <p class="why">${esc(a.why)}</p>
+  ${qs.map((q, k) => { const ans = S.answers[q.id] || {};
+    return `<fieldset class="q" id="f-${q.id}"><legend>${k + 1}. ${esc(q.q)}</legend><div class="opts">${q.o.map((o, j) => `<div class="opt"><input type="radio" name="${q.id}" id="${q.id}-${j + 1}" value="${j + 1}"${ans.l === j + 1 ? ' checked' : ''}><label for="${q.id}-${j + 1}"><b>${G.LEVELS[j]}</b>${esc(o)}</label></div>`).join('')}</div>
+    <div class="dk"><label><input type="radio" name="${q.id}" value="dk"${ans.dk ? ' checked' : ''}> Don’t know</label></div></fieldset>`; }).join('')}
+  <div id="err"></div>
+  <div class="nav-btns"><button class="btn btn-ghost" id="back">Back</button><button class="btn btn-gold" id="next">${i === 7 ? 'Last step' : 'Next area'}</button></div></div>`;
+}
+function readArea(i) {
+  const qs = G.QUESTIONS.filter(q => q.a === G.AREAS[i].id), miss = [];
+  qs.forEach(q => { const v = (app.querySelector(`input[name="${q.id}"]:checked`) || {}).value;
+    if (!v) { miss.push(q.id); delete S.answers[q.id]; } else S.answers[q.id] = v === 'dk' ? { l: null, dk: true } : { l: Number(v), dk: false }; });
+  return miss;
+}
+
+/* ---------- step 10: about you ---------- */
+function you() {
+  const y = S.you;
+  return `<div class="card"><p class="step-kicker">Step 10 · Your details</p><h1 class="step-title">Where should we send your report?</h1>
+  <p class="step-lede">Your report appears on the next screen. We use a work email so that each organisation’s responses stay together.</p>
+  <div class="field"><label for="name">Your name</label><input type="text" id="name" maxlength="120" value="${esc(y.name)}" autocomplete="name"></div>
+  <div class="field"><label for="email">Work email</label><input type="email" id="email" maxlength="160" value="${esc(y.email)}" autocomplete="email"></div>
+  <div class="field"><label for="role">Your role</label><select id="role"><option value="">Choose one</option>${G.ROLES.map((x, i) => `<option value="${i}"${String(y.role) === String(i) ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+  <div class="field"><label for="size">Organisation size</label><select id="size"><option value="">Choose one</option>${G.SIZES.map((x, i) => `<option value="${i}"${String(y.size) === String(i) ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+  <div class="field checks one">
+    <label><input type="checkbox" id="emailCopy"${y.emailCopy ? ' checked' : ''}> <span>Email me a copy of my results</span></label>
+    <label><input type="checkbox" id="contact"${y.contact ? ' checked' : ''}> <span>SymVaya AI may contact me to discuss my results</span></label>
+  </div>
+  <input class="trap" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <p class="small" style="margin-top:16px">SymVaya AI stores your answers to prepare your report and to improve this assessment. We do not sell or share them. To see, correct or delete your data, write to amitmehta@symvayaai.com.</p>
+  <div id="err"></div>
+  <div class="nav-btns"><button class="btn btn-ghost" id="back">Back</button><button class="btn btn-gold" id="next">See my report</button></div></div>`;
+}
+function readYou() {
+  const y = S.you; y.name = app.querySelector('#name').value.trim(); y.email = app.querySelector('#email').value.trim().toLowerCase();
+  y.role = app.querySelector('#role').value; y.size = app.querySelector('#size').value;
+  y.emailCopy = app.querySelector('#emailCopy').checked; y.contact = app.querySelector('#contact').checked;
+  const miss = [], m = y.email.match(/^[^\s@]+@([a-z0-9.-]+\.[a-z]{2,})$/);
+  if (!y.name) miss.push('your name');
+  if (!m) miss.push('a valid email address'); else if (FREE.includes(m[1])) miss.push('your work email (not a personal one)');
+  if (y.role === '') miss.push('your role'); if (y.size === '') miss.push('your organisation’s size');
+  return miss;
+}
+
+/* ---------- the report ---------- */
+function ctxForEngine() { const c = S.ctx; return { org: c.org, countries: c.countries, states: c.states, industry: c.industry, decisions: c.decisions, uses: c.uses, count: c.count === '' ? null : Number(c.count) }; }
+const statusText = { priority: 'Well below', gap: 'Below', meets: 'Meets', unknown: 'Not rated' };
+
+function chart(r) {
+  const narrow = window.innerWidth < 600, W = narrow ? 360 : 760, left = narrow ? 96 : 186, right = narrow ? 34 : 64, top = 34, rowH = 34;
+  const H = top + rowH * 8 + (narrow ? 58 : 40), x = v => left + (v - 1) / 3 * (W - left - right), fs = narrow ? 12 : 13;
+  const col = { priority: 'var(--red)', gap: 'var(--amber)', meets: 'var(--green)', unknown: 'var(--grey)' };
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Maturity by area, against the expected level"><g font-family="Inter, sans-serif" font-size="${fs}">`;
+  [1, 2, 3, 4].forEach(v => { s += `<line x1="${x(v)}" x2="${x(v)}" y1="${top - 8}" y2="${top + rowH * 8}" stroke="var(--line)"/><text x="${x(v)}" y="${top - 14}" text-anchor="middle" fill="var(--muted)" font-size="11">${narrow ? v : v + ' · ' + G.LEVELS[v - 1]}</text>`; });
+  r.areas.forEach((a, i) => { const y = top + i * rowH + 7;
+    s += `<text x="${left - 10}" y="${y + 14}" text-anchor="end" fill="var(--text)">${esc(a.short)}</text>`;
+    if (a.score == null) s += `<text x="${x(1) + 6}" y="${y + 14}" fill="var(--muted)" font-style="italic">${narrow ? 'Not rated' : 'Not rated: all answers “Don’t know”'}</text>`;
+    else s += `<rect x="${x(1)}" y="${y}" width="${Math.max(3, x(a.score) - x(1))}" height="20" rx="3" fill="${col[a.status]}" fill-opacity="0.85"><title>${esc(a.name)}: ${a.score.toFixed(1)} of 4, expected ${a.target}</title></rect><text x="${x(a.score) + 5}" y="${y + 14}" fill="var(--text)" font-weight="600">${a.score.toFixed(1)}</text>`;
+    s += `<line x1="${x(a.target)}" x2="${x(a.target)}" y1="${y - 4}" y2="${y + 24}" stroke="var(--ink)" stroke-width="2.5"/>`; });
+  const ly = top + rowH * 8 + 24, ly2 = narrow ? ly + 22 : ly, lx0 = narrow ? left - 80 : left + 250;
+  s += `<line x1="${narrow ? lx0 : left}" x2="${narrow ? lx0 : left}" y1="${ly - 10}" y2="${ly + 4}" stroke="var(--ink)" stroke-width="2.5"/><text x="${(narrow ? lx0 : left) + 8}" y="${ly + 2}" fill="var(--muted)" font-size="12">Expected level for your exposure</text>`;
+  [['priority', 'Well below'], ['gap', 'Below'], ['meets', 'Meets']].forEach(([k, t], i) => { const lx = lx0 + i * (narrow ? 92 : 104); s += `<rect x="${lx}" y="${ly2 - 9}" width="12" height="12" rx="2" fill="${col[k]}" fill-opacity="0.85"/><text x="${lx + 17}" y="${ly2 + 2}" fill="var(--muted)" font-size="12">${t}</text>`; });
+  return s + '</g></svg>';
+}
+
+function report(r, o) {
+  const date = new Date(o.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const below = r.areas.filter(a => a.status === 'priority' || a.status === 'gap').length;
+  const tiles = `<div class="tiles">
+    <div class="tile"><p class="l">Overall maturity</p><p class="v">${r.overall == null ? '—' : r.overall.toFixed(1) + ' of 4'}</p><p class="s">${esc(r.overall == null ? 'Not rated' : r.overallName)}</p></div>
+    <div class="tile"><p class="l">Regulatory exposure</p><p class="v">${esc(r.exposure)}</p><p class="s">${r.counts.laws} rule${r.counts.laws === 1 ? '' : 's'} likely apply, ${r.counts.binding} binding</p></div>
+    <div class="tile"><p class="l">Areas below expected</p><p class="v">${below} of 8</p><p class="s">${r.counts.areasShort - below ? (r.counts.areasShort - below) + ' more not rated' : r.counts.practicesBelow + ' practice' + (r.counts.practicesBelow === 1 ? '' : 's') + ' below expected'}</p></div></div>`;
+  const drivers = r.drivers.length ? `Your exposure is ${r.exposure.toLowerCase()} because of ${r.drivers.length > 1 ? r.drivers.slice(0, -1).join(', ') + ' and ' + r.drivers.at(-1) : r.drivers[0]}.` : 'Your exposure is low: no binding AI rule in this version applies to the countries and uses you selected.';
+  const fillClass = (pct) => pct >= 80 ? 'f-hi' : pct >= 50 ? 'f-mid' : 'f-lo';
+  const meter = (pct, label) => `<div class="meter"><div class="track"><div class="fill ${fillClass(pct)}" style="width:${Math.max(2, pct)}%"></div></div><span class="lbl">${label}</span></div>`;
+  const fixList = (items) => `<ul>${items.map(t => `<li>${t.ref ? `<span class="ref">${esc(t.ref)}:</span> ` : ''}${esc(t.question)} <span class="small">Your answer: ${esc(t.answer)}. Expected: ${esc(t.good)}.</span></li>`).join('')}</ul>`;
+  const regCards = r.regs.map(g => `<div class="reg"><div class="reg-top"><div><h3>${esc(g.name)}<span class="tag ${g.binding ? 'b' : 'g'}">${g.binding ? 'Binding' : 'Guidance'}</span></h3><span class="c">${esc(g.country)} · ${esc(g.status)}</span></div>${g.daysLeft != null ? `<span class="due${g.daysLeft <= 180 ? ' soon' : ''}">Starts in ${g.daysLeft} day${g.daysLeft === 1 ? '' : 's'}</span>` : ''}</div>
+    ${meter(g.pct, `${g.inPlace} of ${g.total} practices in place · ${esc(g.band)}`)}
+    ${!o.full ? '' : `<details><summary>${g.toFix.length ? `What it needs, and the ${g.toFix.length === 1 ? 'practice' : g.toFix.length + ' practices'} to strengthen` : 'What it needs'}</summary><p style="margin-top:8px">${esc(r.byCountry.find(k => k.id === g.c).laws.find(l => l.id === g.id).needs)}.</p>${g.toFix.length ? fixList(g.toFix) : ''}</details>`}</div>`).join('');
+  const countryNotes = r.byCountry.filter(k => k.note).map(k => `<p class="note"><b>${esc(k.name)}:</b> ${esc(k.note)}</p>`).join('');
+  const fwBlocks = r.frameworks.map(f => `<h3 style="font-size:18px;margin-top:22px">${esc(f.name)}</h3><p class="small">${f.inPlace} of ${f.total} practices in place (${f.pct}%)${f.most ? `. Most work: <b>${esc(f.most)}</b>` : ''}.</p><div class="fw">${f.groups.map(g => `<div class="fw-row"><span class="n">${esc(g.name)}${f.most === g.name ? '<span class="most">Most work</span>' : ''}<span class="d">${esc(g.desc)}</span></span><div class="track"><div class="fill ${fillClass(g.pct)}" style="width:${Math.max(2, g.pct)}%"></div></div><span class="lbl small">${g.inPlace} of ${g.total}</span></div>${o.full && g.toFix.length && f.most === g.name ? `<details><summary>Practices to strengthen under ${esc(g.name)}</summary>${fixList(g.toFix)}</details>` : ''}`).join('')}</div>`).join('');
+  const shown = o.full ? r.gaps : r.gaps.slice(0, 3);
+  const gaps = shown.length ? shown.map(g => `<div class="gap${g.steps < 2 ? ' s1' : ''}"><p class="a">${esc(g.area)}</p><h3>${esc(g.question)}</h3><dl>
+    <dt>Your answer</dt><dd>${esc(g.answer)}</dd><dt>Expected for you</dt><dd>${esc(g.good)}</dd>
+    <dt>Why it matters</dt><dd>${esc(g.why)}${g.laws.length ? ` Drawn on by: ${esc(g.laws.join('; '))}.` : ''}</dd>
+    <dt>How to close it</dt><dd>${esc(g.capability)}, plus: ${esc(g.service.charAt(0).toLowerCase() + g.service.slice(1))}.</dd></dl></div>`).join('')
+    : '<p>No practice sits below the level we would expect for your exposure.</p>';
+  const rows = r.areas.map(a => `<tr><td><b>${esc(a.name)}</b>${a.dk ? `<br><span class="small">${a.dk} “Don’t know”</span>` : ''}</td><td>${a.score == null ? '—' : a.score.toFixed(1) + ' · ' + esc(a.level)}</td><td>${a.target} · ${esc(a.targetName)}</td><td><span class="pill p-${a.status}">${statusText[a.status]}</span></td></tr>`).join('');
+  const st = o.send || '';
+  const sent = o.full ? '' : st === 'sending' ? 'Saving your results…' : st === 'ok-mail' ? `Saved. A copy is on its way to ${esc(o.email)}.` : st === 'ok' ? 'Saved.' : st.startsWith('fail') ? `We could not save your results (${esc(st.slice(5) || 'connection problem')}). Your snapshot is below, but a detailed report cannot be requested until your results are saved.` : '';
+  return `<article><div class="rep-head"><p class="k">AI Governance Gap Assessment · ${o.full ? 'Detailed report' : 'Your snapshot'}</p><h1>${esc(o.org)}</h1><p class="meta">${esc(o.name)}${o.role ? ', ' + esc(o.role) : ''} · ${o.full ? 'Answers given ' : ''}${esc(date)} · ${esc(o.countries.map(id => G.COUNTRIES.find(x => x.id === id).name).join(', '))}</p></div>
+  <div class="rep-body">
+    <h2>In short</h2><p class="lead">${esc(r.headline)}</p>${r.insight ? `<p style="margin-top:10px">${esc(r.insight)}</p>` : ''}${tiles}
+    <p class="status no-print" id="status">${sent}</p>${o.full ? '' : '<p class="small no-print">This is your snapshot. <a href="#req">Request the detailed report</a> for the practice-by-practice gaps behind each regulation.</p>'}
+    <h2>Where you stand</h2><p class="sub">Your average level in each area, against the level we would expect for your regulatory exposure (the dark marker). ${esc(drivers)}</p>
+    <div class="chart">${chart(r)}</div>
+    <h2>Readiness by regulation</h2><p class="sub">Each rule likely to apply, from the countries and uses you selected, with the share of its main provisions your practices already cover. Binding rules come first, soonest deadline first.</p>
+    <p class="indic">${esc(G.INDICATIVE)}</p>
+    ${r.regs.length ? regCards : '<p>No AI-specific rule in this version applies to the countries and uses you selected.</p>'}${countryNotes}
+    <p class="note">${esc(G.STANDARDS)}</p>
+    <h2>Against the main frameworks</h2><p class="sub">Your practices mapped to the NIST AI RMF functions and to ISO/IEC 42001, the standard for certifying an AI management system. Indicative only, as above.</p>${fwBlocks}
+    <h2>${!shown.length ? 'Gaps against the expected level' : shown.length > 1 ? `Your ${['', '', 'two', 'three', 'four', 'five'][shown.length]} largest gaps` : 'Your largest gap'}</h2>${shown.length ? '<p class="sub">The practices furthest below the expected level. A “Don’t know” counts as the lowest level until it is checked.</p>' : ''}${gaps}
+${o.full ? '' : `<div class="next" id="req" style="border:2px solid var(--gold);background:#fff"><h3 style="font-size:21px">Get your detailed report</h3><p style="margin-top:6px">See exactly which practices fall short for each regulation, the article or provision behind each one, your full list of gaps and a PDF to share with your board. Our team reviews it and emails it to you within two working days.</p>
+      <div class="checks one" style="margin-top:12px"><label><input type="checkbox" id="wantcall"${o.requested && o.requested.call ? ' checked' : ''}${o.requested ? ' disabled' : ''}> <span>I would also like a short call to discuss it (optional)</span></label></div>
+      <div class="actions"><button class="btn btn-gold" id="request"${o.requested || (st && st.startsWith('fail')) ? ' disabled' : ''}>${o.requested ? 'Detailed report requested' : 'Request my detailed report'}</button><button class="btn btn-ghost" id="edit">Change my answers</button></div>
+      <p class="status" id="reqstatus" role="status">${o.requested ? 'Requested. We will email your detailed report within two working days.' : ''}</p></div>`}
+    <h2>Area by area</h2><table class="t"><thead><tr><th>Area</th><th>Your level</th><th>Expected</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+    <h2>What to do next</h2><div class="next"><p>This self-assessment shows where to look. A full SymVaya AI Governance Gap Assessment confirms it with evidence in four weeks:</p>
+      <ol><li><b>Week 1:</b> find every AI system you run, including supplier and shadow AI.</li><li><b>Week 2:</b> screen each one for risk and the laws that apply in each country.</li><li><b>Week 3:</b> test the evidence behind each area and trace every gap to the law.</li><li><b>Week 4:</b> a 12-month roadmap, platform options and a board readout.</li></ol>
+      <div class="actions"><a class="btn ${o.full ? 'btn-gold' : 'btn-ghost'}" href="/contact.html?interest=governance">Talk to us about a full assessment</a>${o.full ? '<button class="btn btn-ghost" id="print">Download as PDF</button>' : ''}</div></div>
+    <div class="method"><b>How this report is worked out.</b><p>You answered 32 questions, four in each of eight areas, on a four-level scale: 1 ad hoc, 2 defined, 3 managed, 4 automated. An area’s level is the average of its answers (below 2 is ad hoc, 2 to 2.9 defined, 3 to 3.9 managed, 4 automated); “Don’t know” answers are counted but not averaged. The expected level is 3 (managed) in every area when exposure is high. When exposure is medium it is 3 for inventory, classification, policy and evidence, and 2 elsewhere. When exposure is low it is 2. Areas rise to 3 when you use AI for decisions about people (impact and testing), AI agents (runtime) or supplier AI (vendors). For readiness by regulation and framework, each question is mapped to the main provisions it supports; a practice counts as in place when its answer meets the expected level, and “Don’t know” does not. The rules listed were checked in December 2026 and change often. This is a self-assessment based on one person’s answers, not an audit or legal advice.</p></div>
+  </div></article>`;
+}
+
+/* ---------- moving between steps ---------- */
+function render() {
+  progress();
+  if (S.done) { app.innerHTML = report(G.assess(S.answers, ctxForEngine()), snapOpts()); bindReport(); window.scrollTo(0, 0); return; }
+  const k = STEPS[S.step];
+  app.innerHTML = k === 'scope' ? scope() : k === 'you' ? you() : area(S.step - 1);
+  bindStep(); window.scrollTo(0, 0);
+}
+function showErr(text) { const e = app.querySelector('#err'); e.innerHTML = `<p class="err" role="alert">${esc(text)}</p>`; }
+function bindStep() {
+  const k = STEPS[S.step];
+  if (k === 'scope') {
+    app.querySelectorAll('input[name="countries"]').forEach(x => x.addEventListener('change', () => { app.querySelector('#states-box').hidden = !app.querySelector('input[name="countries"][value="US"]').checked; }));
+    [['decisions', 'noDecisions'], ['uses', 'noUses']].forEach(([n, none]) => {
+      app.querySelectorAll(`input[name="${n}"]`).forEach(x => x.addEventListener('change', () => { if (x.checked) app.querySelector(`input[name="${none}"]`).checked = false; }));
+      app.querySelector(`input[name="${none}"]`).addEventListener('change', (e) => { if (e.target.checked) app.querySelectorAll(`input[name="${n}"]`).forEach(x => { x.checked = false; }); });
+    });
+  }
+  app.querySelectorAll('fieldset.q input[type=radio]').forEach(x => x.addEventListener('change', () => { const n = x.closest('fieldset').querySelector('.need'); if (n) n.remove(); if (!app.querySelector('.need')) { const e = app.querySelector('#err'); if (e) e.innerHTML = ''; } }));
+  const back = app.querySelector('#back'); if (back) back.addEventListener('click', () => { if (k !== 'scope' && k !== 'you') readArea(S.step - 1); if (k === 'you') readYou(); S.step--; save(); render(); });
+  app.querySelector('#next').addEventListener('click', () => {
+    if (k === 'scope') { const miss = readScope(); save(); if (miss.length) return showErr('Please add ' + miss.join(', ') + '.'); }
+    else if (k === 'you') { const miss = readYou(); save(); if (miss.length) return showErr('Please add ' + miss.join(', ') + '.'); return finish(); }
+    else { const miss = readArea(S.step - 1); save(); if (miss.length) { showErr(`Please answer ${miss.length === 1 ? 'the question marked below' : 'the ' + miss.length + ' questions marked below'}, or choose “Don’t know”.`);
+      miss.forEach(id => { const f = app.querySelector('#f-' + id); if (f && !f.querySelector('.need')) f.insertAdjacentHTML('beforeend', '<p class="need">Please choose an answer.</p>'); });
+      app.querySelector('#f-' + miss[0]).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } }
+    S.step++; save(); render();
+  });
+}
+window.addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d => { d.open = true; }));
+const snapOpts = () => ({ org: S.ctx.org, name: S.you.name, role: S.you.role !== '' ? G.ROLES[Number(S.you.role)] : '', countries: S.ctx.countries, at: S.done.at,
+  send: S.done.send, email: S.you.email, requested: S.done.requested || null, full: false });
+function bindReport() {
+  const pr = app.querySelector('#print'); if (pr) pr.addEventListener('click', () => window.print());
+  const ed = app.querySelector('#edit'); if (ed) ed.addEventListener('click', () => { S.done = null; S.step = 0; save(); render(); });
+  const rq = app.querySelector('#request'); if (rq) rq.addEventListener('click', requestReport);
+}
+async function requestReport() {
+  const btn = app.querySelector('#request'), out = app.querySelector('#reqstatus'), call = app.querySelector('#wantcall').checked;
+  btn.disabled = true; btn.textContent = 'Sending your request…';
+  try {
+    const res = await fetch('/api/governance/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: S.id, email: S.you.email, call }) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || 'server ' + res.status);
+    S.done.requested = { at: Date.now(), call }; save();
+    btn.textContent = 'Detailed report requested'; app.querySelector('#wantcall').disabled = true;
+    out.textContent = 'Requested. We will email your detailed report within two working days.';
+  } catch (e) { btn.disabled = false; btn.textContent = 'Request my detailed report'; out.textContent = `We could not send your request (${e.message}). Please try again, or write to amitmehta@symvayaai.com.`; }
+}
+
+/* the detailed report, opened from the signed link in the team's email */
+async function fullReport(id, k) {
+  document.getElementById('progress').hidden = true;
+  app.innerHTML = '<div class="card">Loading the detailed report…</div>';
+  try {
+    const res = await fetch(`/api/governance/report?id=${encodeURIComponent(id)}&k=${encodeURIComponent(k)}`);
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.response) throw new Error(j.error || 'server ' + res.status);
+    const p = j.response, at = Date.parse(p.submittedAt) || Date.now();
+    app.innerHTML = report(G.assess(p.answers, p.ctx), { org: p.ctx.org, name: p.respondent.name, role: p.respondent.roleName, countries: p.ctx.countries, at, full: true });
+    bindReport(); document.title = `${p.ctx.org} · AI Governance Gap Assessment · SymVaya AI`;
+  } catch (e) { app.innerHTML = `<div class="card"><h1 class="step-title">This report link does not work</h1><p class="step-lede">It may be incomplete or out of date (${esc(e.message)}). Please write to amitmehta@symvayaai.com and we will send a new one.</p></div>`; }
+}
+
+async function finish() {
+  const open = G.missing(S.answers);
+  if (open.length) { const q = G.QUESTIONS.find(x => x.id === open[0]); S.step = 1 + G.AREAS.findIndex(a => a.id === q.a); save(); render(); return showErr('Some questions in this area still need an answer.'); }
+  const trap = (document.getElementById('website') || {}).value || '';
+  S.done = { at: Date.now(), send: 'sending' }; save(); render();
+  const y = S.you, c = S.ctx;
+  const body = { website: trap, emailCopy: y.emailCopy,
+    response: { id: S.id, durationSec: Math.round((Date.now() - S.started) / 1000), source,
+      respondent: { name: y.name, email: y.email, org: c.org, role: Number(y.role), size: Number(y.size) }, consent: { contact: y.contact },
+      ctx: ctxForEngine(), answers: S.answers } };
+  let state;
+  try {
+    const res = await fetch('/api/governance/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await res.json().catch(() => ({}));
+    state = res.ok ? (j.emailed ? 'ok-mail' : 'ok') : 'fail:' + (j.error || 'server ' + res.status);
+  } catch (e) { state = 'fail:connection problem'; }
+  S.done.send = state; save();
+  if (document.getElementById('status')) { app.innerHTML = report(G.assess(S.answers, ctxForEngine()), snapOpts()); bindReport(); }
+}
+
+if (params.get('report') && params.get('k')) fullReport(params.get('report'), params.get('k')); else render();
+</script>
+</body>
+</html>
