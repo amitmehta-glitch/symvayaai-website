@@ -129,6 +129,30 @@ table.t td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0;vertical
 .next li{margin:6px 0}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .status{margin-top:14px;font-size:14px;color:var(--muted)}
+.indic{background:var(--gold-soft);border-radius:10px;padding:12px 16px;font-size:14px;color:#5a4410;margin:4px 0 14px}
+.indic b{color:#3d2e08}
+.reg{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:10px;break-inside:avoid}
+.reg-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.reg h3{font-family:var(--sans);font-size:15.5px;font-weight:700}
+.reg .c{color:var(--muted);font-size:13.5px}
+.due{font-size:13px;font-weight:600;color:var(--muted)}
+.due.soon{color:var(--red)}
+.meter{display:grid;grid-template-columns:minmax(0,1fr) 19em;gap:12px;align-items:center;margin-top:10px}
+.track{height:12px;background:var(--grey-soft);border-radius:6px;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.fill{height:100%;border-radius:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.meter .lbl{font-size:13.5px}
+.f-lo{background:var(--red)}.f-mid{background:var(--amber)}.f-hi{background:var(--green)}
+details{margin-top:10px;font-size:14.5px}
+details summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px}
+details ul{margin:8px 0 0;padding-left:18px}
+details li{margin:6px 0}
+details .ref{font-weight:600}
+.fw{margin-top:14px}
+.fw-row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.fw-row .n{font-weight:600;font-size:14.5px}
+.fw-row .d{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.most{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;color:#fff;background:var(--ink);border-radius:4px;padding:1px 6px;vertical-align:1px}
+@media (max-width:760px){.meter{grid-template-columns:1fr}.fw-row{grid-template-columns:minmax(0,1fr) auto}.fw-row .track{grid-column:1/-1;grid-row:2}}
 .method{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
 .method p{margin-top:6px}
 
@@ -304,7 +328,14 @@ function report(r, sendState) {
     <div class="tile"><p class="l">Regulatory exposure</p><p class="v">${esc(r.exposure)}</p><p class="s">${r.counts.laws} rule${r.counts.laws === 1 ? '' : 's'} likely apply, ${r.counts.binding} binding</p></div>
     <div class="tile"><p class="l">Areas below expected</p><p class="v">${below} of 8</p><p class="s">${r.counts.areasShort - below ? (r.counts.areasShort - below) + ' more not rated' : r.counts.practicesBelow + ' practice' + (r.counts.practicesBelow === 1 ? '' : 's') + ' below expected'}</p></div></div>`;
   const drivers = r.drivers.length ? `Your exposure is ${r.exposure.toLowerCase()} because of ${r.drivers.length > 1 ? r.drivers.slice(0, -1).join(', ') + ' and ' + r.drivers.at(-1) : r.drivers[0]}.` : 'Your exposure is low: no binding AI rule in this version applies to the countries and uses you selected.';
-  const countries = r.byCountry.map(k => `<div class="country"><h3>${esc(k.name)}</h3>${k.laws.length ? `<ul>${k.laws.map(l => `<li><b>${esc(l.name)}</b><span class="tag ${l.binding ? 'b' : 'g'}">${l.binding ? 'Binding' : 'Guidance'}</span><br><span class="st">${esc(l.status)}</span><br>${esc(l.needs)}</li>`).join('')}</ul>` : ''}${k.note ? `<p class="note">${esc(k.note)}</p>` : ''}</div>`).join('');
+  const fillClass = (pct) => pct >= 80 ? 'f-hi' : pct >= 50 ? 'f-mid' : 'f-lo';
+  const meter = (pct, label) => `<div class="meter"><div class="track"><div class="fill ${fillClass(pct)}" style="width:${Math.max(2, pct)}%"></div></div><span class="lbl">${label}</span></div>`;
+  const fixList = (items) => `<ul>${items.map(t => `<li>${t.ref ? `<span class="ref">${esc(t.ref)}:</span> ` : ''}${esc(t.question)} <span class="small">Your answer: ${esc(t.answer)}. Expected: ${esc(t.good)}.</span></li>`).join('')}</ul>`;
+  const regCards = r.regs.map(g => `<div class="reg"><div class="reg-top"><div><h3>${esc(g.name)}<span class="tag ${g.binding ? 'b' : 'g'}">${g.binding ? 'Binding' : 'Guidance'}</span></h3><span class="c">${esc(g.country)} · ${esc(g.status)}</span></div>${g.daysLeft != null ? `<span class="due${g.daysLeft <= 180 ? ' soon' : ''}">Starts in ${g.daysLeft} day${g.daysLeft === 1 ? '' : 's'}</span>` : ''}</div>
+    ${meter(g.pct, `${g.inPlace} of ${g.total} practices in place · ${esc(g.band)}`)}
+    <details><summary>${g.toFix.length ? `What it needs, and the ${g.toFix.length === 1 ? 'practice' : g.toFix.length + ' practices'} to strengthen` : 'What it needs'}</summary><p style="margin-top:8px">${esc(r.byCountry.find(k => k.id === g.c).laws.find(l => l.id === g.id).needs)}.</p>${g.toFix.length ? fixList(g.toFix) : ''}</details></div>`).join('');
+  const countryNotes = r.byCountry.filter(k => k.note).map(k => `<p class="note"><b>${esc(k.name)}:</b> ${esc(k.note)}</p>`).join('');
+  const fwBlocks = r.frameworks.map(f => `<h3 style="font-size:18px;margin-top:22px">${esc(f.name)}</h3><p class="small">${f.inPlace} of ${f.total} practices in place (${f.pct}%)${f.most ? `. Most work: <b>${esc(f.most)}</b>` : ''}.</p><div class="fw">${f.groups.map(g => `<div class="fw-row"><span class="n">${esc(g.name)}${f.most === g.name ? '<span class="most">Most work</span>' : ''}<span class="d">${esc(g.desc)}</span></span><div class="track"><div class="fill ${fillClass(g.pct)}" style="width:${Math.max(2, g.pct)}%"></div></div><span class="lbl small">${g.inPlace} of ${g.total}</span></div>${g.toFix.length && f.most === g.name ? `<details><summary>Practices to strengthen under ${esc(g.name)}</summary>${fixList(g.toFix)}</details>` : ''}`).join('')}</div>`).join('');
   const gaps = r.gaps.length ? r.gaps.map(g => `<div class="gap${g.steps < 2 ? ' s1' : ''}"><p class="a">${esc(g.area)}</p><h3>${esc(g.question)}</h3><dl>
     <dt>Your answer</dt><dd>${esc(g.answer)}</dd><dt>Expected for you</dt><dd>${esc(g.good)}</dd>
     <dt>Why it matters</dt><dd>${esc(g.why)}${g.laws.length ? ` Drawn on by: ${esc(g.laws.join('; '))}.` : ''}</dd>
@@ -314,18 +345,21 @@ function report(r, sendState) {
   const sent = sendState === 'sending' ? 'Saving your results…' : sendState === 'ok-mail' ? `Saved. A copy is on its way to ${esc(y.email)}.` : sendState === 'ok' ? 'Saved.' : sendState && sendState.startsWith('fail') ? `We could not save your results (${esc(sendState.slice(5) || 'connection problem')}). Your report is below; you can download it as a PDF.` : '';
   return `<article><div class="rep-head"><p class="k">AI Governance Gap Assessment</p><h1>${esc(c.org)}</h1><p class="meta">${esc(y.name)}${S.you.role !== '' ? ', ' + esc(G.ROLES[Number(S.you.role)]) : ''} · ${esc(date)} · ${esc(c.countries.map(id => G.COUNTRIES.find(x => x.id === id).name).join(', '))}</p></div>
   <div class="rep-body">
-    <h2>In short</h2><p class="lead">${esc(r.headline)}</p>${tiles}
+    <h2>In short</h2><p class="lead">${esc(r.headline)}</p>${r.insight ? `<p style="margin-top:10px">${esc(r.insight)}</p>` : ''}${tiles}
     <p class="status no-print" id="status">${sent}</p>
     <h2>Where you stand</h2><p class="sub">Your average level in each area, against the level we would expect for your regulatory exposure (the dark marker). ${esc(drivers)}</p>
     <div class="chart">${chart(r)}</div>
-    <h2>${!r.gaps.length ? 'Gaps against the expected level' : r.gaps.length > 1 ? `Your ${r.gaps.length === 5 ? 'five' : ['', '', 'two', 'three', 'four'][r.gaps.length]} largest gaps` : 'Your largest gap'}</h2>${r.gaps.length ? '<p class="sub">The practices furthest below the expected level. A “Don’t know” counts as the lowest level until it is checked.</p>' : ''}${gaps}
-    <h2>Rules that are likely to apply</h2><p class="sub">From the countries and uses you selected. This is a starting point, not legal advice: confirm with your counsel.</p>${countries}
+    <h2>Readiness by regulation</h2><p class="sub">Each rule likely to apply, from the countries and uses you selected, with the share of its main provisions your practices already cover. Binding rules come first, soonest deadline first.</p>
+    <p class="indic">${esc(G.INDICATIVE)}</p>
+    ${r.regs.length ? regCards : '<p>No AI-specific rule in this version applies to the countries and uses you selected.</p>'}${countryNotes}
     <p class="note">${esc(G.STANDARDS)}</p>
+    <h2>Against the main frameworks</h2><p class="sub">Your practices mapped to the NIST AI RMF functions and to ISO/IEC 42001, the standard for certifying an AI management system. Indicative only, as above.</p>${fwBlocks}
+    <h2>${!r.gaps.length ? 'Gaps against the expected level' : r.gaps.length > 1 ? `Your ${r.gaps.length === 5 ? 'five' : ['', '', 'two', 'three', 'four'][r.gaps.length]} largest gaps` : 'Your largest gap'}</h2>${r.gaps.length ? '<p class="sub">The practices furthest below the expected level. A “Don’t know” counts as the lowest level until it is checked.</p>' : ''}${gaps}
     <h2>Area by area</h2><table class="t"><thead><tr><th>Area</th><th>Your level</th><th>Expected</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
     <h2>What to do next</h2><div class="next"><p>This self-assessment shows where to look. A full SymVaya AI Governance Gap Assessment confirms it with evidence in four weeks:</p>
       <ol><li><b>Week 1:</b> find every AI system you run, including supplier and shadow AI.</li><li><b>Week 2:</b> screen each one for risk and the laws that apply in each country.</li><li><b>Week 3:</b> test the evidence behind each area and trace every gap to the law.</li><li><b>Week 4:</b> a 12-month roadmap, platform options and a board readout.</li></ol>
       <div class="actions"><a class="btn btn-gold" href="/contact.html?interest=governance">Talk to us about a full assessment</a><button class="btn btn-ghost" id="print">Download as PDF</button><button class="btn btn-ghost" id="edit">Change my answers</button></div></div>
-    <div class="method"><b>How this report is worked out.</b><p>You answered 32 questions, four in each of eight areas, on a four-level scale: 1 ad hoc, 2 defined, 3 managed, 4 automated. An area’s level is the average of its answers (below 2 is ad hoc, 2 to 2.9 defined, 3 to 3.9 managed, 4 automated); “Don’t know” answers are counted but not averaged. The expected level is 3 (managed) in every area when exposure is high. When exposure is medium it is 3 for inventory, classification, policy and evidence, and 2 elsewhere. When exposure is low it is 2. Areas rise to 3 when you use AI for decisions about people (impact and testing), AI agents (runtime) or supplier AI (vendors). The rules listed were checked in December 2026 and change often. This is a self-assessment based on one person’s answers, not an audit or legal advice.</p></div>
+    <div class="method"><b>How this report is worked out.</b><p>You answered 32 questions, four in each of eight areas, on a four-level scale: 1 ad hoc, 2 defined, 3 managed, 4 automated. An area’s level is the average of its answers (below 2 is ad hoc, 2 to 2.9 defined, 3 to 3.9 managed, 4 automated); “Don’t know” answers are counted but not averaged. The expected level is 3 (managed) in every area when exposure is high. When exposure is medium it is 3 for inventory, classification, policy and evidence, and 2 elsewhere. When exposure is low it is 2. Areas rise to 3 when you use AI for decisions about people (impact and testing), AI agents (runtime) or supplier AI (vendors). For readiness by regulation and framework, each question is mapped to the main provisions it supports; a practice counts as in place when its answer meets the expected level, and “Don’t know” does not. The rules listed were checked in December 2026 and change often. This is a self-assessment based on one person’s answers, not an audit or legal advice.</p></div>
   </div></article>`;
 }
 
@@ -358,6 +392,7 @@ function bindStep() {
     S.step++; save(); render();
   });
 }
+window.addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d => { d.open = true; }));
 function bindReport() {
   app.querySelector('#print').addEventListener('click', () => window.print());
   app.querySelector('#edit').addEventListener('click', () => { S.done = null; S.step = 0; save(); render(); });

@@ -116,60 +116,105 @@ const has = (arr, v) => Array.isArray(arr) && arr.includes(v);
 const anyDecision = (c) => Array.isArray(c.decisions) && c.decisions.length > 0;
 const anyOf = (arr, list) => Array.isArray(arr) && list.some(x => arr.includes(x));
 export const LAWS = [
-  { id: 'in_dpdp', c: 'IN', name: 'Digital Personal Data Protection Act and Rules', status: 'Phased in; full compliance by May 2027', binding: true,
-    needs: 'A lawful basis, notice and consent records for personal data that AI uses', areas: ['CLS', 'VEN', 'EVD'], when: c => has(c.uses, 'personal') },
-  { id: 'in_meity', c: 'IN', name: 'India AI Governance Guidelines (MeitY)', status: 'Issued Nov 2025; principle-based', binding: false,
-    needs: 'Accountability, transparency and a way for people to raise grievances about AI you deploy', areas: ['POL', 'RUN'], when: c => true },
-  { id: 'in_rbi', c: 'IN', name: 'RBI FREE-AI framework', status: 'Released Aug 2025; advisory for regulated entities', binding: false,
-    needs: 'A board-approved AI policy, AI in model-risk management, audits and incident reporting', areas: ['POL', 'IMP', 'TST', 'EVD'], when: c => c.industry === 'bfsi' },
+  { id: 'in_dpdp', c: 'IN', name: 'Digital Personal Data Protection Act and Rules', status: 'Phased in; full compliance by May 2027', binding: true, when: c => has(c.uses, 'personal'),
+    needs: 'A lawful basis, notice and consent records for personal data that AI uses',
+    refs: [['INV1', 'Knowing where personal data is used by AI'], ['CLS2', 'Lawful basis and purpose for each use'], ['VEN1', 'Checks on processors'], ['VEN2', 'Contracts with processors'], ['EVD1', 'Personal data breach reporting'], ['EVD3', 'Records of processing decisions']] },
+  { id: 'in_meity', c: 'IN', name: 'India AI Governance Guidelines (MeitY)', status: 'Issued Nov 2025; principle-based', binding: false, when: c => true,
+    needs: 'Accountability, transparency and a way for people to raise grievances about AI you deploy',
+    refs: [['POL1', 'Accountability through an organisational AI policy'], ['POL2', 'Clear ownership of each system'], ['RUN3', 'Grievance redress and human review'], ['RUN4', 'Transparency to people affected'], ['EVD1', 'Reporting AI incidents']] },
+  { id: 'in_rbi', c: 'IN', name: 'RBI FREE-AI framework', status: 'Released Aug 2025; advisory for regulated entities', binding: false, when: c => c.industry === 'bfsi',
+    needs: 'A board-approved AI policy, AI in model-risk management, audits and incident reporting',
+    refs: [['POL1', 'Board-approved AI policy'], ['POL3', 'Governance structure for AI approvals'], ['INV1', 'AI inventory'], ['IMP1', 'AI in model risk management'], ['TST1', 'Fairness and bias testing'], ['TST2', 'Model validation'], ['RUN1', 'Ongoing monitoring'], ['RUN4', 'Disclosure to customers'], ['VEN1', 'Third-party and outsourcing risk'], ['EVD1', 'AI incident reporting'], ['EVD3', 'Audit of AI systems']] },
 
-  { id: 'eu_base', c: 'EU', name: 'EU AI Act: prohibited practices and AI literacy', status: 'In force since Feb 2025', binding: true,
-    needs: 'Screen out prohibited uses and train staff who use AI', areas: ['CLS', 'POL'], when: c => true },
-  { id: 'eu_transp', c: 'EU', name: 'EU AI Act: transparency duties', status: 'From 2 Aug 2026; some labelling duties later', binding: true,
-    needs: 'Tell people when they deal with AI and label AI-generated content', areas: ['RUN'], when: c => anyOf(c.uses, ['chat', 'content']) },
-  { id: 'eu_high', c: 'EU', name: 'EU AI Act: high-risk systems', status: 'From 2 Dec 2027', binding: true,
+  { id: 'eu_base', c: 'EU', name: 'EU AI Act: prohibited practices and AI literacy', status: 'In force since Feb 2025', binding: true, when: c => true,
+    needs: 'Screen out prohibited uses and train staff who use AI',
+    refs: [['CLS3', 'Art. 5 prohibited practices'], ['POL4', 'Art. 4 AI literacy'], ['INV1', 'Knowing which systems are in scope']] },
+  { id: 'eu_transp', c: 'EU', name: 'EU AI Act: transparency duties', status: 'From 2 Aug 2026; some labelling duties later', binding: true, due: '2026-08-02', when: c => anyOf(c.uses, ['chat', 'content']),
+    needs: 'Tell people when they deal with AI and label AI-generated content',
+    refs: [['RUN4', 'Art. 50 disclosure and labelling'], ['INV1', 'Knowing which systems interact with people']] },
+  { id: 'eu_high', c: 'EU', name: 'EU AI Act: high-risk systems', status: 'From 2 Dec 2027', binding: true, due: '2027-12-02', when: c => anyOf(c.decisions, ['hiring', 'credit', 'insurance', 'education', 'services']),
     needs: 'Risk management, documentation, human oversight, logging, incident reporting and, for many deployers, a fundamental-rights impact assessment',
-    areas: ['CLS', 'IMP', 'TST', 'RUN', 'EVD'], when: c => anyOf(c.decisions, ['hiring', 'credit', 'insurance', 'education', 'services']) },
-  { id: 'eu_prod', c: 'EU', name: 'EU AI Act: AI in regulated products such as medical devices', status: 'From 2 Aug 2028', binding: true,
-    needs: 'Conformity assessment and technical documentation as part of product rules', areas: ['IMP', 'TST', 'EVD'], when: c => has(c.decisions, 'health') },
+    refs: [['CLS1', 'Art. 6 classification as high-risk'], ['CLS4', 'Art. 25 provider or deployer role'], ['IMP1', 'Art. 9 risk management'], ['IMP3', 'Art. 27 fundamental-rights impact assessment'], ['TST1', 'Art. 10 data governance and bias'], ['TST2', 'Art. 15 accuracy and robustness'], ['TST4', 'Art. 11 technical documentation'], ['POL3', 'Art. 17 quality management'], ['RUN1', 'Art. 26 deployer monitoring'], ['RUN3', 'Art. 14 human oversight'], ['RUN4', 'Art. 26 informing people affected'], ['EVD1', 'Art. 73 serious incident reporting'], ['EVD2', 'Art. 21 cooperation with authorities'], ['EVD3', 'Art. 12 record-keeping']] },
+  { id: 'eu_prod', c: 'EU', name: 'EU AI Act: AI in regulated products such as medical devices', status: 'From 2 Aug 2028', binding: true, due: '2028-08-02', when: c => has(c.decisions, 'health'),
+    needs: 'Conformity assessment and technical documentation as part of product rules',
+    refs: [['IMP1', 'Art. 9 risk management'], ['TST2', 'Art. 15 accuracy and robustness'], ['TST4', 'Art. 11 technical documentation'], ['EVD1', 'Art. 73 serious incident reporting']] },
 
-  { id: 'us_nyc', c: 'US', name: 'New York City Local Law 144', status: 'In force since July 2023', binding: true,
-    needs: 'An annual independent bias audit of hiring tools, a published summary and notice to candidates', areas: ['TST', 'RUN'], when: c => has(c.states, 'NYC') && has(c.decisions, 'hiring') },
-  { id: 'us_il', c: 'US', name: 'Illinois HB 3773', status: 'In force since 1 Jan 2026', binding: true,
-    needs: 'Notice when AI is used in employment decisions, and no discriminatory effect', areas: ['TST', 'RUN'], when: c => has(c.states, 'IL') && has(c.decisions, 'hiring') },
-  { id: 'us_co', c: 'US', name: 'Colorado ADMT Act (SB 26-189)', status: 'From 1 Jan 2027', binding: true,
-    needs: 'Disclosures and records for automated decisions about people in covered areas', areas: ['CLS', 'RUN', 'EVD'], when: c => has(c.states, 'CO') && anyDecision(c) },
-  { id: 'us_ca', c: 'US', name: 'California CCPA rules on automated decision-making', status: 'From 1 Jan 2027', binding: true,
-    needs: 'Risk assessments, notice before use and opt-out handling for significant automated decisions', areas: ['IMP', 'RUN'], when: c => has(c.states, 'CA') && anyDecision(c) },
-  { id: 'us_tx', c: 'US', name: 'Texas Responsible AI Governance Act', status: 'In force since 1 Jan 2026', binding: true,
-    needs: 'Screen out prohibited uses and disclose AI use where the act requires it', areas: ['CLS', 'RUN'], when: c => has(c.states, 'TX') },
+  { id: 'us_nyc', c: 'US', name: 'New York City Local Law 144', status: 'In force since July 2023', binding: true, when: c => has(c.states, 'NYC') && has(c.decisions, 'hiring'),
+    needs: 'An annual independent bias audit of hiring tools, a published summary and notice to candidates',
+    refs: [['TST1', 'Annual independent bias audit'], ['TST4', 'Published summary of audit results'], ['RUN4', 'Notice to candidates'], ['VEN1', 'Supplier data needed for the audit']] },
+  { id: 'us_il', c: 'US', name: 'Illinois HB 3773', status: 'In force since 1 Jan 2026', binding: true, when: c => has(c.states, 'IL') && has(c.decisions, 'hiring'),
+    needs: 'Notice when AI is used in employment decisions, and no discriminatory effect',
+    refs: [['INV1', 'Knowing where AI is used in HR decisions'], ['RUN4', 'Notice to applicants and employees'], ['TST1', 'Checking for discriminatory effect']] },
+  { id: 'us_co', c: 'US', name: 'Colorado ADMT Act (SB 26-189)', status: 'From 1 Jan 2027', binding: true, due: '2027-01-01', when: c => has(c.states, 'CO') && anyDecision(c),
+    needs: 'Disclosures and records for automated decisions about people in covered areas',
+    refs: [['INV1', 'Knowing which automated decisions are covered'], ['CLS1', 'Identifying consequential decisions'], ['RUN4', 'Disclosure to consumers'], ['EVD3', 'Records of automated decisions']] },
+  { id: 'us_ca', c: 'US', name: 'California CCPA rules on automated decision-making', status: 'From 1 Jan 2027', binding: true, due: '2027-01-01', when: c => has(c.states, 'CA') && anyDecision(c),
+    needs: 'Risk assessments, notice before use and opt-out handling for significant automated decisions',
+    refs: [['IMP1', 'Risk assessment before use'], ['IMP3', 'Assessing impact on consumers'], ['RUN4', 'Notice before use'], ['RUN3', 'Opt-out and human review handling']] },
+  { id: 'us_tx', c: 'US', name: 'Texas Responsible AI Governance Act', status: 'In force since 1 Jan 2026', binding: true, when: c => has(c.states, 'TX'),
+    needs: 'Screen out prohibited uses and disclose AI use where the act requires it',
+    refs: [['CLS3', 'Prohibited uses'], ['RUN4', 'Disclosure where required'], ['IMP2', 'Following a recognised framework such as the NIST AI RMF']] },
 
-  { id: 'ae_auth', c: 'AE', name: 'Federal Artificial Intelligence and Data Authority', status: 'Created June 2026', binding: false,
-    needs: 'A single federal regulator for AI and data; prepare for its first rules', areas: ['POL'], when: c => true },
-  { id: 'ae_cbuae', c: 'AE', name: 'CBUAE guidance on AI and machine learning', status: 'Issued Feb 2026; supervisory expectations', binding: false,
-    needs: 'Governance, testing and oversight of AI in licensed financial institutions', areas: ['POL', 'TST', 'RUN'], when: c => c.industry === 'bfsi' },
+  { id: 'ae_auth', c: 'AE', name: 'Federal Artificial Intelligence and Data Authority', status: 'Created June 2026', binding: false, when: c => true,
+    needs: 'A single federal regulator for AI and data; prepare for its first rules',
+    refs: [['POL1', 'An approved AI policy ready for new rules'], ['POL2', 'Named owners for each system']] },
+  { id: 'ae_cbuae', c: 'AE', name: 'CBUAE guidance on AI and machine learning', status: 'Issued Feb 2026; supervisory expectations', binding: false, when: c => c.industry === 'bfsi',
+    needs: 'Governance, testing and oversight of AI in licensed financial institutions',
+    refs: [['POL1', 'Governance and accountability'], ['TST2', 'Model validation'], ['RUN1', 'Ongoing monitoring'], ['RUN3', 'Human oversight'], ['VEN1', 'Third-party AI']] },
 
-  { id: 'sa_rmf', c: 'SA', name: 'SDAIA National AI Risk Management Framework', status: 'Issued July 2026', binding: false,
-    needs: 'Identify, treat and monitor AI risk using the national method', areas: ['CLS', 'IMP'], when: c => true },
-  { id: 'sa_policy', c: 'SA', name: 'SDAIA Responsible AI Policy', status: 'Draft; consulted Apr–May 2026', binding: false,
-    needs: 'Proposed registration of certain AI systems and organisational duties', areas: ['INV', 'CLS'], when: c => true },
+  { id: 'sa_rmf', c: 'SA', name: 'SDAIA National AI Risk Management Framework', status: 'Issued July 2026', binding: false, when: c => true,
+    needs: 'Identify, treat and monitor AI risk using the national method',
+    refs: [['CLS1', 'Risk identification'], ['IMP1', 'Risk assessment'], ['IMP4', 'Reassessment over time'], ['RUN1', 'Risk monitoring']] },
+  { id: 'sa_policy', c: 'SA', name: 'SDAIA Responsible AI Policy', status: 'Draft; consulted Apr–May 2026', binding: false, when: c => true,
+    needs: 'Proposed registration of certain AI systems and organisational duties',
+    refs: [['INV1', 'An inventory to support registration'], ['CLS1', 'Risk classification'], ['POL2', 'Organisational responsibilities']] },
 
-  { id: 'sg_agentic', c: 'SG', name: 'Model AI Governance Framework for Agentic AI', status: 'Voluntary; version 1.5, May 2026', binding: false,
-    needs: 'Bound agent risks up front, keep people accountable and put technical controls on agents', areas: ['RUN', 'INV'], when: c => has(c.uses, 'agents') },
+  { id: 'sg_agentic', c: 'SG', name: 'Model AI Governance Framework for Agentic AI', status: 'Voluntary; version 1.5, May 2026', binding: false, when: c => has(c.uses, 'agents'),
+    needs: 'Bound agent risks up front, keep people accountable and put technical controls on agents',
+    refs: [['INV4', 'Knowing each agent and what it can reach'], ['RUN2', 'Bounding what agents can do'], ['RUN3', 'Meaningful human accountability'], ['TST3', 'Testing before deployment'], ['RUN1', 'Monitoring agents in use']] },
 
-  { id: 'kr_transp', c: 'KR', name: 'AI Basic Act: generative AI transparency', status: 'In force since 22 Jan 2026', binding: true,
-    needs: 'Notify users of generative AI and label AI-generated content', areas: ['RUN'], when: c => anyOf(c.uses, ['chat', 'content']) },
-  { id: 'kr_high', c: 'KR', name: 'AI Basic Act: high-impact AI', status: 'In force since 22 Jan 2026', binding: true,
-    needs: 'Decide whether AI is high-impact before launch, then manage its risk and keep human oversight', areas: ['CLS', 'IMP', 'RUN'], when: c => anyDecision(c) },
+  { id: 'kr_transp', c: 'KR', name: 'AI Basic Act: generative AI transparency', status: 'In force since 22 Jan 2026', binding: true, when: c => anyOf(c.uses, ['chat', 'content']),
+    needs: 'Notify users of generative AI and label AI-generated content',
+    refs: [['INV1', 'Knowing which services use generative AI'], ['RUN4', 'Notice and labelling']] },
+  { id: 'kr_high', c: 'KR', name: 'AI Basic Act: high-impact AI', status: 'In force since 22 Jan 2026', binding: true, when: c => anyDecision(c),
+    needs: 'Decide whether AI is high-impact before launch, then manage its risk and keep human oversight',
+    refs: [['CLS1', 'High-impact determination before launch'], ['IMP1', 'Risk management'], ['RUN3', 'Human oversight'], ['EVD3', 'Documentation of measures taken']] },
 
-  { id: 'vn_law', c: 'VN', name: 'Law on Artificial Intelligence', status: 'In force since 1 Mar 2026', binding: true,
-    needs: 'Classify AI by risk and report incidents within the set deadlines', areas: ['CLS', 'EVD'], when: c => true },
+  { id: 'vn_law', c: 'VN', name: 'Law on Artificial Intelligence', status: 'In force since 1 Mar 2026', binding: true, when: c => true,
+    needs: 'Classify AI by risk and report incidents within the set deadlines',
+    refs: [['INV1', 'Knowing which systems are in scope'], ['CLS1', 'Risk classification'], ['EVD1', 'Incident reporting']] },
 
-  { id: 'cn_label', c: 'CN', name: 'Measures for labelling AI-generated content', status: 'In force since Sept 2025', binding: true,
-    needs: 'Label AI-generated content', areas: ['RUN'], when: c => anyOf(c.uses, ['chat', 'content']) },
-  { id: 'cn_csl', c: 'CN', name: 'Cybersecurity Law amendments on AI', status: 'In force since Jan 2026', binding: true,
-    needs: 'AI risk assessment and security governance', areas: ['IMP', 'EVD'], when: c => true }
+  { id: 'cn_label', c: 'CN', name: 'Measures for labelling AI-generated content', status: 'In force since Sept 2025', binding: true, when: c => anyOf(c.uses, ['chat', 'content']),
+    needs: 'Label AI-generated content',
+    refs: [['INV1', 'Knowing which services generate content'], ['RUN4', 'Labelling AI-generated content']] },
+  { id: 'cn_csl', c: 'CN', name: 'Cybersecurity Law amendments on AI', status: 'In force since Jan 2026', binding: true, when: c => true,
+    needs: 'AI risk assessment and security governance',
+    refs: [['IMP1', 'AI risk assessment'], ['POL3', 'Security governance of AI'], ['EVD1', 'Security incident handling']] }
 ];
+LAWS.forEach(l => { l.areas = [...new Set(l.refs.map(([q]) => QUESTIONS.find(x => x.id === q).a))]; });
+
+/* ---------- frameworks: every question maps to one NIST AI RMF function and one ISO/IEC 42001 group ---------- */
+export const FRAMEWORKS = [
+  { id: 'nist', name: 'NIST AI Risk Management Framework', short: 'NIST AI RMF', groups: [
+    { id: 'govern', name: 'Govern', desc: 'Policy, roles, accountability and culture', qs: ['POL1', 'POL2', 'POL3', 'POL4', 'INV1', 'CLS4', 'VEN2', 'EVD4'] },
+    { id: 'map', name: 'Map', desc: 'Context, inventory and risk classification', qs: ['CLS1', 'CLS2', 'CLS3', 'INV2', 'INV3', 'INV4', 'IMP3', 'VEN1', 'VEN3'] },
+    { id: 'measure', name: 'Measure', desc: 'Assessment, testing and monitoring', qs: ['TST1', 'TST2', 'TST3', 'TST4', 'IMP1', 'IMP2', 'RUN1'] },
+    { id: 'manage', name: 'Manage', desc: 'Controls, response and recovery', qs: ['RUN2', 'RUN3', 'RUN4', 'EVD1', 'EVD2', 'EVD3', 'IMP4', 'VEN4'] } ] },
+  { id: 'iso', name: 'ISO/IEC 42001 AI management system', short: 'ISO/IEC 42001', groups: [
+    { id: 'leadership', name: 'Leadership and policy', desc: 'Clause 5; Annex A.2', qs: ['POL1', 'POL3', 'EVD4'] },
+    { id: 'roles', name: 'Roles and responsibilities', desc: 'Clause 5.3; Annex A.3', qs: ['POL2', 'CLS4'] },
+    { id: 'resources', name: 'Resources and inventory', desc: 'Annex A.4', qs: ['INV1', 'INV2', 'INV3', 'INV4'] },
+    { id: 'competence', name: 'Competence and awareness', desc: 'Clauses 7.2 and 7.3', qs: ['POL4'] },
+    { id: 'risk', name: 'AI risk assessment and treatment', desc: 'Clauses 6.1, 8.2 and 8.3', qs: ['CLS1', 'CLS2', 'CLS3'] },
+    { id: 'impact', name: 'AI system impact assessment', desc: 'Clause 8.4; Annex A.5', qs: ['IMP1', 'IMP2', 'IMP3', 'IMP4'] },
+    { id: 'lifecycle', name: 'AI system life cycle', desc: 'Annex A.6', qs: ['TST1', 'TST2', 'TST3', 'TST4', 'RUN2'] },
+    { id: 'info', name: 'Information for interested parties', desc: 'Annex A.8', qs: ['RUN3', 'RUN4'] },
+    { id: 'thirdparty', name: 'Third-party relationships', desc: 'Annex A.10', qs: ['VEN1', 'VEN2', 'VEN3', 'VEN4'] },
+    { id: 'evaluation', name: 'Monitoring, audit and review', desc: 'Clause 9', qs: ['RUN1', 'EVD2', 'EVD3'] },
+    { id: 'improvement', name: 'Incidents and improvement', desc: 'Clause 10', qs: ['EVD1'] } ] }
+];
+export const INDICATIVE = 'Indicative only. These views map one person’s self-assessment answers to the main provisions of each rule and framework. They are not a legal opinion, an audit or a certification readiness review, and do not show compliance. Rules were checked in December 2026; confirm with your counsel.';
+
 export const US_NOTE = 'A US executive order of December 2025 seeks to challenge state AI laws, but they remain enforceable until courts rule.';
 export const STANDARDS = 'ISO/IEC 42001 (AI management system), ISO/IEC 42005 (AI impact assessment) and the NIST AI RMF are widely accepted ways to show good practice under all of these.';
 
@@ -185,8 +230,8 @@ export function missing(answers) {
 }
 
 /* ---------- the result: one function, used everywhere ---------- */
-export function assess(answers, ctx) {
-  const c = ctx || {};
+export function assess(answers, ctx, now) {
+  const c = ctx || {}, today = now ? new Date(now) : new Date();
   const countries = COUNTRIES.filter(x => has(c.countries, x.id)).map(x => x.id);
   const laws = LAWS.filter(l => countries.includes(l.c) && l.when(c));
   const binding = laws.filter(l => l.binding);
@@ -258,7 +303,35 @@ export function assess(answers, ctx) {
     note: id === 'US' ? US_NOTE : '' }));
   byCountry.forEach(x => { if (!x.laws.length) x.note = (x.note ? x.note + ' ' : '') + 'No AI-specific rule in this version applies to the uses you selected. Data protection and sector rules still apply.'; });
 
-  return { v: V, exposure, drivers, overall, overallName: levelName(overall), areas, gaps, headline, byCountry,
+  /* readiness by regulation and framework: the share of mapped practices at or above the expected level.
+     "Don't know" is not in place. Indicative only (see INDICATIVE). */
+  const inPlace = (id) => { const a = answers[id], q = QUESTIONS.find(x => x.id === id); return !!(a && !a.dk && Number.isInteger(a.l) && a.l >= target[q.a]); };
+  const fix = (id, ref) => { const q = QUESTIONS.find(x => x.id === id), a = answers[id] || {};
+    return { id, ref: ref || '', question: q.q, answer: a.dk ? 'Don’t know' : a.l ? q.o[a.l - 1] : 'Not answered', good: q.o[target[q.a] - 1] }; };
+  const day0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const daysTo = (iso) => { if (!iso) return null; const [y, m, d] = iso.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - day0) / 864e5); };
+  const regs = laws.map(l => { const ids = l.refs.map(([q]) => q), ok = ids.filter(inPlace).length, pct = Math.round(ok / ids.length * 100);
+    const days = daysTo(l.due);
+    return { id: l.id, c: l.c, country: COUNTRIES.find(x => x.id === l.c).name, name: l.name, status: l.status, binding: l.binding, due: l.due || null,
+      daysLeft: days != null && days > 0 ? days : null, pct, inPlace: ok, total: ids.length,
+      band: pct === 100 ? 'All mapped practices in place' : pct >= 80 ? 'Largely in place' : pct >= 50 ? 'Partly in place' : 'Largely missing',
+      toFix: l.refs.filter(([q]) => !inPlace(q)).map(([q, ref]) => fix(q, ref)) }; })
+    .sort((x, y) => (y.binding - x.binding) || ((x.daysLeft == null ? 1e9 : x.daysLeft) - (y.daysLeft == null ? 1e9 : y.daysLeft)) || (x.pct - y.pct));
+  const frameworks = FRAMEWORKS.map(f => { const groups = f.groups.map(g => { const ok = g.qs.filter(inPlace).length;
+      return { id: g.id, name: g.name, desc: g.desc, total: g.qs.length, inPlace: ok, pct: Math.round(ok / g.qs.length * 100), toFix: g.qs.filter(q => !inPlace(q)).map(q => fix(q)) }; });
+    const all = f.groups.flatMap(g => g.qs), ok = all.filter(inPlace).length;
+    const most = groups.filter(g => g.toFix.length).sort((x, y) => y.toFix.length - x.toFix.length || x.pct - y.pct)[0] || null;
+    return { id: f.id, name: f.name, short: f.short, pct: Math.round(ok / all.length * 100), inPlace: ok, total: all.length, groups, most: most ? most.name : null }; });
+  const nist = frameworks.find(f => f.id === 'nist');
+  const bindingRegs = regs.filter(x => x.binding), weakest = (bindingRegs.length ? bindingRegs : regs).slice().sort((x, y) => x.pct - y.pct)[0];
+  const soonest = regs.filter(x => x.daysLeft != null && x.pct < 100).sort((x, y) => x.daysLeft - y.daysLeft)[0];
+  let insight = '';
+  if (weakest && weakest.pct < 100) insight += `Indicatively, the rule with the fewest practices in place is ${weakest.name}, at ${weakest.pct}%${soonest && soonest.id === weakest.id && soonest.daysLeft <= 400 ? `, and it starts in ${soonest.daysLeft} day${soonest.daysLeft === 1 ? '' : 's'}` : ''}. `;
+  if (soonest && soonest.daysLeft <= 400 && (!weakest || soonest.id !== weakest.id)) insight += `The nearest deadline is ${soonest.name}, in ${soonest.daysLeft} day${soonest.daysLeft === 1 ? '' : 's'}, with ${soonest.pct}% of practices in place. `;
+  if (nist.most) insight += `Under the NIST AI RMF, the most work is in ${nist.most}.`;
+  insight = insight.trim();
+
+  return { v: V, exposure, drivers, overall, overallName: levelName(overall), areas, gaps, headline, insight, byCountry, regs, frameworks,
     counts: { areasShort: short.length, areasPriority: priority.length, practicesBelow: allGaps.length, dontKnow: dkTotal, laws: laws.length, binding: binding.length } };
 }
 
