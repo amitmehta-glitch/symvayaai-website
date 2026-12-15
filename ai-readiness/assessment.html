@@ -2596,6 +2596,7 @@ const Q = {
       ${this.done ? '' : `<nav class="sub" aria-label="Sections"><div class="wrap qsteps">${stepper}</div></nav>`}
       <main><div class="wrap qwrap">${this.resumed && !this.done ? `<div class="callout info small row qback" style="justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px"><span>${this.s.resp.name.trim() ? `Welcome back, ${esc(this.s.resp.name.trim().split(' ')[0])}. Your saved answers are here.` : 'Saved answers from an earlier visit are here.'}</span><span class="row" style="gap:8px"><button class="btn sm" data-q="keep">${this.s.resp.name.trim() ? 'Continue as ' + esc(this.s.resp.name.trim().split(' ')[0]) : 'Continue'}</button><button class="btn sm pri" data-q="fresh">${this.s.resp.name.trim() ? 'Not ' + esc(this.s.resp.name.trim().split(' ')[0]) + '? ' : ''}Start a fresh form</button></span></div>` : ''}${body}</div></main>
       <footer class="foot"><div class="wrap">${window.Q_BRAND === 'symvaya' ? '© SymVaya AI · AI readiness assessment. Your answers stay in this browser until you send them. <a href="/">symvayaai.com</a> · <a href="/ai-readiness/">About this assessment</a>' : (this.canSend() ? '© SymVaya AI Decision Compass · AI readiness assessment. Your answers stay in this browser until you send them. <a href="/ai-readiness/">About this assessment</a>' : 'SymVaya AI Decision Compass readiness questionnaire. Your answers stay in this browser until you send the response file.')}</div></footer>`;
+    if (this.done && (this.sent || (!this.canSend() && this.dl))) this.placeReport();
     const on = document.querySelector('.qsteps .qstep.on'); if (on) { const bar = on.parentElement; const l = on.offsetLeft - bar.offsetLeft, r = l + on.offsetWidth; if (l < bar.scrollLeft || r > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = Math.max(0, l - (bar.clientWidth - on.offsetWidth) / 2); }
   },
 
@@ -2712,6 +2713,28 @@ const Q = {
     catch (e) { this.sendFail = true; toast('Not sent. Check your connection and try again.'); }
     this.sending = false; this.render();
   },
+  /* The full AI Readiness Report for this person's own answers, built by the same engine the team uses
+     (/navigator/tool/?engine=1, loaded out of sight). If it cannot load, "Your view" is shown instead. */
+  placeReport() {
+    const box = document.getElementById('rptBox'); if (!box) return;
+    const show = (html) => {
+      box.innerHTML = '<iframe id="rptFrame" title="Your AI readiness report" style="display:block;width:100%;border:0;height:1200px"></iframe>';
+      const f = document.getElementById('rptFrame');
+      f.addEventListener('load', () => { const fit = () => { try { const d = f.contentDocument, w = f.clientWidth, z = w < 820 ? w / 820 : 1; d.body.style.zoom = z === 1 ? '' : String(z); f.style.height = Math.ceil(d.documentElement.scrollHeight * (z === 1 ? 1 : 1)) + 'px'; } catch (e) { /* ignore */ } };
+        fit(); setTimeout(fit, 600); setTimeout(fit, 2000); window.addEventListener('resize', fit); });
+      f.srcdoc = html;
+    };
+    const fallback = () => { const b = document.getElementById('rptBox'); if (b) { b.outerHTML = this.yvHTML(this.payload()).replace(/<div class="grid2"><div class="card stack"><h3>Results so far[\s\S]*$/, '</div>'); } };
+    if (this._rpt) return show(this._rpt);
+    if (this._rptFail) return fallback();
+    let done = false; const fail = () => { if (done) return; done = true; this._rptFail = true; fallback(); };
+    const timer = setTimeout(fail, 20000);
+    const ifr = document.createElement('iframe'); ifr.style.cssText = 'position:absolute;width:1px;height:1px;left:-9999px;border:0'; ifr.setAttribute('aria-hidden', 'true'); ifr.tabIndex = -1;
+    ifr.addEventListener('load', () => { if (done) return; try { const E = ifr.contentWindow.SVREPORT; if (!E) throw new Error('no engine');
+        const html = E.build([this.payload()]); done = true; clearTimeout(timer); this._rpt = html; show(html); } catch (e) { clearTimeout(timer); fail(); } finally { setTimeout(() => ifr.remove(), 0); } });
+    ifr.src = '/navigator/tool/?engine=1'; document.body.appendChild(ifr);
+  },
+
   vDone() {
     const p = this.payload(); const code = RCODE.enc(p);
     const bars = NAV.bgroups.map(g => { const v = NAV.bcaps.filter(c => c.g === g.id).map(c => p.answers[c.id].l).filter(x => x != null); const av = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; return `<div><div class="row small" style="justify-content:space-between"><span>${esc(g.name)}</span><b>${av == null ? '—' : av.toFixed(1)}</b></div><div class="bar"><i style="width:${av == null ? 0 : (av - 1) / 4 * 100}%"></i></div></div>`; }).join('');
@@ -2719,11 +2742,11 @@ const Q = {
     const to = this.s.invitedBy ? esc(this.s.invitedBy) : 'the person who invited you';
     const mailTo = `<a href="mailto:${esc(NAV.contactEmail)}">${esc(NAV.contactEmail)}</a>`;
     const head = this.canSend()
-      ? (this.sent ? `<h1>Done. Your response has reached the SymVaya AI Decision Compass team</h1><p class="why">Thank you. Your own view is below. For your organisation’s view, share the assessment with colleagues across functions: we combine everyone’s answers into one readiness report.${this.emailed ? ` We have emailed a copy of your answers to ${esc(p.respondent.email)}.` : this.emailWanted ? ' We could not email you a copy just now. To keep one, press <b>Save your view as a PDF</b>.' : ''}</p>`
+      ? (this.sent ? `<h1>Done. Your response has reached the SymVaya AI Decision Compass team</h1><p class="why">Thank you. Your AI readiness report, from your own answers, is below. For your organisation’s view, share the assessment with colleagues across functions, then write to us: we combine everyone’s answers into one report.${this.emailed ? ` We have emailed a copy of your answers to ${esc(p.respondent.email)}.` : this.emailWanted ? ' We could not email you a copy just now. To keep one, press <b>Save your view as a PDF</b>.' : ''}</p>`
         : this.sending ? `<h1>Sending your response…</h1><p class="why">This takes a moment.</p>`
         : `<h1>${this.sendFail ? 'Sending did not work. Please try again' : 'One last step: send your response'}</h1><p class="why">${this.sendFail ? `Check your connection and press Send again. If it still fails, download your answers and email the file to ${mailTo}.` : 'Press Send to share your answers with the SymVaya AI Decision Compass team.'}</p>`)
       : `<h1>One last step: send your response file</h1><p class="why">${this.dl ? 'Your file should have downloaded. If it did not, download it again or copy the response code below.' : 'Copy your response code below and paste it into an email.'} Send it to ${to}.</p>`;
-    const btns = (this.canSend() && !this.sent ? `<button class="btn pri" data-q="send" ${this.sending ? 'disabled' : ''}>Send my response</button>` : '') + (this.canSend() ? `<button class="btn ${this.sent ? 'pri' : ''}" data-q="pdf">${this.sent ? 'Save your view as a PDF' : 'Save a PDF of your answers'}</button>` : this.dl ? '<button class="btn pri" data-q="dl">Download response file again</button>' : '') + '<button class="btn" data-q="edit">Change my answers</button>';
+    const btns = (this.canSend() && !this.sent ? `<button class="btn pri" data-q="send" ${this.sending ? 'disabled' : ''}>Send my response</button>` : '') + (this.canSend() ? `<button class="btn ${this.sent ? 'pri' : ''}" data-q="pdf">${this.sent ? 'Download your report (PDF)' : 'Save a PDF of your answers'}</button>${this.sent ? '<button class="btn" data-q="toorg">Share with colleagues</button>' : ''}` : this.dl ? '<button class="btn pri" data-q="dl">Download response file again</button>' : '') + '<button class="btn" data-q="edit">Change my answers</button>';
     const right = this.sent
       ? `<div class="card stack"><h3>What happens next</h3><ul class="list"><li>${this.s.invitedBy ? esc(this.s.invitedBy) + ' and the' : 'The'} SymVaya AI Decision Compass team combine your answers with your colleagues’.</li><li>Your organisation receives a readiness report: where you stand, the gaps to close first and a plan.</li><li>To keep your own copy, press <b>Save a PDF of your answers</b> and choose “Save as PDF”.</li><li>Questions, or want your data deleted? Write to ${mailTo}.</li></ul></div>`
       : `<div class="card stack"><h3>${this.canSend() ? 'If sending keeps failing' : 'Sending the file'}</h3><p class="small">${this.canSend() ? `Download your answers and email the file to ${mailTo}.` : `Attach the downloaded file to an email to ${to}.`}</p>${this.canSend() && this.dl ? '<button class="btn sm" data-q="dl" style="align-self:flex-start">Download response file</button>' : ''}
@@ -2731,7 +2754,7 @@ const Q = {
     const showView = this.sent || (!this.canSend() && this.dl);
     return `<section class="instrument qhero"><span class="eyebrow">${this.canSend() && !this.sent ? 'Not sent yet' : 'Thank you, ' + first}</span>${head}
       <div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">${btns}</div></section>
-      ${showView ? this.yvHTML(p) : `<div class="grid2"><div class="card stack"><h3>Your own view comes next</h3><p class="small">Once your response is ${this.canSend() ? 'sent' : 'downloaded'}, you see your own view here straight away: where you think ${esc(p.respondent.org || 'your organisation')} stands at each stage, the biggest gaps against your goal, and where you said “Don’t know”.</p>${bars}</div>
+      ${showView ? `<div class="card" id="rptBox" style="padding:0;overflow:hidden"><p class="small muted" style="padding:20px;margin:0">Preparing your AI readiness report…</p></div>${this.orgCard(p)}` : `<div class="grid2"><div class="card stack"><h3>Your own view comes next</h3><p class="small">Once your response is ${this.canSend() ? 'sent' : 'downloaded'}, you see your own view here straight away: where you think ${esc(p.respondent.org || 'your organisation')} stands at each stage, the biggest gaps against your goal, and where you said “Don’t know”.</p>${bars}</div>
       ${right}</div>`}`;
   },
 
@@ -2753,6 +2776,14 @@ const Q = {
     const strong = rated.filter(x => x.l >= Math.max(3, x.t || 3)).sort((a, b) => b.l - a.l || order(a.c.g) - order(b.c.g)).slice(0, 4);
     const below = stages.filter(x => x.status === 'below').length, judged = stages.filter(x => x.av != null).length;
     return { amb, caps, stages, rated, dks, stuck, unratedBefore, gaps, strong, below, judged, unanswered: caps.length - rated.length - dks.length };
+  },
+  orgCard(p) {
+    const r = p.respondent, org = esc(r.org || 'your organisation');
+    const link = this.yvShareLink(p);
+    return `<div class="yv" id="orgView">`+`<div class="card stack orgv"><h3>Get your organisation view</h3><p class="small" style="margin:0">AI readiness is never one person’s view. Business, technology, data, risk and finance leaders often see it very differently, and the differences matter as much as the scores.</p>
+      <ol><li><b>Share the assessment across functions.</b> Send this link to 3 to 5 colleagues in business, technology, data, risk and finance. It opens with ${org}’s details filled in.</li><li><b>Write to us.</b> Email ${'<a href="mailto:' + esc(NAV.contactEmail) + '?subject=' + encodeURIComponent('Organisation view: ' + (r.org || '')) + '">' + esc(NAV.contactEmail) + '</a>'} once your colleagues have answered. We combine everyone’s answers into one readiness report for ${org}.</li><li><b>We walk your team through it.</b> Where you stand together, where your leaders disagree, and a Now / Next / Later plan.</li></ol>
+      <div class="share no-print"><input type="text" readonly value="${esc(link)}" aria-label="Link to share with colleagues" id="yvLink"><button class="btn pri" data-q="yvcopy">Copy link for colleagues</button></div>
+</div>`+`</div>`;
   },
   yvShareLink(p) {
     const r = this.s.resp, q = new URLSearchParams({ org: r.org || '' });
@@ -2785,11 +2816,7 @@ const Q = {
     const sideCard = `<div class="card stack"><h3>What is working</h3>${D.strong.length ? `<ul class="gapl good">${D.strong.map(x => item(x, 'good')).join('')}</ul>` : `<p class="small">${D.rated.length ? 'None of your answers is at level 3 or above yet.' : 'Rate the capabilities to see what is working.'}</p>`}
       ${D.dks.length ? `<h3 style="margin-top:6px">Where you said “Don’t know”</h3><p class="small muted" style="margin:0">Not a low score: a sign that nobody you know owns the answer. Ask the leader closest to it.</p><ul class="gapl dk">${D.dks.slice(0, 6).map(x => item(x, 'dk')).join('')}</ul>${D.dks.length > 6 ? `<p class="small muted" style="margin:0">Plus ${D.dks.length - 6} more.</p>` : ''}` : ''}</div>`;
     const outs = NAV.outcomeQs.map(x => { const o = p.outcomes[x.id]; return `<li><b>${esc(x.q)}</b><p>${!o ? '<span>Not answered</span>' : o.dk ? '<span>Don’t know</span>' : esc(x.o[o.v])}</p></li>`; }).join('');
-    const link = this.yvShareLink(p);
-    const orgCard = `<div class="card stack orgv"><h3>Get your organisation view</h3><p class="small" style="margin:0">AI readiness is never one person’s view. Business, technology, data, risk and finance leaders often see it very differently, and the differences matter as much as the scores.</p>
-      <ol><li><b>Share the assessment across functions.</b> Send this link to 3 to 5 colleagues in business, technology, data, risk and finance. It opens with ${org}’s details filled in.</li><li><b>We combine your answers.</b> The SymVaya AI Decision Compass team brings everyone’s answers into one readiness report for ${org}.</li><li><b>We walk your team through it.</b> Where you stand together, where your leaders disagree, and a Now / Next / Later plan.</li></ol>
-      <div class="share no-print"><input type="text" readonly value="${esc(link)}" aria-label="Link to share with colleagues" id="yvLink"><button class="btn pri" data-q="yvcopy">Copy link for colleagues</button></div>
-      <p class="small" style="margin:0">To arrange your organisation view, write to <a href="mailto:${esc(NAV.contactEmail)}?subject=${encodeURIComponent('Organisation view: ' + (r.org || ''))}">${esc(NAV.contactEmail)}</a>.</p></div>`;
+    const orgCard = this.orgCard(p);
     return `<div class="yv stack">
       <div class="card stack"><span class="one">Your view · one leader’s answers</span><h2>${head}</h2>${lines}${kpis}</div>
       <div class="card stack"><h3>Your view, stage by stage</h3><p class="small muted" style="margin:0">Your average answer for each stage, from 1 (ad hoc) to 5 (optimised).${D.amb ? ` The dark mark is the level your goal, “${esc(D.amb.name)}”, needs.` : ''} A stage you did not rate is shown as not rated: it is neither strong nor weak.</p><div>${rows}</div></div>
@@ -2847,7 +2874,8 @@ const Q = {
       if (q === 'finish') { this.done = true; this.render(); window.scrollTo(0, 0); if (this.canSend()) await this.send(); else await this.download(); }
       if (q === 'send') await this.send();
       if (q === 'dl') await this.download();
-      if (q === 'pdf') this.printPDF();
+      if (q === 'pdf') { const f = document.getElementById('rptFrame'); if (f && f.contentWindow) { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (err) { this.printPDF(); } } else this.printPDF(); }
+      if (q === 'toorg') { const o = document.getElementById('orgView'); if (o) o.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       if (q === 'yvcopy') { const i = document.getElementById('yvLink'); try { await navigator.clipboard.writeText(i.value); toast('Link copied: send it to colleagues in other functions'); } catch (err) { i.focus(); i.select(); toast('Press Ctrl+C to copy the link'); } }
       if (q === 'copy') { const t = document.getElementById('respText'); try { await navigator.clipboard.writeText(RCODE.enc(this.payload())); toast('Response code copied: paste it into an email'); } catch (err) { t.focus(); t.select(); toast('Select all the text and copy it'); } }
       if (q === 'edit') { this.done = false; this.go(STEPS.length - 1); }

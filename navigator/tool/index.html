@@ -3189,7 +3189,7 @@ function baseTarget(b, cap) {
   return { t: st.t != null ? st.t : derived, derived, manual: st.t != null, raisedBy };
 }
 
-function assessBaseline(b) {
+function assessBaseline(b, opt) {
   const caps = NAV.bcaps.map(cap => {
     const st = b.caps[cap.id] || { c: null, ev: 'assumed' };
     const T = baseTarget(b, cap); const cur = st.c;
@@ -3210,7 +3210,7 @@ function assessBaseline(b) {
   const chain = (av, mn) => av == null ? null : clamp((Math.min(av, mn + 1) - 1) / 4 * 100, 0, 100);
   const reliable = (G, key) => { const v = G[key]; if (v == null || v < 2.75) return false; const lv = G.cs.map(x => key === 'cur' ? x.cur : x.t).filter(x => x != null); return lv.length && Math.min(...lv) >= 2; };
   const reachOf = (key) => { let k = 0; for (const id of BASE.phaseIds) { if (reliable(groups[id], key)) k++; else break; } return k; };
-  const reach = reachOf('cur'), targetReach = reachOf('tgt');
+  let reach = reachOf('cur'); const targetReach = reachOf('tgt');
   NAV.bgroups.forEach(g => { groups[g.id].ok = !!reliable(groups[g.id], 'cur'); }); /* each stage judged on its own, for colouring */
   const scored = caps.filter(x => x.cur != null).length;
   const s = { avg: avg || 0, g: {}, c: {}, spread: ph.length ? Math.max(...ph.map(x => x.cur)) - min : 0 };
@@ -3218,7 +3218,9 @@ function assessBaseline(b) {
   caps.forEach(x => s.c[x.cap.id] = x.cur);
   const arche = scored >= 12 ? NAV.archetypes.find(a => a.test(s)) : null;
   const pri = caps.filter(x => x.gap > 0).map(x => ({ ...x, pr: x.gap * NAV.upstream[x.cap.g] * (x.cur <= 1 ? 1.15 : 1) })).sort((a, b2) => b2.pr - a.pr);
-  const stall = reach < 6 ? reach + 1 : null;
+  let stall = reach < 6 ? reach + 1 : null;
+  /* provisional: a stage with fewer than two answers is neither strong nor weak, so the sticking point is the first rated stage that is not reliable */
+  if (opt && opt.skipUnrated) { const first = BASE.phaseIds.find(id => groups[id].n >= 2 && !reliable(groups[id], 'cur')); stall = first ? +first.slice(1) : null; reach = stall ? stall - 1 : 6; }
   const pidx = (g) => g === 'F' ? 0 : +g.slice(1);
   const stallG = stall ? 'P' + stall : null; const horizon = stall || 6;
   const now = [], next = [], later = [];
@@ -3230,7 +3232,7 @@ function assessBaseline(b) {
   });
   while (now.length < 4 && (next.length || later.length)) { const pool = next.length ? next : later; now.push(pool.shift()); }
   while (next.length < 6 && later.length) next.push(later.shift());
-  return { caps, groups, avg, min, index: chain(avg, min), ewIndex: chain(ewAvg, ewMin), reach, targetReach, stall, arche, pri, road: { now, next, later }, scored, total: caps.length,
+  return { caps, groups, avg, min, index: opt && opt.skipUnrated ? null : chain(avg, min), ewIndex: chain(ewAvg, ewMin), reach, targetReach, stall, arche, pri, road: { now, next, later }, scored, total: caps.length,
     gapCount: pri.length, gapSum: pri.reduce((a, x) => a + x.gap, 0) };
 }
 
@@ -3838,7 +3840,8 @@ const RPT = {
   COL: { biz: '#0F2235', tech: '#C99632', other: '#9AABB9' },
 
   insights(b) {
-    const A = assessBaseline(b), K = b.combined;
+    let A = assessBaseline(b); const K = b.combined;
+    if (A.scored && NAV.bgroups.some(g => A.groups[g.id].n < 2)) A = assessBaseline(b, { skipUnrated: true }); /* provisional: some stages have too few answers */
     if (!A.scored) A.stall = null; /* nothing scored: no stage can be called the sticking point */
     const full = (b.meta.org || '').replace(/^Sample: /, '').trim(), org = full && full.length <= 32 ? full : 'Your organisation', amb = NAV.ambitions.find(a => a.id === b.ambition) || NAV.ambitions[0];
     const orgIn = org === 'Your organisation' ? 'your organisation' : org;
@@ -3882,10 +3885,15 @@ const RPT = {
       const who = n === 1 ? 'The leader who answered' : n ? 'Leaders' : 'The assessor';
       gate.cover = [noneG.length ? `${stList(noneG)} ${noneG.length > 1 || (noneG.includes('F') && noneG.length > 1) ? 'have' : 'has'} no answers` : '', oneG.length ? `${noneG.length ? ', and ' : ''}${noneG.length ? stList(oneG).replace(/^The /, 'the ') : stList(oneG)} ${oneG.length > 1 ? 'have' : 'has'} only one of four` : ''].join('') + '.';
       gate.lead = `${who} rated ${A.scored} of the 28 capabilities. ${gate.cover}`;
-      Object.assign(j, { head: `${org}’s answers cover ${A.scored} of the 28 capabilities, too few to score yet`,
-        found: [gate.lead, rc.length > 1 ? (hi === lo ? `All ${words(rc.length)} ratings given are ${hi}.` : `The ratings given range from ${lo} to ${hi}; the highest ${tops.length > 1 ? 'are' : 'is'} ${listAnd(tops.slice(0, 3))}${tops.length > 3 ? ' and others' : ''}.`) : null].filter(Boolean),
-        means: ['A readiness score needs answers for every stage, because a weak stage holds back every stage after it.', `A stage with no answers cannot be assumed strong or weak, so this report does not yet say where AI work gets stuck, how far ${orgIn} is from its goal, or what to fix first.`],
-        take: 'Ask the leaders who know the unanswered stages (for example the heads of data, technology, and risk or security) to complete the questionnaire, then produce this report again.' });
+      const okRated = BASE.phaseIds.filter(id => A.groups[id].n >= 2 && A.groups[id].ok);
+      const gapBefore = A.stall && gate.ids.some(id => id !== 'F' && +id.slice(1) < A.stall);
+      Object.assign(j, { head: !A.stall ? `${org}’s AI work does not get stuck at any of the stages leaders rated` : gapBefore ? `Among the stages leaders rated, ${orgIn}’s AI work gets stuck first at ${sname('P' + A.stall)}` : `${org} ${st.head}`,
+        found: [gate.lead, 'A stage with fewer than two answers is shown as not yet rated: it is neither strong nor weak, and the readiness score waits until every stage has answers.',
+          okRated.length ? `Reliable on the answers so far: ${stList(okRated)}.` : 'None of the rated stages is reliable yet.',
+          A.stall ? `Stage ${A.stall} is the first rated stage that is not reliable.` : null,
+          rc.length > 1 && hi !== lo ? `The ratings given range from ${lo} to ${hi}; the highest ${tops.length > 1 ? 'are' : 'is'} ${listAnd(tops.slice(0, 3))}${tops.length > 3 ? ' and others' : ''}.` : null].filter(Boolean),
+        means: (st ? st.means.slice(0, 2) : ['The priority now is depth: more use cases, measured value and stronger foundations.']).concat([`These findings are provisional: ${stList(gate.ids).replace(/^The /, 'the ')} could still change the picture.`]),
+        take: `${A.stall ? `Fix ${sname('P' + A.stall)} first. ` : ''}Then ask the leaders who know ${stList(gate.ids).replace(/^The /, 'the ')} (for example the heads of data, technology, and risk or security) to answer, and produce this report again.` });
     }
 
     /* 02 distance to the goal */
@@ -4003,22 +4011,22 @@ const RPT = {
 
     /* roadmap */
     const now = A.road.now;
-    const p7 = { head: !A.scored ? 'The plan appears once leaders have answered' : gate ? 'The plan appears once every stage has answers' : !now.length ? (A.scored < A.total ? `No gaps among the rated capabilities; ${A.total - A.scored} are still unrated` : `${org} has no gaps to close for its goal`) : `${cap1(words(now.length))} action${now.length > 1 ? 's' : ''} for the next 90 days${A.stall ? `, starting with ${sname('P' + A.stall)}` : ''}` };
+    const p7 = { head: !A.scored ? 'The plan appears once leaders have answered' : !now.length ? (A.scored < A.total ? `No gaps among the rated capabilities; ${A.total - A.scored} are still unrated` : `${org} has no gaps to close for its goal`) : `${cap1(words(now.length))} action${now.length > 1 ? 's' : ''} for the next 90 days${A.stall ? `, starting with ${sname('P' + A.stall)}` : ''}` };
 
     /* executive summary: one finding per section */
-    const sections = (A.scored && !gate ? [j, g2, p3, p4, p5] : [j, p5]).filter(Boolean); sections.forEach((x, i) => x.no = String(i + 1).padStart(2, '0'));
-    const lead = gate ? [`${org}’s answers cover ${A.scored} of the 28 capabilities, too few to score yet. ${gate.cover} Complete the questionnaire to see where AI work gets stuck and what to fix first.`, p5 ? p5.head + '.' : ''].filter(Boolean).join(' ') : !A.scored ? (n ? `${org}’s leaders could not rate any of the 28 capabilities. Ask the people closest to AI work to answer.` : `${org} has not been assessed yet.`) : [
-      st ? `${org} ${st.head}.` : `${org}’s AI work does not get stuck at any stage.`,
+    const sections = (A.scored ? [j, g2, p3, p4, p5] : [j, p5]).filter(Boolean); sections.forEach((x, i) => x.no = String(i + 1).padStart(2, '0'));
+    const lead = (gate ? `Provisional: ${org}’s answers cover ${A.scored} of the 28 capabilities. ${gate.cover.replace(/\.$/, '')}, so ${gate.ids.length > 1 ? 'those stages are' : 'that stage is'} not yet rated and there is no readiness score yet. ` : '') + (!A.scored ? (n ? `${org}’s leaders could not rate any of the 28 capabilities. Ask the people closest to AI work to answer.` : `${org} has not been assessed yet.`) : [
+      `${j.head}.`,
       A.gapCount ? `To reach its goal, “${amb.name}”, it needs to improve ${A.gapCount} ${ofRated}.` : A.scored < A.total ? `None of the capabilities leaders rated is below the target for its goal, “${amb.name}”.` : `It already meets the bar for its goal, “${amb.name}”.`,
       p3 && !(p3.head.startsWith('On average') ) ? p3.head + '.' : p3 ? 'Individual leaders see readiness very differently.' : n === 1 ? 'These answers come from one leader, so test them with others before acting on them.' : !K ? 'These scores come from the assessor, so test them with the leadership team before acting on them.' : '',
       p4 && p4.dis.length && !(p3 && p3.head.startsWith('On average')) ? `Leaders disagree on ${p4.dis.length} capabilit${p4.dis.length > 1 ? 'ies' : 'y'}.` : '',
       p5 ? p5.head + '.' : '',
-      now.length ? 'Start with the actions below.' : ''].filter(Boolean).join(' ');
+      now.length ? 'Start with the actions below.' : ''].filter(Boolean).join(' '));
     const ratedBy = Object.fromEntries(NAV.bcaps.map(c => [c.id, R.filter(r => r.answers[c.id] && r.answers[c.id].l != null).length]));
     const apart = id => { if (ratedBy[id] < 2) return ratedBy[id] ? 'One answer only' : 'No answers'; const v = K && K.spread ? K.spread[id] : null; return v == null ? '—' : v === 0 ? 'Same answer' : v === 1 ? '1 step' : v + ' steps'; };
     const tgtTxt = x => x.cur != null && x.cur >= x.t ? `${x.t} (met)` : String(x.t);
     const people = R.map(r => ({ name: r.respondent.name, role: r.respondent.roleName || NAV.roles[r.respondent.role] || '', at: (r.submittedAt || '').slice(0, 10), k: NAV.bcaps.filter(c => r.answers[c.id] && (r.answers[c.id].l != null || r.answers[c.id].dk)).length }));
-    return { A, K, people, apart, tgtTxt, org: full || org, amb, n, R, base, sections, j, g2, p3, p4, p5, p7, lead, thin: gate, fmt: f1, sname, q };
+    return { A, K, people, apart, tgtTxt, org: full || org, amb, n, R, base, sections, j, g2, p3, p4, p5, p7, lead, thin: null, prov: gate, fmt: f1, sname, q };
   },
 
   /* ---------- document building blocks ---------- */
@@ -4068,8 +4076,8 @@ const RPT = {
       gap(),
       table([2300, 6726], [[cell(P_([img(ring, 130)], { alignment: D.AlignmentType.CENTER }), 2300, { noBorder: true }),
         cell([P_([R('AI readiness score', { bold: true, color: C.navy, size: 26 })], { spacing: { after: 60 } }),
-          P_([R(I.thin ? `No score yet: ${I.thin.lead} A score needs answers for every stage.` : A.scored ? 'Measured across the six stages of an AI project; 100 means every stage is optimised. The weakest stage holds the score down.' : 'No score yet: there are no answers to score.', { size: 19, color: C.muted })]),
-          ...(A.scored && !I.thin && I.amb && this.needIndex(A) != null ? [P_([R(Math.round(A.index) >= this.needIndex(A) ? `This meets what the goal “${I.amb.name}” needs (about ${this.needIndex(A)})${A.stall ? `, so the goal is within reach; going beyond it means fixing Stage ${A.stall} first` : ''}.` : `The goal “${I.amb.name}” needs about ${this.needIndex(A)}.`, { size: 20, bold: true, color: C.navy })], { spacing: { before: 60 } })] : [])], 6726, { noBorder: true })]]),
+          P_([R(I.thin ? `No score yet: ${I.thin.lead} A score needs answers for every stage.` : I.prov ? `No score yet: ${I.prov.lead} This report is provisional; the score waits until every stage has answers.` : A.scored ? 'Measured across the six stages of an AI project; 100 means every stage is optimised. The weakest stage holds the score down.' : 'No score yet: there are no answers to score.', { size: 19, color: C.muted })]),
+          ...(A.scored && !I.thin && A.index != null && I.amb && this.needIndex(A) != null ? [P_([R(Math.round(A.index) >= this.needIndex(A) ? `This meets what the goal “${I.amb.name}” needs (about ${this.needIndex(A)})${A.stall ? `, so the goal is within reach; going beyond it means fixing Stage ${A.stall} first` : ''}.` : `The goal “${I.amb.name}” needs about ${this.needIndex(A)}.`, { size: 20, bold: true, color: C.navy })], { spacing: { before: 60 } })] : [])], 6726, { noBorder: true })]]),
       ...((b.aiSummary || '').trim() ? [P_([R(b.aiSummary.trim(), { size: 22 })], { spacing: { before: 120, after: 80, line: 312 } }), P_([R(b.aiSummaryAt ? 'Drafted with AI from the findings in this report and reviewed by the SymVaya AI Decision Compass team.' : '', { size: 16, color: C.muted, italics: true })], { spacing: { after: 120 } })] : []),
       H2('What we found'),
       ...SECS.map(s => P_([R(s.no + '   ', { bold: true, color: C.gold }), R(s.head)], { spacing: { after: 100 }, indent: { left: 540, hanging: 540 } })),
@@ -4330,18 +4338,19 @@ const RPTH = {
     const col = (title, all, cls) => { const items = all.slice(0, cls === 'now' ? 5 : 4), more = all.length - items.length; return `<div class="rcol ${cls}"><div class="rh">${e(title)}</div>${items.length ? items.map(x => `<div class="ri"><b>${e(x.cap.n)}</b><span>From ${x.cur} to ${x.t}: ${e(BASE.action(x).replace(/\.$/, ''))}.</span></div>`).join('') : '<div class="ri"><span>Nothing scheduled</span></div>'}${more ? `<div class="ri"><span><i>Plus ${more} more: see the appendix</i></span></div>` : ''}</div>`; };
     if (A.scored) add('plan', I.p7.head, 'Earlier stages come first, because a gap early in the journey holds back every stage after it.',
       `<div class="road">${col('Now: 0–3 months', A.road.now, 'now')}${col('Next: 3–9 months', A.road.next, 'next')}${col('Later: 9–18 months', A.road.later, 'later')}</div>
-      <h3 class="sub">Recommended next steps</h3><ol class="steps"><li><b>Agree the picture.</b> ${I.people.some(p => p.k < NAV.bcaps.length) ? `Ask the leader${I.people.filter(p => p.k < NAV.bcaps.length).length > 1 ? 's' : ''} who left questions blank to finish the questionnaire and produce this report again. Then hold` : 'Hold'} a 90-minute session with the leaders who answered${I.p4 && I.p4.dis.length ? ', starting with the capabilities where they disagree' : ''}.</li>${A.road.now.length ? `<li><b>Start the “Now” actions.</b> ${A.road.now.length === 1 ? 'Give the action in the first column' : `Give each of the ${A.road.now.length} actions in the first column`} one owner and one 90-day milestone.</li>` : ''}${PL && PL.list.some(x => !x.ready) ? `<li><b>Sequence your AI plans.</b> Take the kind of AI closest to ready through a go or no-go review before funding it.</li>` : '<li><b>Test one use case.</b> Take your most promising AI use case through a go or no-go review before funding it.</li>'}<li><b>Measure progress.</b> Repeat this assessment in six months with the same leaders to see which gaps have closed.</li></ol>
+      <h3 class="sub">Recommended next steps</h3><ol class="steps">${I.n === 1 ? `<li><b>Get the organisation view.</b> This report reflects one leader’s answers. Share the assessment with 3 to 5 colleagues across business, technology, data, risk and finance (symvayaai.com/ai-readiness), then write to amitmehta@symvayaai.com: we combine everyone’s answers into one report for ${e(orgMid)} and walk your team through it.</li>` : ''}<li><b>Agree the picture.</b> ${I.people.some(p => p.k < NAV.bcaps.length) ? `Ask the leader${I.people.filter(p => p.k < NAV.bcaps.length).length > 1 ? 's' : ''} who left questions blank to finish the questionnaire and produce this report again. Then hold` : 'Hold'} a 90-minute session with the leaders who answered${I.p4 && I.p4.dis.length ? ', starting with the capabilities where they disagree' : ''}.</li>${A.road.now.length ? `<li><b>Start the “Now” actions.</b> ${A.road.now.length === 1 ? 'Give the action in the first column' : `Give each of the ${A.road.now.length} actions in the first column`} one owner and one 90-day milestone.</li>` : ''}${PL && PL.list.some(x => !x.ready) ? `<li><b>Sequence your AI plans.</b> Take the kind of AI closest to ready through a go or no-go review before funding it.</li>` : '<li><b>Test one use case.</b> Take your most promising AI use case through a go or no-go review before funding it.</li>'}<li><b>Measure progress.</b> Repeat this assessment in six months with the same leaders to see which gaps have closed.</li></ol>
       <div class="means" style="margin-top:14px"><div class="lab gold">Talk to the SymVaya AI Decision Compass team</div><p>We can run the session with your leadership team. Write to amitmehta@symvayaai.com or visit symvayaai.com/ai-readiness.</p></div>`);
     }
     secs.forEach((s, i) => s.no = String(i + 1).padStart(2, '0'));
 
     /* page 1 */
     const nth = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'], stuckName = A.stall ? NAV.bgroups[A.stall - 1].name.replace(/^Stage \d · /, '') : '';
-    const story = T ? `${orgShort}’s goal is “${amb.name}”. ${T.lead} A readiness score needs answers for every stage, so this report shows what was answered and what to do next.` : !A.scored ? (I.n ? `${org}’s leaders could not rate any of the 28 capabilities.` : `${org} has not been assessed yet.`) : A.stall ? `${orgShort}’s goal is “${amb.name}”, but its AI work gets stuck at the ${nth[A.stall - 1]} stage: ${RPT.PLAIN['P' + A.stall]}.` : `${orgShort}’s goal is “${amb.name}”, and its AI work does not get stuck at any stage.`;
+    const PV = I.prov;
+    const story = T ? `${orgShort}’s goal is “${amb.name}”. ${T.lead} A readiness score needs answers for every stage, so this report shows what was answered and what to do next.` : PV ? `${orgShort}’s goal is “${amb.name}”. ${PV.lead} This report is provisional: it reads the stages that were rated${A.stall ? `, and on those, AI work gets stuck at the ${nth[A.stall - 1]} stage: ${RPT.PLAIN['P' + A.stall]}` : ''}. The score waits until every stage has answers.` : !A.scored ? (I.n ? `${org}’s leaders could not rate any of the 28 capabilities.` : `${org} has not been assessed yet.`) : A.stall ? `${orgShort}’s goal is “${amb.name}”, but its AI work gets stuck at the ${nth[A.stall - 1]} stage: ${RPT.PLAIN['P' + A.stall]}.` : `${orgShort}’s goal is “${amb.name}”, and its AI work does not get stuck at any stage.`;
     const page1 = `<section class="pg first"><div class="band"><div><div class="brand">SymVaya AI Decision Compass</div><h1>AI Readiness Report</h1><div class="org">${e(org)}</div></div><div class="meta">${K ? `${K.n} leader${K.n > 1 ? 's' : ''} answered` : 'Assessor view'}<br>${e(date)}${b.meta.scope ? '<br>' + e(b.meta.scope) : ''}<br>Confidential</div></div>
-      <div class="pad"><div class="hero"><div class="score"><div>${A.index == null || T ? '—' : Math.round(A.index)}</div><span>${T ? 'not scored yet' : 'out of 100'}</span></div><div><div class="lab sea">AI readiness score</div><p class="story">${e(story)}${A.scored && !T && amb && RPT.needIndex(A) != null ? ` <b class="need">${Math.round(A.index) >= RPT.needIndex(A) ? `${A.scored < A.total ? 'On the questions answered, the' : 'The'} score meets what “${e(amb.name)}” needs (about ${RPT.needIndex(A)})${A.stall ? `, so the goal is within reach; going beyond it means fixing Stage ${A.stall} first` : ''}.` : `To reach “${e(amb.name)}”, the score needs to be about ${RPT.needIndex(A)}.`}</b>` : ''}</p></div></div>
+      <div class="pad"><div class="hero"><div class="score"><div>${A.index == null || T ? '—' : Math.round(A.index)}</div><span>${T || PV ? 'not scored yet' : 'out of 100'}</span></div><div><div class="lab sea">AI readiness score</div><p class="story">${e(story)}${A.scored && !T && A.index != null && amb && RPT.needIndex(A) != null ? ` <b class="need">${Math.round(A.index) >= RPT.needIndex(A) ? `${A.scored < A.total ? 'On the questions answered, the' : 'The'} score meets what “${e(amb.name)}” needs (about ${RPT.needIndex(A)})${A.stall ? `, so the goal is within reach; going beyond it means fixing Stage ${A.stall} first` : ''}.` : `To reach “${e(amb.name)}”, the score needs to be about ${RPT.needIndex(A)}.`}</b>` : ''}</p></div></div>
       ${(b.aiSummary || '').trim() ? `<p class="ai">${e(b.aiSummary.trim())}</p><p class="note">Drafted with AI from the findings in this report and reviewed by the SymVaya AI Decision Compass team.</p>` : ''}
-      ${T ? `<h3 class="sub">How much was answered</h3>${cover()}` : A.scored ? `<h3 class="sub">Where each stage stands today</h3>${this.stageBars(A, org.length > 40 ? 70 : 88)}` : ''}
+      ${T ? `<h3 class="sub">How much was answered</h3>${cover()}` : PV ? `<h3 class="sub">How much was answered</h3>${cover()}<h3 class="sub">Where each rated stage stands today</h3>${this.stageBars(A, org.length > 40 ? 70 : 88)}` : A.scored ? `<h3 class="sub">Where each stage stands today</h3>${this.stageBars(A, org.length > 40 ? 70 : 88)}` : ''}
       <h3 class="sub">What the report finds</h3><div class="finds">${secs.map(s => `<div class="find"><span>${s.no}</span><div>${e(s.head)}</div></div>`).join('')}</div></div>${this.foot(org)}</section>`;
     const howto = `<section class="pg"><div class="pad">${this.howTo(A, amb, secs)}</div>${this.foot(org)}</section><section class="pg"><div class="pad">${this.methodPage(I, A, K, K && K.n > 1)}</div>${this.foot(org)}</section>`;
     const body = secs.map(s => `<section class="pg"><div class="pad">${this.opener(s.no, s.head, s.base)}${s.body}</div>${this.foot(org)}</section>`).join('');
@@ -5423,5 +5432,11 @@ const App = {
   closeKey() { $$('.drawer-bg').forEach(m => m.remove()); }
 };
 
-App.init();
+/* Used by the public AI readiness assessment (/ai-readiness/assessment) to show a respondent the full report
+   for their own answers. ?engine=1 loads the engine without the team tool's screens or storage. */
+window.SVREPORT = { version: 1, build(list) {
+  BENCH.d = null; /* no team benchmark file in a respondent's browser: published studies are used instead */
+  const b = NAV.blankBaseline(); BASE.addResponses(b, (list || []).map(r => ({ ...r, include: true }))); BASE.applyCombined(b);
+  return RPTH.html(b); } };
+if (!/[?&]engine=1(&|$)/.test(location.search)) App.init();
 </script></body></html>
