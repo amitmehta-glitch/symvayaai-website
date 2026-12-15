@@ -38,12 +38,12 @@ export function resultEmail(p, r, L) {
 <p style="font-size:12px;color:#556275;margin:6px 0 0">Scale: ${LEVELS.map((l, i) => (i + 1) + ' ' + l.toLowerCase()).join(', ')}.</p>
 ${gaps ? `<h2 style="font-family:Georgia,serif;font-weight:normal;font-size:19px;color:#0E1A2C;margin:20px 0 6px">Your largest gaps</h2><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${gaps}</table>` : ''}
 <h2 style="font-family:Georgia,serif;font-weight:normal;font-size:19px;color:#0E1A2C;margin:20px 0 6px">Readiness by regulation</h2>${laws}
-<div style="border:2px solid #C99632;border-radius:8px;padding:16px 18px;margin:22px 0 0"><p style="font-family:Georgia,serif;font-size:18px;color:#0E1A2C;margin:0 0 6px">Get your detailed report</p><p style="font-size:14px;line-height:1.5;margin:0 0 12px">Which practices fall short for each regulation, the provision behind each one, your full list of gaps and a PDF to share. Our team reviews it and emails it within two working days.</p><a href="${esc(L ? L.request : site + '/contact.html?interest=governance')}" style="background:#C99632;color:#0E1A2C;font-weight:bold;text-decoration:none;padding:11px 18px;border-radius:6px;display:inline-block">Request my detailed report</a></div>
+<div style="border:2px solid #C99632;border-radius:8px;padding:16px 18px;margin:22px 0 0"><p style="font-family:Georgia,serif;font-size:18px;color:#0E1A2C;margin:0 0 6px">Your full report</p><p style="font-size:14px;line-height:1.5;margin:0 0 12px">Which practices fall short for each regulation, the provision behind each one, and your full list of gaps. Open it any time and download it as a PDF to share.</p><a href="${esc(L ? L.review : site + '/ai-governance/assessment.html')}" style="background:#C99632;color:#0E1A2C;font-weight:bold;text-decoration:none;padding:11px 18px;border-radius:6px;display:inline-block">Open my full report</a></div>
 <p style="font-size:12px;line-height:1.5;color:#556275;margin:18px 0 0">You received this because you asked for a copy of your results. To see, correct or delete your data, write to ${esc(contact)}.</p>
 </td></tr></table></td></tr></table></body></html>`;
   const text = `AI Governance Gap Assessment: ${org}\n\n${headline}\n\nRegulatory exposure: ${r.exposure}\n\n` + r.areas.map(a => `${a.name}: ${a.score == null ? '—' : a.score.toFixed(1)} (expected ${a.target}) ${word[a.status]}`).join('\n')
     + (r.gaps.length ? '\n\nLargest gaps:\n' + r.gaps.slice(0, 3).map((g, i) => `${i + 1}. ${g.question} Your answer: ${g.answer}. Expected: ${g.good}.`).join('\n') : '')
-    + (r.regs.length ? '\n\nReadiness by regulation (indicative):\n' + r.regs.map(g => `${g.name}: ${g.inPlace} of ${g.total} practices in place`).join('\n') : '') + '\n\n' + r.frameworks.map(f => `${f.short}: ${f.inPlace} of ${f.total} in place${f.most ? ', most work in ' + f.most : ''}`).join('\n') + `\n\n${INDICATIVE}` + `\n\nRequest your detailed report: ${L ? L.request : site + '/contact.html?interest=governance'}\nTo see, correct or delete your data, write to ${contact}.`;
+    + (r.regs.length ? '\n\nReadiness by regulation (indicative):\n' + r.regs.map(g => `${g.name}: ${g.inPlace} of ${g.total} practices in place`).join('\n') : '') + '\n\n' + r.frameworks.map(f => `${f.short}: ${f.inPlace} of ${f.total} in place${f.most ? ', most work in ' + f.most : ''}`).join('\n') + `\n\n${INDICATIVE}` + `\n\nYour full report: ${L ? L.review : site + '/ai-governance/assessment.html'}`;
   return { subject: `Your AI governance results: ${org}`.slice(0, 140), html, text };
 }
 
@@ -88,7 +88,7 @@ export default async (req, context) => {
       `Exposure: ${r.exposure}. Overall: ${r.overall == null ? 'not rated' : r.overall.toFixed(1) + ' of 4'}. Areas below expected: ${short}.`,
       `Countries: ${p.ctx.countries.join(', ')}. Size: ${R.sizeName || 'not given'}.`,
       r.insight || 'No regulation-level gaps flagged.',
-      L ? `Review link (private; forward only after review): ${L.review}` : '',
+      L ? `Their full report (the respondent has the same link): ${L.review}` : '',
       `Open to contact: ${p.consent.contact ? 'YES, at ' + R.email : 'no'}. Copy of results: ${body.emailCopy !== true ? 'not requested' : emailed ? 'sent' : 'not sent (' + (emailNote || 'unknown') + ')'}.`];
     try { await sendMail(notify, { subject: `Governance assessment: ${org}${p.consent.contact ? ' (open to contact)' : ''}`.slice(0, 140),
       html: lines.filter(Boolean).map(l => `<p style="font:14px Arial,sans-serif;margin:0 0 8px">${esc(l).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>')}</p>`).join(''), text: lines.filter(Boolean).join('\n') }); } catch (err) { /* stored already; a missed notification is not an error */ }

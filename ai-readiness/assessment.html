@@ -666,6 +666,42 @@ legend.qnum { float: left; width: 100%; margin: 0 0 2px; }
 
 /* Respondent's own copy, printed or saved as PDF */
 #printView { display: none; }
+
+/* "Your view": the respondent's own report, on screen and in the PDF */
+.yv h2 { font-size: 22px; line-height: 1.2; margin: 2px 0 0; }
+.yv .one { align-self: flex-start; display: inline-block; font-size: 12.5px; font-weight: 650; color: var(--brass); background: var(--brass-soft); border-radius: 999px; padding: 2px 10px; }
+.yv .kpis3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.yv .kpi3 { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.yv .kpi3 b { display: block; font-size: 22px; line-height: 1.1; }
+.yv .kpi3 span { font-size: 12.5px; color: var(--muted); }
+.yv .srow { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) 7.5rem; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.yv .srow:last-child { border-bottom: 0; }
+.yv .srow .nm { font-size: 14px; font-weight: 600; }
+.yv .srow .nm span { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.yv .strack { position: relative; height: 12px; background: var(--unset-soft); border-radius: 6px; }
+.yv .strack i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--accent); }
+.yv .strack i.lo { background: var(--amber); }
+.yv .strack em { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--ink); border-radius: 2px; }
+.yv .sv { font-size: 13px; text-align: right; }
+.yv .sv b { font-size: 15px; }
+.yv .tag { display: inline-block; font-size: 11.5px; font-weight: 650; border-radius: 999px; padding: 1px 8px; margin-top: 2px; }
+.yv .t-below { color: var(--amber); background: var(--amber-soft); }
+.yv .t-on { color: var(--green); background: var(--green-soft); }
+.yv .t-none { color: var(--muted); background: var(--unset-soft); }
+.yv .gapl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.yv .gapl li { border-left: 3px solid var(--amber); padding: 2px 0 2px 12px; }
+.yv .gapl.good li { border-left-color: var(--green); }
+.yv .gapl.dk li { border-left-color: var(--unset); }
+.yv .gapl b { display: block; font-size: 14.5px; }
+.yv .gapl .st { font-size: 12px; color: var(--muted); }
+.yv .gapl p { margin: 3px 0 0; font-size: 13.5px; }
+.yv .gapl p span { color: var(--muted); }
+.yv .orgv { border: 2px solid var(--brass-hi); }
+.yv .orgv ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.yv .share { display: flex; gap: 8px; flex-wrap: wrap; }
+.yv .share input { flex: 1 1 16rem; min-width: 0; font: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel-2); color: var(--ink); }
+.yv .note { font-size: 12.5px; color: var(--muted); margin: 0; }
+@media (max-width: 640px) { .yv .srow { grid-template-columns: 1fr; gap: 4px; } .yv .sv { text-align: left; } .yv .kpis3 { grid-template-columns: 1fr 1fr 1fr; } .yv .kpi3 b { font-size: 18px; } }
 @media print {
   @page { size: A4; margin: 16mm 15mm; }
   html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
@@ -688,6 +724,16 @@ legend.qnum { float: left; width: 100%; margin: 0 0 2px; }
   #printView .pg td { background: #F2F4F6; font-weight: 700; color: #1E5A82; }
   #printView .pnote { color: #586A7B; font-size: 8.5pt; margin-top: 2px; }
   #printView .psmall { color: #586A7B; font-size: 8.5pt; }
+  #printView .yv { display: block; }
+  #printView .yv .card { border: 1px solid #D8E0E5; border-radius: 6px; padding: 10px 14px; margin: 0 0 10px; box-shadow: none; background: #fff; }
+  #printView .yv li, #printView .yv .srow, #printView .yv .kpis3 { break-inside: avoid; }
+  #printView .yv h3 { break-after: avoid; }
+  #printView .yv .grid2 { display: block; }
+  #printView .yv h2 { font: 400 14pt Georgia, serif; color: #0F2235; margin: 4px 0 6px; }
+  #printView .yv h3 { font: 700 11pt Arial, sans-serif; color: #0F2235; margin: 0 0 6px; }
+  #printView .yv .srow { grid-template-columns: 34% 1fr 24%; padding: 4px 0; }
+  #printView .yv .no-print, #printView .yv .share { display: none !important; }
+  #printView .yv .stack { gap: 8px; }
 }
 </style></head>
 <body><form name="readiness-response" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field"><input name="name"><input name="email"><input name="organisation"><input name="code"><input name="role"><input name="industry"><input name="size"><input name="region"><input name="seniority"><input name="ownership"><input name="research_consent"><input name="named_consent"><input name="contact_consent"><input name="wave"><input name="invited_by"><textarea name="response"></textarea></form><div id="app"><p style="padding:40px;font-family:system-ui">Loading questionnaire…</p></div>
@@ -2550,6 +2596,7 @@ const Q = {
       ${this.done ? '' : `<nav class="sub" aria-label="Sections"><div class="wrap qsteps">${stepper}</div></nav>`}
       <main><div class="wrap qwrap">${this.resumed && !this.done ? `<div class="callout info small row qback" style="justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px"><span>${this.s.resp.name.trim() ? `Welcome back, ${esc(this.s.resp.name.trim().split(' ')[0])}. Your saved answers are here.` : 'Saved answers from an earlier visit are here.'}</span><span class="row" style="gap:8px"><button class="btn sm" data-q="keep">${this.s.resp.name.trim() ? 'Continue as ' + esc(this.s.resp.name.trim().split(' ')[0]) : 'Continue'}</button><button class="btn sm pri" data-q="fresh">${this.s.resp.name.trim() ? 'Not ' + esc(this.s.resp.name.trim().split(' ')[0]) + '? ' : ''}Start a fresh form</button></span></div>` : ''}${body}</div></main>
       <footer class="foot"><div class="wrap">${window.Q_BRAND === 'symvaya' ? '© SymVaya AI · AI readiness assessment. Your answers stay in this browser until you send them. <a href="/">symvayaai.com</a> · <a href="/ai-readiness/">About this assessment</a>' : (this.canSend() ? '© SymVaya AI Decision Compass · AI readiness assessment. Your answers stay in this browser until you send them. <a href="/ai-readiness/">About this assessment</a>' : 'SymVaya AI Decision Compass readiness questionnaire. Your answers stay in this browser until you send the response file.')}</div></footer>`;
+    if (this.done && (this.sent || (!this.canSend() && this.dl))) this.placeReport();
     const on = document.querySelector('.qsteps .qstep.on'); if (on) { const bar = on.parentElement; const l = on.offsetLeft - bar.offsetLeft, r = l + on.offsetWidth; if (l < bar.scrollLeft || r > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = Math.max(0, l - (bar.clientWidth - on.offsetWidth) / 2); }
   },
 
@@ -2666,6 +2713,28 @@ const Q = {
     catch (e) { this.sendFail = true; toast('Not sent. Check your connection and try again.'); }
     this.sending = false; this.render();
   },
+  /* The full AI Readiness Report for this person's own answers, built by the same engine the team uses
+     (/navigator/tool/?engine=1, loaded out of sight). If it cannot load, "Your view" is shown instead. */
+  placeReport() {
+    const box = document.getElementById('rptBox'); if (!box) return;
+    const show = (html) => {
+      box.innerHTML = '<iframe id="rptFrame" title="Your AI readiness report" style="display:block;width:100%;border:0;height:1200px"></iframe>';
+      const f = document.getElementById('rptFrame');
+      f.addEventListener('load', () => { const fit = () => { try { const d = f.contentDocument, w = f.clientWidth, z = w < 820 ? w / 820 : 1; d.body.style.zoom = z === 1 ? '' : String(z); f.style.height = Math.ceil(d.documentElement.scrollHeight * (z === 1 ? 1 : 1)) + 'px'; } catch (e) { /* ignore */ } };
+        fit(); setTimeout(fit, 600); setTimeout(fit, 2000); window.addEventListener('resize', fit); });
+      f.srcdoc = html;
+    };
+    const fallback = () => { const b = document.getElementById('rptBox'); if (b) { b.outerHTML = this.yvHTML(this.payload()).replace(/<div class="grid2"><div class="card stack"><h3>Results so far[\s\S]*$/, '</div>'); } };
+    if (this._rpt) return show(this._rpt);
+    if (this._rptFail) return fallback();
+    let done = false; const fail = () => { if (done) return; done = true; this._rptFail = true; fallback(); };
+    const timer = setTimeout(fail, 20000);
+    const ifr = document.createElement('iframe'); ifr.style.cssText = 'position:absolute;width:1px;height:1px;left:-9999px;border:0'; ifr.setAttribute('aria-hidden', 'true'); ifr.tabIndex = -1;
+    ifr.addEventListener('load', () => { if (done) return; try { const E = ifr.contentWindow.SVREPORT; if (!E) throw new Error('no engine');
+        const html = E.build([this.payload()]); done = true; clearTimeout(timer); this._rpt = html; show(html); } catch (e) { clearTimeout(timer); fail(); } finally { setTimeout(() => ifr.remove(), 0); } });
+    ifr.src = '/navigator/tool/?engine=1'; document.body.appendChild(ifr);
+  },
+
   vDone() {
     const p = this.payload(); const code = RCODE.enc(p);
     const bars = NAV.bgroups.map(g => { const v = NAV.bcaps.filter(c => c.g === g.id).map(c => p.answers[c.id].l).filter(x => x != null); const av = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; return `<div><div class="row small" style="justify-content:space-between"><span>${esc(g.name)}</span><b>${av == null ? '—' : av.toFixed(1)}</b></div><div class="bar"><i style="width:${av == null ? 0 : (av - 1) / 4 * 100}%"></i></div></div>`; }).join('');
@@ -2673,21 +2742,88 @@ const Q = {
     const to = this.s.invitedBy ? esc(this.s.invitedBy) : 'the person who invited you';
     const mailTo = `<a href="mailto:${esc(NAV.contactEmail)}">${esc(NAV.contactEmail)}</a>`;
     const head = this.canSend()
-      ? (this.sent ? `<h1>Done. Your response has reached the SymVaya AI Decision Compass team</h1><p class="why">Thank you. Your answers will be combined with your colleagues’ to build your organisation’s readiness report.${this.emailed ? ` We have emailed a copy of your answers to ${esc(p.respondent.email)}.` : this.emailWanted ? ' We could not email you a copy just now. To keep one, press <b>Save a PDF of your answers</b>.' : ''}</p>`
+      ? (this.sent ? `<h1>Done. Your response has reached the SymVaya AI Decision Compass team</h1><p class="why">Thank you. Your AI readiness report, from your own answers, is below. For your organisation’s view, share the assessment with colleagues across functions, then write to us: we combine everyone’s answers into one report.${this.emailed ? ` We have emailed a copy of your answers to ${esc(p.respondent.email)}.` : this.emailWanted ? ' We could not email you a copy just now. To keep one, press <b>Save your view as a PDF</b>.' : ''}</p>`
         : this.sending ? `<h1>Sending your response…</h1><p class="why">This takes a moment.</p>`
         : `<h1>${this.sendFail ? 'Sending did not work. Please try again' : 'One last step: send your response'}</h1><p class="why">${this.sendFail ? `Check your connection and press Send again. If it still fails, download your answers and email the file to ${mailTo}.` : 'Press Send to share your answers with the SymVaya AI Decision Compass team.'}</p>`)
       : `<h1>One last step: send your response file</h1><p class="why">${this.dl ? 'Your file should have downloaded. If it did not, download it again or copy the response code below.' : 'Copy your response code below and paste it into an email.'} Send it to ${to}.</p>`;
-    const btns = (this.canSend() && !this.sent ? `<button class="btn pri" data-q="send" ${this.sending ? 'disabled' : ''}>Send my response</button>` : '') + (this.canSend() ? `<button class="btn ${this.sent ? 'pri' : ''}" data-q="pdf">Save a PDF of your answers</button>` : this.dl ? '<button class="btn pri" data-q="dl">Download response file again</button>' : '') + '<button class="btn" data-q="edit">Change my answers</button>';
+    const btns = (this.canSend() && !this.sent ? `<button class="btn pri" data-q="send" ${this.sending ? 'disabled' : ''}>Send my response</button>` : '') + (this.canSend() ? `<button class="btn ${this.sent ? 'pri' : ''}" data-q="pdf">${this.sent ? 'Download your report (PDF)' : 'Save a PDF of your answers'}</button>${this.sent ? '<button class="btn" data-q="toorg">Share with colleagues</button>' : ''}` : this.dl ? '<button class="btn pri" data-q="dl">Download response file again</button>' : '') + '<button class="btn" data-q="edit">Change my answers</button>';
     const right = this.sent
       ? `<div class="card stack"><h3>What happens next</h3><ul class="list"><li>${this.s.invitedBy ? esc(this.s.invitedBy) + ' and the' : 'The'} SymVaya AI Decision Compass team combine your answers with your colleagues’.</li><li>Your organisation receives a readiness report: where you stand, the gaps to close first and a plan.</li><li>To keep your own copy, press <b>Save a PDF of your answers</b> and choose “Save as PDF”.</li><li>Questions, or want your data deleted? Write to ${mailTo}.</li></ul></div>`
       : `<div class="card stack"><h3>${this.canSend() ? 'If sending keeps failing' : 'Sending the file'}</h3><p class="small">${this.canSend() ? `Download your answers and email the file to ${mailTo}.` : `Attach the downloaded file to an email to ${to}.`}</p>${this.canSend() && this.dl ? '<button class="btn sm" data-q="dl" style="align-self:flex-start">Download response file</button>' : ''}
         <details class="qcode"><summary>Can’t attach a file? Use your response code</summary><p class="small muted" style="margin-top:8px">Copy this code into the body of your email. It holds all your answers.</p><textarea id="respText" rows="4" readonly>${esc(code)}</textarea><button class="btn sm" data-q="copy" style="margin-top:8px">Copy response code</button></details></div>`;
+    const showView = this.sent || (!this.canSend() && this.dl);
     return `<section class="instrument qhero"><span class="eyebrow">${this.canSend() && !this.sent ? 'Not sent yet' : 'Thank you, ' + first}</span>${head}
       <div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">${btns}</div></section>
-      <div class="grid2"><div class="card stack"><h3>Your view, by stage</h3><p class="small muted">Average of your answers on the 1–5 scale. The report combines everyone’s answers.</p>${bars}</div>
-      ${right}</div>`;
+      ${showView ? `<div class="card" id="rptBox" style="padding:0;overflow:hidden"><p class="small muted" style="padding:20px;margin:0">Preparing your AI readiness report…</p></div>${this.orgCard(p)}` : `<div class="grid2"><div class="card stack"><h3>Your own view comes next</h3><p class="small">Once your response is ${this.canSend() ? 'sent' : 'downloaded'}, you see your own view here straight away: where you think ${esc(p.respondent.org || 'your organisation')} stands at each stage, the biggest gaps against your goal, and where you said “Don’t know”.</p>${bars}</div>
+      ${right}</div>`}`;
   },
 
+
+  /* "Your view": one leader's own report from their answers. Unanswered stages are shown as not rated,
+     never as strong or weak; the organisation view (several leaders combined) stays with the team. */
+  yvData(p) {
+    const A = p.answers, amb = NAV.ambitions.find(a => a.id === p.ambition) || null;
+    const caps = NAV.bcaps.map(c => ({ c, q: NAV.bq[c.id], l: A[c.id] && A[c.id].l != null ? A[c.id].l : null, dk: !!(A[c.id] && A[c.id].dk), t: amb ? amb.t[c.g] : null }));
+    const stages = NAV.bgroups.map(g => { const cs = caps.filter(x => x.c.g === g.id), v = cs.filter(x => x.l != null).map(x => x.l);
+      const av = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null, t = amb ? amb.t[g.id] : null;
+      return { g, cs, n: v.length, dk: cs.filter(x => x.dk).length, av, min: v.length ? Math.min(...v) : null, t, status: av == null ? 'none' : t == null ? 'unset' : av < t ? 'below' : 'on' }; });
+    const rated = caps.filter(x => x.l != null), dks = caps.filter(x => x.dk);
+    /* the first rated stage, in order, that most projects would not get through: average below 3 or any answer of 1 */
+    let stuck = null; for (const x of stages.filter(x => x.g.id !== 'F')) { if (x.av != null && (x.av < 2.75 || x.min < 2)) { stuck = x; break; } }
+    const unratedBefore = stuck ? stages.filter(x => x.g.id !== 'F' && x.g.id < stuck.g.id && x.av == null) : [];
+    const order = id => NAV.bgroups.findIndex(g => g.id === id);
+    const gaps = amb ? rated.filter(x => x.l < x.t).sort((a, b) => (b.t - b.l) - (a.t - a.l) || order(a.c.g) - order(b.c.g)).slice(0, 5) : rated.slice().sort((a, b) => a.l - b.l || order(a.c.g) - order(b.c.g)).filter(x => x.l <= 2).slice(0, 5);
+    const strong = rated.filter(x => x.l >= Math.max(3, x.t || 3)).sort((a, b) => b.l - a.l || order(a.c.g) - order(b.c.g)).slice(0, 4);
+    const below = stages.filter(x => x.status === 'below').length, judged = stages.filter(x => x.av != null).length;
+    return { amb, caps, stages, rated, dks, stuck, unratedBefore, gaps, strong, below, judged, unanswered: caps.length - rated.length - dks.length };
+  },
+  orgCard(p) {
+    const r = p.respondent, org = esc(r.org || 'your organisation');
+    const link = this.yvShareLink(p);
+    return `<div class="yv" id="orgView">`+`<div class="card stack orgv"><h3>Get your organisation view</h3><p class="small" style="margin:0">AI readiness is never one person’s view. Business, technology, data, risk and finance leaders often see it very differently, and the differences matter as much as the scores.</p>
+      <ol><li><b>Share the assessment across functions.</b> Send this link to 3 to 5 colleagues in business, technology, data, risk and finance. It opens with ${org}’s details filled in.</li><li><b>Write to us.</b> Email ${'<a href="mailto:' + esc(NAV.contactEmail) + '?subject=' + encodeURIComponent('Organisation view: ' + (r.org || '')) + '">' + esc(NAV.contactEmail) + '</a>'} once your colleagues have answered. We combine everyone’s answers into one readiness report for ${org}.</li><li><b>We walk your team through it.</b> Where you stand together, where your leaders disagree, and a Now / Next / Later plan.</li></ol>
+      <div class="share no-print"><input type="text" readonly value="${esc(link)}" aria-label="Link to share with colleagues" id="yvLink"><button class="btn pri" data-q="yvcopy">Copy link for colleagues</button></div>
+</div>`+`</div>`;
+  },
+  yvShareLink(p) {
+    const r = this.s.resp, q = new URLSearchParams({ org: r.org || '' });
+    [['ind', 'industry'], ['size', 'size'], ['type', 'ownership'], ['hq', 'region']].forEach(([k, f]) => { if (r[f] !== '' && r[f] != null) q.set(k, r[f]); });
+    q.set('lv', '4'); if ((r.name || '').trim()) q.set('by', r.name.trim().slice(0, 80));
+    return location.origin + '/ai-readiness/assessment?' + q.toString();
+  },
+  yvHTML(p, print) {
+    const D = this.yvData(p), r = p.respondent, org = esc(r.org || 'your organisation'), nm = id => id === 'F' ? 'Foundations' : 'Stage ' + id.slice(1);
+    const sname = x => `${nm(x.g.id)}, ${esc(x.g.id === 'F' ? 'governance, leadership, method and security' : x.g.name.replace(/^Stage \d · /, '').toLowerCase())}`;
+    const lvl = NAV.levels.map(x => x.name.toLowerCase());
+    const head = !D.rated.length ? 'You did not rate any capabilities yet'
+      : D.stuck ? `In your view, AI work at ${org} gets held back at ${nm(D.stuck.g.id)}: ${esc(D.stuck.g.name.replace(/^Stage \d · /, ''))}`
+      : D.judged < 7 ? `In your view, none of the stages you rated holds AI work back`
+      : `In your view, AI work at ${org} gets through all six stages`;
+    const lines = (!D.rated.length ? [D.dks.length ? `You said “Don’t know” to ${D.dks.length === 28 ? 'all 28 capabilities' : D.dks.length + ' capabilities'}${D.unanswered ? ` and left ${D.unanswered} unanswered` : ''}. That is useful in itself: it shows where nobody you know owns the answer.` : 'You have not answered the capability questions yet.', 'Your colleagues closest to AI work, such as the heads of data, technology and risk, are best placed to answer. Share the assessment with them below.'] : [
+      `You rated ${D.rated.length} of 28 capabilities${D.dks.length ? `, said “Don’t know” to ${D.dks.length}` : ''}${D.unanswered ? ` and left ${D.unanswered} unanswered` : ''}.`,
+      D.stuck ? `${nm(D.stuck.g.id)} is the first stage where your answers average below 3${D.stuck.min < 2 ? ' or include a 1, the lowest level' : ''}. Work that cannot get through it does not reach the stages after it, however strong they are.` : '',
+      D.unratedBefore.length ? `You did not rate ${D.unratedBefore.map(x => nm(x.g.id)).join(' or ')}, which comes earlier, so ask a colleague who knows ${D.unratedBefore.length > 1 ? 'them' : 'it'}.` : '',
+      !D.rated.length ? '' : D.amb ? (D.gaps.length ? `For the goal you chose, “${esc(D.amb.name)}”, ${D.rated.filter(x => x.l < x.t).length === 1 ? 'one capability you rated is' : `${D.rated.filter(x => x.l < x.t).length} capabilities you rated are`} below the level it needs${D.below ? `, across ${D.below} of the ${D.judged} stages you rated` : ''}.` : `Every capability you rated meets what your goal, “${esc(D.amb.name)}”, needs.`) : 'You did not choose a goal, so this view shows where your answers are lowest rather than gaps against a target.'
+    ]).filter(Boolean).map(t => `<p style="margin:0">${t}</p>`).join('');
+    const kpis = `<div class="kpis3"><div class="kpi3"><b>${D.rated.length}<span style="font-size:14px;color:var(--muted)"> / 28</span></b><span>capabilities you rated</span></div><div class="kpi3"><b>${D.judged}<span style="font-size:14px;color:var(--muted)"> / 7</span></b><span>stages with at least one rating</span></div><div class="kpi3"><b>${D.dks.length}</b><span>“Don’t know” answers</span></div></div>`;
+    const tagOf = x => x.status === 'none' ? '<span class="tag t-none">Not rated</span>' : x.status === 'below' ? '<span class="tag t-below">Below your goal</span>' : x.status === 'on' ? '<span class="tag t-on">Meets your goal</span>' : '';
+    const rows = D.stages.map(x => `<div class="srow"><div class="nm">${esc(x.g.id === 'F' ? 'Foundations' : nm(x.g.id) + ' · ' + x.g.short)}<span>${x.n} of 4 rated${x.dk ? ` · ${x.dk} “Don’t know”` : ''}${x.n === 1 ? ' · one answer only' : ''}</span></div>
+      <div class="strack" role="img" aria-label="${x.av == null ? 'Not rated' : 'Your average ' + x.av.toFixed(1) + (x.t ? ', goal ' + x.t : '')}">${x.av == null ? '' : `<i class="${x.status === 'below' ? 'lo' : ''}" style="width:${(x.av - 1) / 4 * 100}%"></i>`}${x.t ? `<em style="left:${(x.t - 1) / 4 * 100}%"></em>` : ''}</div>
+      <div class="sv">${x.av == null ? '—' : `<b>${x.av.toFixed(1)}</b>${x.t ? ` <span class="muted">/ goal ${x.t}</span>` : ''}`}<br>${tagOf(x)}</div></div>`).join('');
+    const item = (x, kind) => `<li><b>${esc(x.c.n)}</b><span class="st">${nm(x.c.g)}${kind === 'gap' && x.t ? ` · you: ${x.l}, your goal needs ${x.t}` : kind !== 'dk' ? ` · you: ${x.l} (${lvl[x.l - 1]})` : ''}</span>
+      ${kind === 'dk' ? `<p>${esc(x.q.q)}</p>` : `<p><span>Your answer:</span> ${esc(x.q.o[x.l - 1])}</p>${kind === 'gap' && x.l < 5 ? `<p><span>The next level looks like:</span> ${esc(x.q.o[x.l])}</p>` : ''}`}</li>`;
+    const gapsCard = `<div class="card stack"><h3>${D.amb ? 'Where you see the biggest gaps' : 'Where your answers are lowest'}</h3>${D.gaps.length ? `<ul class="gapl">${D.gaps.map(x => item(x, 'gap')).join('')}</ul>` : `<p class="small">${D.rated.length ? (D.amb ? 'None of the capabilities you rated is below what your goal needs.' : 'None of your answers is at level 1 or 2.') : 'Rate the capabilities to see your gaps.'}</p>`}</div>`;
+    const sideCard = `<div class="card stack"><h3>What is working</h3>${D.strong.length ? `<ul class="gapl good">${D.strong.map(x => item(x, 'good')).join('')}</ul>` : `<p class="small">${D.rated.length ? 'None of your answers is at level 3 or above yet.' : 'Rate the capabilities to see what is working.'}</p>`}
+      ${D.dks.length ? `<h3 style="margin-top:6px">Where you said “Don’t know”</h3><p class="small muted" style="margin:0">Not a low score: a sign that nobody you know owns the answer. Ask the leader closest to it.</p><ul class="gapl dk">${D.dks.slice(0, 6).map(x => item(x, 'dk')).join('')}</ul>${D.dks.length > 6 ? `<p class="small muted" style="margin:0">Plus ${D.dks.length - 6} more.</p>` : ''}` : ''}</div>`;
+    const outs = NAV.outcomeQs.map(x => { const o = p.outcomes[x.id]; return `<li><b>${esc(x.q)}</b><p>${!o ? '<span>Not answered</span>' : o.dk ? '<span>Don’t know</span>' : esc(x.o[o.v])}</p></li>`; }).join('');
+    const orgCard = this.orgCard(p);
+    return `<div class="yv stack">
+      <div class="card stack"><span class="one">Your view · one leader’s answers</span><h2>${head}</h2>${lines}${kpis}</div>
+      <div class="card stack"><h3>Your view, stage by stage</h3><p class="small muted" style="margin:0">Your average answer for each stage, from 1 (ad hoc) to 5 (optimised).${D.amb ? ` The dark mark is the level your goal, “${esc(D.amb.name)}”, needs.` : ''} A stage you did not rate is shown as not rated: it is neither strong nor weak.</p><div>${rows}</div></div>
+      <div class="grid2">${gapsCard}${sideCard}</div>
+      <div class="grid2"><div class="card stack"><h3>Results so far, as you see them</h3><ul class="gapl dk">${outs}</ul></div>${orgCard}</div>
+      <p class="note">This report uses only your answers, so it is one leader’s view, not a verdict on ${org}. Treat it as a starting point for the conversation with your colleagues.</p></div>`;
+  },
   /* A readable copy of the respondent's own answers, saved as PDF through the browser's print dialog */
   personal() {
     const p = this.payload(), r = p.respondent, A = p.answers;
@@ -2699,18 +2835,15 @@ const Q = {
     const rows = NAV.bgroups.map(g => `<tr class="pg"><td colspan="2">${esc(g.name)}</td></tr>` + NAV.bcaps.filter(c => c.g === g.id).map(c => { const a = A[c.id], q = NAV.bq[c.id]; return `<tr><td>${esc(q.q)}</td><td>${a.dk ? '<i>Don’t know</i>' : a.l ? `<b>${a.l}</b> · ${esc(q.o[a.l - 1])}` : '<i>Not answered</i>'}${a.n ? `<div class="pnote">${esc(a.n)}</div>` : ''}</td></tr>`; }).join('')).join('');
     const outs = NAV.outcomeQs.map(x => { const o = p.outcomes[x.id]; return `<tr><td>${esc(x.q)}</td><td>${!o ? '<i>Not answered</i>' : o.dk ? '<i>Don’t know</i>' : esc(x.o[o.v])}</td></tr>`; }).join('');
     const amb = NAV.ambitions.find(a => a.id === p.ambition);
-    return `<div class="phead"><div class="pbrand">SymVaya AI Decision Compass</div><h1>Your AI readiness answers</h1><p>${esc(r.name)} · ${esc(r.roleName)} · ${esc(r.org)} · ${date}</p></div>
-      <h2>Your view, in short</h2>
-      <p>${!answered ? 'You did not rate any capabilities.' : stuck ? `In your view, AI work at ${esc(r.org || 'your organisation')} gets stuck at <b>Stage ${stuck.g.id.slice(1)}, ${esc(stuck.g.name.replace(/^Stage \d · /, ''))}</b>: the first stage where your answers average below 3 or include a 1.` : 'In your view, AI work does not get stuck at any of the six stages: each averages 3 or more in your answers.'}${amb ? ` The goal you chose for the next 12 to 18 months: <b>${esc(amb.name)}</b>.` : ''}</p>
-      <table class="pbars">${st.map(bar).join('')}</table>
-      <p class="psmall">Average of your answers for each stage, on a scale of 1 (ad hoc) to 5 (optimised).</p>
-      <h2>Your answers</h2><table class="pt">${rows}</table>
+    return `<div class="phead"><div class="pbrand">SymVaya AI Decision Compass</div><h1>Your view: AI readiness</h1><p>${esc(r.name)} · ${esc(r.roleName)} · ${esc(r.org)} · ${date}</p></div>
+      ${this.yvHTML(p, true)}
+      <h2 style="break-before:page">Your answers</h2><table class="pt">${rows}</table>
       <h2>Results so far</h2><table class="pt">${outs}</table>
       <p class="psmall">This is your own view. Your organisation’s report combines your answers with your colleagues’, and shows where you agree and disagree. To see, correct or delete your data, write to ${esc(NAV.dataEmail)}.</p>`;
   },
   printPDF() {
     let d = document.getElementById('printView'); if (!d) { d = document.createElement('div'); d.id = 'printView'; document.body.appendChild(d); }
-    d.innerHTML = this.personal(); const t = document.title; document.title = 'AI readiness answers - ' + (this.s.resp.name || '').trim();
+    d.innerHTML = this.personal(); const t = document.title; document.title = 'AI readiness - your view - ' + (this.s.resp.name || '').trim();
     setTimeout(() => { window.print(); document.title = t; }, 50);
   },
 
@@ -2741,7 +2874,9 @@ const Q = {
       if (q === 'finish') { this.done = true; this.render(); window.scrollTo(0, 0); if (this.canSend()) await this.send(); else await this.download(); }
       if (q === 'send') await this.send();
       if (q === 'dl') await this.download();
-      if (q === 'pdf') this.printPDF();
+      if (q === 'pdf') { const f = document.getElementById('rptFrame'); if (f && f.contentWindow) { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (err) { this.printPDF(); } } else this.printPDF(); }
+      if (q === 'toorg') { const o = document.getElementById('orgView'); if (o) o.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      if (q === 'yvcopy') { const i = document.getElementById('yvLink'); try { await navigator.clipboard.writeText(i.value); toast('Link copied: send it to colleagues in other functions'); } catch (err) { i.focus(); i.select(); toast('Press Ctrl+C to copy the link'); } }
       if (q === 'copy') { const t = document.getElementById('respText'); try { await navigator.clipboard.writeText(RCODE.enc(this.payload())); toast('Response code copied: paste it into an email'); } catch (err) { t.focus(); t.select(); toast('Select all the text and copy it'); } }
       if (q === 'edit') { this.done = false; this.go(STEPS.length - 1); }
       if (q === 'cont') await this.showContinue();
