@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Spend Planner · SymVaya AI</title>
+<meta name="description" content="Plan your year-one AI budget in four short steps. Instant report from SymVaya AI.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..650&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E1A2C; --ink-2:#15253C; --paper:#F3F5F9; --white:#fff; --line:#D8DEE8; --line-2:#C3CCD9; --text:#18212F; --muted:#556275;
+  --blue:#2F6BEA; --blue-soft:#E6EEFD; --gold:#C99632; --gold-soft:#F6ECD6; --red:#B8402F; --red-soft:#F8E3DF; --amber:#A86F08; --green:#2D7A50; --green-soft:#E0F0E7;
+  --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{overflow-x:clip}
+body{font:16px/1.55 var(--sans);color:var(--text);background:var(--paper);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:600;color:var(--ink);margin:0;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0}
+a{color:var(--blue)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+
+header.top{background:var(--ink);color:#fff}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1080px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:var(--serif);font-size:19px;font-weight:600}
+.brand img{height:30px;width:auto}
+.brand small{font-family:var(--sans);font-size:13px;font-weight:500;color:#A3B0C4;margin-left:4px}
+header.top a.out{color:#C7D1DF;font-size:14px;text-decoration:none}
+header.top a.out:hover{color:#fff}
+.progress{background:var(--ink-2);color:#A3B0C4;font-size:13px}
+.progress .wrap{padding-top:10px;padding-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:end}
+.progress .est{color:#fff;font-size:14px;text-align:right}
+.progress .est b{font-family:var(--serif);font-weight:500;font-size:20px;color:var(--gold)}
+.bar{grid-column:1/-1;height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:3px;transition:width .25s}
+
+main{padding:32px 0 64px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:28px}
+.step-kicker{font-size:13px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.06em}
+.step-title{font-size:30px;margin:6px 0 8px}
+.step-lede{color:var(--muted);max-width:62ch}
+.field{margin-top:22px}
+.field>label,.field .lab{display:block;font-weight:600;color:var(--ink);margin-bottom:8px}
+.field .hint{font-weight:400;color:var(--muted);font-size:14px}
+.field input[type=text],.field input[type=email],.field input[type=number],.field select{width:100%;max-width:520px;padding:11px 12px;border:1px solid var(--line-2);border-radius:8px;background:#fff;font-size:15.5px}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.choices.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice label{display:flex;flex-direction:column;gap:2px;height:100%;border:1px solid var(--line-2);border-radius:10px;padding:12px 14px;cursor:pointer;background:#fff}
+.choice label b{font-size:15px}
+.choice label span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.choice label:hover{border-color:var(--blue)}
+.choice input:checked+label{border-color:var(--blue);background:var(--blue-soft);box-shadow:inset 0 0 0 1px var(--blue)}
+.choice input:focus-visible+label{outline:3px solid var(--gold);outline-offset:2px}
+.group{margin-top:26px}
+.group h2{font-family:var(--sans);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.uc{border:1px solid var(--line-2);border-radius:10px;margin-top:8px;background:#fff}
+.uc.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.uc>label{display:flex;gap:12px;align-items:flex-start;padding:14px;cursor:pointer}
+.uc>label input{margin-top:3px;width:18px;height:18px;accent-color:var(--blue);flex:none}
+.uc>label b{display:block;font-size:15.5px}
+.uc>label span{display:block;font-size:13.5px;color:var(--muted)}
+.uc .more[hidden]{display:none}
+.uc .more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 14px 14px 44px}
+.uc .more label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.uc .more input,.uc .more select{width:100%;padding:9px 10px;border:1px solid var(--line-2);border-radius:8px;background:#fff;font-size:15px;color:var(--text)}
+.checks{display:grid;gap:8px}
+.checks label{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}
+.checks input{margin-top:3px;accent-color:var(--blue);width:18px;height:18px;flex:none}
+.checks label span small{display:block;color:var(--muted);font-size:13.5px}
+.vlist{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
+.vlist label{display:flex;gap:6px;align-items:center;font-size:14.5px;cursor:pointer}
+details.pick{margin-top:10px}
+details.pick summary{cursor:pointer;color:var(--blue);font-size:14.5px;font-weight:600}
+.trap{position:absolute;left:-9999px}
+.nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:28px;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:8px;padding:13px 22px;font-weight:600;font-size:15.5px;cursor:pointer;text-decoration:none}
+.btn-gold{background:var(--gold);color:var(--ink)}
+.btn-gold:hover{background:#D8A746}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line-2)}
+.btn-ghost:hover{border-color:var(--ink)}
+.small{font-size:13.5px;color:var(--muted)}
+.err{background:var(--red-soft);color:var(--red);border-radius:8px;padding:10px 14px;margin-top:16px;font-size:14.5px}
+
+/* report */
+.rep-head{background:var(--ink);color:#fff;border-radius:14px 14px 0 0;padding:28px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rep-head .k{color:var(--gold);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.rep-head h1{color:#fff;font-size:32px;margin:6px 0 4px}
+.rep-head .meta{color:#A3B0C4;font-size:14px}
+.rep-body{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:28px}
+.rep-body h2{font-size:23px;margin:36px 0 6px;break-after:avoid}
+.rep-body h2:first-child{margin-top:0}
+.lead{font-size:17.5px;line-height:1.55;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile.main{background:var(--ink);border-color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tile .l{font-size:12.5px;color:var(--muted);font-weight:600}
+.tile .v{font-family:var(--serif);font-size:26px;color:var(--ink);margin-top:2px;line-height:1.2;font-variant-numeric:lining-nums}
+.tile .s{font-size:13px;color:var(--muted)}
+.tile.main .l,.tile.main .s{color:#A3B0C4}.tile.main .v{color:var(--gold)}
+.sub{color:var(--muted);font-size:14.5px;margin-bottom:12px}
+.rows .r{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding:7px 0;break-inside:avoid}
+.rows .nm{font-size:14.5px}
+.rows .nm small{display:block;color:var(--muted);font-size:12.5px}
+.rows .tr{height:16px;background:var(--paper);border-radius:4px;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rows .tr i{position:absolute;inset-block:0;left:0;background:var(--blue);border-radius:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rows .r:first-child .tr i{background:var(--gold)}
+.rows .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}
+table.t th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;border-bottom:2px solid var(--line);padding:8px 10px 8px 0}
+table.t td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top}
+table.t td.n,table.t th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.save{display:grid;gap:10px}
+.save div{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:8em minmax(0,1fr);gap:4px 16px;break-inside:avoid}
+.save b{font-family:var(--serif);font-weight:500;font-size:22px;color:var(--ink);grid-row:span 2}
+.save h3{font-family:var(--sans);font-size:15.5px;font-weight:700}
+.save p{font-size:14.5px;color:var(--muted)}
+.lim{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:10px;break-inside:avoid}
+.lim h3{font-family:var(--sans);font-size:16px;font-weight:700}
+.flag{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;margin:0 4px 4px 0;background:var(--gold-soft);color:#7a5a12}
+.chk{font-size:14px;margin-top:4px}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:10px}
+.mc{text-align:center}
+.mc .mb{height:110px;display:flex;align-items:flex-end}
+.mc i{display:block;width:100%;background:var(--blue);border-radius:3px 3px 0 0;min-height:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.mc:last-child i{background:var(--gold)}
+.mc span{font-size:11px;color:var(--muted)}
+#memo{white-space:pre-wrap;background:var(--paper);border-left:3px solid var(--gold);border-radius:4px;padding:16px;font-size:13.5px;line-height:1.6;max-height:460px;overflow:auto}
+.next{background:var(--paper);border-radius:12px;padding:22px;margin-top:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.status{margin-top:14px;font-size:14px;color:var(--muted)}
+details.app{margin-top:10px}
+details.app summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14.5px}
+.method{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
+.method p{margin-top:6px}
+
+@media (max-width:760px){
+  .choices{grid-template-columns:1fr}.choices.two{grid-template-columns:1fr 1fr}
+  .uc .more{grid-template-columns:1fr;padding-left:14px}
+  .tiles{grid-template-columns:1fr 1fr}
+  .rows .r{grid-template-columns:minmax(0,1fr) 6.5em}.rows .tr{grid-column:1/-1;grid-row:2}
+  .save div{grid-template-columns:1fr}.save b{grid-row:auto}
+  .step-title{font-size:25px}
+  .card,.rep-body,.rep-head{padding:20px}
+  .months span.mv{display:none}
+}
+@media (max-width:600px){ .brand small{display:none} .progress .est{grid-column:1/-1;text-align:left} }
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;font-size:12.5px}
+  header.top,.progress,.actions,.no-print{display:none!important}
+  main{padding:0}
+  .wrap{max-width:none;padding:0}
+  .rep-head{border-radius:0}
+  .rep-body{border:0;padding:16px 0}
+  #memo{max-height:none;overflow:visible}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/ai-spend-planner/"><img src="/assets/symvaya-mark.png" alt="" width="26" height="30">SymVaya AI <small>AI Spend Planner</small></a>
+  <a class="out" href="/ai-spend-planner/">About this planner</a>
+</div></header>
+<div class="progress" id="progress" hidden><div class="wrap"><span id="progress-label"></span><span class="est" id="est"></span><div class="bar"><i id="progress-bar"></i></div></div></div>
+<main><div class="wrap" id="app" aria-live="polite"><noscript><div class="card">This planner needs JavaScript. Please turn it on, or write to amitmehta@symvayaai.com.</div></noscript></div></main>
+
+<script type="module">
+import * as E from './spend-engine.js';
+
+const KEY = 'symvaya-spend-planner-v1';
+const FREE = ['gmail.com','googlemail.com','yahoo.com','yahoo.co.in','yahoo.in','ymail.com','rocketmail.com','hotmail.com','hotmail.co.in','outlook.com','outlook.in','live.com','live.in','msn.com','icloud.com','me.com','mac.com','aol.com','rediffmail.com','rediff.com','proton.me','protonmail.com','pm.me','zoho.com','zohomail.com','zohomail.in','gmx.com','gmx.net','mail.com','yandex.com','yandex.ru','tutanota.com','tuta.io','fastmail.com','hey.com','inbox.com','qq.com','163.com'];
+const ROLES = ['CFO or finance leader','CIO, CTO or technology leader','Chief AI, data or digital officer','CEO, founder or business head','Procurement or vendor management','Consultant or adviser','Other'];
+const STEPS = ['org', 'cases', 'rules', 'you'], NAMES = ['Your organisation', 'Your AI use cases', 'Vendors and rules', 'Your details'];
+const app = document.getElementById('app');
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const params = new URLSearchParams(location.search), source = params.get('utm_source') || params.get('src') || '';
+
+/* ---------- state, kept in this browser so a refresh does not lose answers ---------- */
+const blankInp = (size = 'ent') => ({ org: '', size, sector: E.SECTOR_OF[size], suite: size === 'small' ? 'google' : 'microsoft', cur: 'INR', cases: E.defaults(size), vset: 'big', vendors: [], india: false, phase: true, cont: 15 });
+const blank = () => ({ step: 0, id: 'sp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), started: Date.now(), inp: blankInp(), you: { name: '', email: '', role: '', contact: false, emailCopy: true }, done: null });
+let S; try { S = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch (e) { S = blank(); }
+if (!S.inp || !S.inp.cases) S = blank();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+function progress() {
+  const box = document.getElementById('progress'); box.hidden = !!S.done;
+  document.getElementById('progress-label').textContent = `Step ${S.step + 1} of 4 · ${NAMES[S.step]}`;
+  document.getElementById('progress-bar').style.width = Math.round(S.step / 4 * 100) + '%';
+  estimate();
+}
+function estimate() {
+  const el = document.getElementById('est');
+  if (S.step === 0 || S.done) { el.innerHTML = ''; return; }
+  const p = E.plan(S.inp), f = E.fmt(p);
+  el.innerHTML = p.rows.length ? `Estimated budget so far <b>${esc(f.short(p.ask))}</b>` : 'Pick at least one use case';
+}
+
+/* ---------- step 1: organisation ---------- */
+const choice = (name, val, cur, title, desc) => `<div class="choice"><input type="radio" name="${name}" id="${name}-${val}" value="${val}"${cur === val ? ' checked' : ''}><label for="${name}-${val}"><b>${esc(title)}</b>${desc ? `<span>${esc(desc)}</span>` : ''}</label></div>`;
+function org() {
+  const i = S.inp;
+  return `<div class="card"><p class="step-kicker">Step 1 · Your organisation</p><h1 class="step-title">Tell us about your organisation</h1>
+  <p class="step-lede">We start you from an example of your size, with typical AI use cases and volumes. You can change all of it in the next step.</p>
+  <div class="field"><label for="org">Organisation name</label><input type="text" id="org" maxlength="120" value="${esc(i.org)}" autocomplete="organization"></div>
+  <div class="field"><span class="lab">Size</span><div class="choices">${E.SIZES.map(s => choice('size', s.id, i.size, s.n, s.d)).join('')}</div></div>
+  <div class="field"><label for="sector">Sector <span class="hint">(decides which regulatory checks apply)</span></label><select id="sector">${E.SECTORS.map(([v, n]) => `<option value="${v}"${i.sector === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+  <div class="field"><span class="lab">Office software you already pay for <span class="hint">(some include an AI assistant)</span></span><div class="choices">${E.SUITES.map(([v, n]) => choice('suite', v, i.suite, n)).join('')}</div></div>
+  <div class="field"><span class="lab">Show amounts in</span><div class="choices two">${choice('cur', 'INR', i.cur, 'Rupees', 'Crore and lakh')}${choice('cur', 'USD', i.cur, 'US dollars', 'Thousands and millions')}</div></div>
+  <div id="err"></div>
+  <div class="nav-btns"><span></span><button class="btn btn-gold" id="next">Next: use cases</button></div></div>`;
+}
+function readOrg() {
+  const i = S.inp, q = (s) => app.querySelector(s);
+  i.org = q('#org').value.trim(); i.sector = q('#sector').value;
+  const size = (q('input[name=size]:checked') || {}).value || i.size;
+  if (size !== i.size) { i.size = size; i.cases = E.defaults(size); }
+  i.suite = (q('input[name=suite]:checked') || {}).value || i.suite; i.cur = (q('input[name=cur]:checked') || {}).value || i.cur;
+  return i.org ? [] : ['your organisation’s name'];
+}
+
+/* ---------- step 2: use cases ---------- */
+const MONTHS = Array.from({ length: 12 }, (_, k) => k + 1);
+function cases() {
+  const c = S.inp.cases;
+  const item = (id) => { const k = E.CASES[id], a = c[id];
+    return `<div class="uc${a.on ? ' on' : ''}" id="uc-${id}"><label><input type="checkbox" data-on="${id}"${a.on ? ' checked' : ''}><span><b>${esc(k.n)}</b><span>${esc(k.d)}</span></span></label>
+    <div class="more"${a.on ? '' : ' hidden'}><label>${esc(k.vl)}<input type="number" min="1" step="any" inputmode="numeric" data-vol="${id}" value="${esc(a.vol)}"></label>
+    <label>Data it uses<select data-data="${id}">${E.DATA.map(([v, n]) => `<option value="${v}"${a.data === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+    <label>Goes live in<select data-start="${id}">${MONTHS.map(m => `<option value="${m}"${Number(a.start) === m ? ' selected' : ''}>Month ${m}</option>`).join('')}</select></label></div></div>`; };
+  return `<div class="card"><p class="step-kicker">Step 2 · Your AI use cases</p><h1 class="step-title">Which AI use cases are you planning?</h1>
+  <p class="step-lede">We have ticked the ones typical for your size. Tick or untick to match your plans, and adjust the rough volumes. A good guess is enough.</p>
+  ${E.GROUPS.map(g => `<div class="group"><h2>${esc(g.n)}</h2>${g.ids.map(item).join('')}</div>`).join('')}
+  <div id="err"></div>
+  <div class="nav-btns"><button class="btn btn-ghost" id="back">Back</button><button class="btn btn-gold" id="next">Next: vendors and rules</button></div></div>`;
+}
+function readCases() { return Object.values(S.inp.cases).some(a => a.on) ? [] : ['at least one use case']; }
+
+/* ---------- step 3: vendors and rules ---------- */
+function rules() {
+  const i = S.inp, custom = !E.VSETS.some(s => s.k === i.vset);
+  return `<div class="card"><p class="step-kicker">Step 3 · Vendors and rules</p><h1 class="step-title">Which vendors, and which rules?</h1>
+  <p class="step-lede">The planner picks the best-value option for each use case among the vendors you accept, then applies your data rules.</p>
+  <div class="field"><span class="lab">AI vendors you would accept</span><div class="choices">${E.VSETS.map(s => choice('vset', s.k, i.vset, s.n, s.d)).join('')}</div>
+    <details class="pick"${custom ? ' open' : ''}><summary>Or choose vendors one by one</summary><div class="vlist">${E.VALL.map(v => `<label><input type="checkbox" data-vend="${esc(v)}"${(custom ? i.vendors.includes(v) : (E.VSETS.find(s => s.k === i.vset) || E.VSETS[0]).list.includes(v)) ? ' checked' : ''}>${esc(v)}</label>`).join('')}</div></details></div>
+  <div class="field"><span class="lab">Rules</span><div class="checks">
+    <label><input type="checkbox" id="india"${i.india ? ' checked' : ''}><span>Keep personal data in India<small>Rules out vendors that process data abroad for use cases with personal or regulated data, and adds about 10% for in-region processing on OpenAI, Anthropic and Google.</small></span></label>
+    <label><input type="checkbox" id="phase"${i.phase ? ' checked' : ''}><span>Roll out in stages through the year<small>Each use case starts in the month you chose and ramps up, so year one costs less than a full year.</small></span></label>
+  </div></div>
+  <div class="field"><label for="cont">Safety margin on top of the expected cost <span class="hint">(%)</span></label><input type="number" id="cont" min="0" max="100" step="1" value="${esc(i.cont)}" style="max-width:160px"></div>
+  <div id="err"></div>
+  <div class="nav-btns"><button class="btn btn-ghost" id="back">Back</button><button class="btn btn-gold" id="next">Last step</button></div></div>`;
+}
+function readRules() {
+  const i = S.inp, q = (s) => app.querySelector(s);
+  i.india = q('#india').checked; i.phase = q('#phase').checked;
+  const c = Number(q('#cont').value); i.cont = isFinite(c) ? Math.min(100, Math.max(0, c)) : 15;
+  if (i.vset === 'custom' && !i.vendors.length) return ['at least one vendor'];
+  return [];
+}
+
+/* ---------- step 4: about you ---------- */
+function you() {
+  const y = S.you;
+  return `<div class="card"><p class="step-kicker">Step 4 · Your details</p><h1 class="step-title">Where should we send your report?</h1>
+  <p class="step-lede">Your report appears on the next screen. We use a work email so that each organisation’s plans stay together.</p>
+  <div class="field"><label for="name">Your name</label><input type="text" id="name" maxlength="120" value="${esc(y.name)}" autocomplete="name"></div>
+  <div class="field"><label for="email">Work email</label><input type="email" id="email" maxlength="160" value="${esc(y.email)}" autocomplete="email"></div>
+  <div class="field"><label for="role">Your role</label><select id="role"><option value="">Choose one</option>${ROLES.map((x, k) => `<option value="${k}"${String(y.role) === String(k) ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+  <div class="field checks">
+    <label><input type="checkbox" id="emailCopy"${y.emailCopy ? ' checked' : ''}> <span>Email me a copy of my budget</span></label>
+    <label><input type="checkbox" id="contact"${y.contact ? ' checked' : ''}> <span>SymVaya AI may contact me to discuss my plan</span></label>
+  </div>
+  <input class="trap" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <p class="small" style="margin-top:16px">SymVaya AI stores your answers to prepare your report and to improve this planner. We do not sell or share them. To see, correct or delete your data, write to amitmehta@symvayaai.com.</p>
+  <div id="err"></div>
+  <div class="nav-btns"><button class="btn btn-ghost" id="back">Back</button><button class="btn btn-gold" id="next">See my report</button></div></div>`;
+}
+function readYou() {
+  const y = S.you, q = (s) => app.querySelector(s);
+  y.name = q('#name').value.trim(); y.email = q('#email').value.trim().toLowerCase(); y.role = q('#role').value;
+  y.emailCopy = q('#emailCopy').checked; y.contact = q('#contact').checked;
+  const miss = [], m = y.email.match(/^[^\s@]+@([a-z0-9.-]+\.[a-z]{2,})$/);
+  if (!y.name) miss.push('your name');
+  if (!m) miss.push('a valid email address'); else if (FREE.includes(m[1])) miss.push('your work email (not a personal one)');
+  if (y.role === '') miss.push('your role');
+  return miss;
+}
+
+/* ---------- the report ---------- */
+const SIZE_N = Object.fromEntries(E.SIZES.map(s => [s.id, s.n])), SECT_N = Object.fromEntries(E.SECTORS), DATA_N = Object.fromEntries(E.DATA);
+function memoText(p, f, o) {
+  const lines = p.rows.map(r => `- ${r.name}: ${f.short(r.year)} in year one (${f.short(r.run)} a year once fully live), ${r.vendor}: ${r.label}`);
+  const lim = p.limits.filter(l => l.metered).map(l => `- ${l.name}: ${l.rows.map(x => `${x.name.toLowerCase()} ${f.money(x.cap)}`).join(', ')} a month`);
+  const fl = p.rows.filter(r => r.flags.length).map(r => `- ${r.name}: ${r.flags.map(x => x[0]).join(', ')}`);
+  return `AI budget request, year one\n${o.org}. Prepared ${o.date} with the SymVaya AI Spend Planner, from list prices as of ${E.PRICES_AS_OF}.\n\nRequest: ${f.short(p.ask)} for the first year, being the expected cost of ${f.short(p.year)} plus a ${p.cont}% safety margin. Spending ceiling: ${f.short(p.high)}, the cost if usage grows ${p.grow}% and more work moves to stronger models.${p.phase && p.run - p.year > 1 ? ` Use cases go live in stages; once all are fully live they will cost ${f.short(p.run)} a year, the figure to plan for in year two.` : ''}\n\nWhere the money goes:\n${lines.join('\n')}\n${lim.length ? `\nSpending limits per user, with alerts at 75% and 90%:\n${lim.join('\n')}\n` : ''}${fl.length ? `\nCompliance checks before launch:\n${fl.join('\n')}\n` : ''}\nVendors considered: ${p.allowed.join(', ')}. Each use case uses the best-value option among them.\n\nRisks:\n${p.risks.map(x => '- ' + x).join('\n')}\n\nDecision requested: approve ${f.short(p.ask)} with a quarterly review, and set spending limits per use case at the ceiling.`;
+}
+function report(p, o) {
+  const f = E.fmt(p), date = new Date(o.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const top = p.rows[0], maxY = Math.max(1, ...p.rows.map(r => r.year));
+  const staged = p.phase && p.run - p.year > 1;
+  const lead = `Ask for ${f.short(p.ask)} for year one. That is the expected cost of ${f.short(p.year)} for ${p.rows.length} AI use case${p.rows.length === 1 ? '' : 's'}, plus a ${p.cont}% safety margin. ${top ? `The largest item is the ${top.name} line at ${f.short(top.year)}${p.seatShare > .3 ? `, and user licences are ${Math.round(p.seatShare * 100)}% of the total` : ''}.` : ''}`;
+  const tiles = `<div class="tiles">
+    <div class="tile main"><p class="l">Budget request, year one</p><p class="v">${esc(f.short(p.ask))}</p><p class="s">Including ${p.cont}% safety margin</p></div>
+    <div class="tile"><p class="l">Expected cost, year one</p><p class="v">${esc(f.short(p.year))}</p><p class="s">${staged ? 'With a phased rollout' : 'Everything live from month one'}</p></div>
+    <div class="tile"><p class="l">Spending ceiling</p><p class="v">${esc(f.short(p.high))}</p><p class="s">If usage grows ${p.grow}%</p></div>
+    <div class="tile"><p class="l">Once fully live</p><p class="v">${esc(f.short(p.run))}</p><p class="s">A year, for planning year two</p></div></div>`;
+  const bars = `<div class="rows">${p.rows.map(r => `<div class="r"><div class="nm">${esc(r.name)}<small>${esc(r.vendor)}</small></div><div class="tr"><i style="width:${Math.max(.5, 100 * r.year / maxY)}%"></i></div><div class="v">${esc(f.short(r.year))}</div></div>`).join('')}</div>`;
+  const recs = `<div class="scroll"><table class="t"><thead><tr><th>Use case</th><th>Recommended vendor and plan</th><th class="n">Year one</th><th>Next-best options, a year once live</th></tr></thead><tbody>${p.rows.map(r => `<tr><td><b>${esc(r.name)}</b><br><span class="small">${esc(r.volLabel)}: ${Number(r.vol).toLocaleString('en-IN')} · live from month ${r.start}</span></td><td><b>${esc(r.vendor)}</b>: ${esc(r.label)}${r.per != null && r.human ? `<br><span class="small">${esc(f.money2(r.per))} per ${esc(r.perUnit)}, against about ${esc(f.money2(r.human))} done by staff</span>` : ''}${r.note ? `<br><span class="small">${esc(r.note)}</span>` : ''}${r.none ? '<br><span class="small">No accepted vendor offers this; showing the lowest-cost option overall.</span>' : ''}</td><td class="n">${esc(f.short(r.year))}</td><td class="small">${r.alts.length ? r.alts.map(a => `${esc(a.vendor)}: ${esc(a.label)}, ${esc(f.short(a.run))}`).join('<br>') : 'None among the vendors you accept'}</td></tr>`).join('')}</tbody></table></div>`;
+  const sav = p.savings.length ? `<div class="save">${p.savings.map(s => `<div><b>${esc(f.short(s.amount))}</b><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`).join('')}</div><p class="small" style="margin-top:8px">Savings are per year and overlap, so they do not add up.</p>` : '<p>Every use case already uses the best-value option among your vendors.</p>';
+  const lims = p.limits.length ? p.limits.map(l => l.metered ? `<div class="lim"><h3>${esc(l.name)}</h3><p class="small">${esc(l.vendor)}: ${esc(l.plan)} · ${l.users.toLocaleString('en-IN')} active users</p><div class="scroll"><table class="t"><thead><tr><th>Type of user</th><th class="n">Users</th><th class="n">Expected a month</th><th class="n">Limit a month</th><th class="n">Alerts at</th></tr></thead><tbody>${l.rows.map(x => `<tr><td>${esc(x.name)} (${x.share}%)</td><td class="n">${x.count.toLocaleString('en-IN')}</td><td class="n">${esc(f.money(x.exp))}</td><td class="n"><b>${esc(f.money(x.cap))}</b></td><td class="n">${esc(f.money(x.cap * .75))} and ${esc(f.money(x.cap * .9))}</td></tr>`).join('')}</tbody></table></div><p class="small" style="margin-top:8px">If every user reached their limit, usage would cost ${esc(f.short(l.exposure))} a month against ${esc(f.short(l.budget))} budgeted. Users who need more ask for an increase, and their manager approves it.</p></div>`
+    : `<div class="lim"><h3>${esc(l.name)}</h3><p class="small">${esc(l.vendor)}: ${esc(l.plan)}. A flat price per seat with the vendor’s own usage limits, so no spending limit is needed. The most it can cost is ${esc(f.short(l.monthly))} a month.</p></div>`).join('') : '<p>No user licences in this plan.</p>';
+  const flagged = p.rows.filter(r => r.flags.length);
+  const comp = flagged.length ? `<div class="scroll"><table class="t"><thead><tr><th>Use case</th><th>Checks before launch</th></tr></thead><tbody>${flagged.map(r => `<tr><td><b>${esc(r.name)}</b><br><span class="small">${esc(DATA_N[r.data] || '')}</span></td><td>${r.flags.map(x => `<span class="flag">${esc(x[0])}</span>`).join('')}${r.flags.map(x => `<p class="chk"><b>${esc(x[0])}.</b> ${esc(x[1])}</p>`).join('')}</td></tr>`).join('')}</tbody></table></div>` : '<p>None of your use cases handles personal or regulated data, so no checks are flagged.</p>';
+  const mmax = Math.max(1, ...p.months);
+  const months = `<div class="months">${p.months.map((v, k) => `<div class="mc" title="Month ${k + 1}: ${esc(f.short(v))}"><div class="mb"><i style="height:${Math.max(1, 100 * v / mmax)}%"></i></div><span>M${k + 1}</span></div>`).join('')}</div><p class="small" style="margin-top:8px">${staged ? `From ${esc(f.short(p.months[0]))} in month one to ${esc(f.short(p.months[11]))} in month twelve, as use cases go live.` : `${esc(f.short(p.months[0]))} a month, with every use case live from month one.`}</p>`;
+  const memo = memoText(p, f, { org: o.org, date });
+  const st = o.send || '', sent = st === 'sending' ? 'Saving your plan…' : st === 'ok-mail' ? `Saved. A copy is on its way to ${esc(o.email)}.` : st === 'ok' ? 'Saved.' : st.startsWith('fail') ? `We could not save your plan (${esc(st.slice(5) || 'connection problem')}). Your report is below; download it as a PDF to keep a copy.` : '';
+  const rates = E.RATE_ROWS().map(r => `<tr><td>${esc(r.n)}</td><td>${esc(r.v)}</td><td class="n">${r.i}</td><td class="n">${r.c}</td><td class="n">${r.o}</td></tr>`).join('');
+  return `<article><div class="rep-head"><p class="k">AI Spend Planner · Your report</p><h1>${esc(o.org)}</h1><p class="meta">${esc(o.name)}${o.role ? ', ' + esc(o.role) : ''} · ${esc(date)} · ${esc(SIZE_N[p.size] || '')} · ${esc(SECT_N[p.sector] || '')}</p></div>
+  <div class="rep-body">
+    <h2>In short</h2><p class="lead">${esc(lead)}</p>${tiles}
+    <p class="status no-print" id="status">${sent}</p>
+    <h2>Where the money goes</h2><p class="sub">Expected cost in year one, by use case.</p>${bars}
+    <h2>Vendor and plan for each use case</h2><p class="sub">The best-value option among the vendors you accept (${esc(p.allowed.join(', '))}), with the next two alternatives. Quality differs between vendors, so test before you commit.</p>${recs}
+    <h2>Ways to lower the budget</h2><p class="sub">Worked out from the same prices. Check each with your AI team before you count it.</p>${sav}
+    <h2>Spending limits for users</h2><p class="sub">Where a plan bills for usage on top of the seat, set a monthly limit for each type of user, with alerts before anyone reaches it. Claude Enterprise and ChatGPT Enterprise both let admins set limits by group, with overrides for individuals.</p>${lims}
+    <h2>Compliance checks</h2><p class="sub">From the data each use case handles, your sector and where each vendor processes data. These are flags for your legal and risk teams, not legal advice.</p>${comp}
+    <h2>Spend by month, year one</h2>${months}
+    <h2>Risks to watch</h2><ul>${p.risks.map(x => `<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ul>
+    <h2>Approval memo</h2><p class="sub">Copy this into your approval note.</p><div class="actions no-print" style="margin:0 0 10px"><button class="btn btn-ghost" id="copy">Copy memo</button><span class="small" id="copied" role="status"></span></div><div id="memo">${esc(memo)}</div>
+    <h2>What to do next</h2><div class="next"><p>This plan uses list prices and typical usage. A SymVaya AI FinOps review makes it real: we replace the assumptions with your own usage data and negotiated prices, test the cheaper options on your work, and set up the limits and alerts in your vendors’ consoles.</p>
+      <div class="actions"><a class="btn btn-gold" href="/contact.html?interest=ai-budget">Talk to us about an AI FinOps review</a><button class="btn btn-ghost no-print" id="print">Download as PDF</button><button class="btn btn-ghost no-print" id="edit">Change my answers</button></div></div>
+    <details class="app"><summary>For your AI team: model prices used (US$ per million tokens)</summary><div class="scroll"><table class="t"><thead><tr><th>Model</th><th>Vendor</th><th class="n">Input</th><th class="n">Cached input</th><th class="n">Output</th></tr></thead><tbody>${rates}</tbody></table></div></details>
+    <div class="method"><b>How this plan is worked out.</b><p>Each use case starts from typical volumes and usage for your company size, adjusted by your answers. It is priced on every vendor you accept from list prices as of ${E.PRICES_AS_OF}: user licences per seat, and pay-per-use work per token, adjusted for how each vendor counts tokens, with caching and batch discounts. AI agents count every step re-reading the work so far, plus tool calls, runtime and retries. The best-value option is the lowest cost that fits your rules. The spending ceiling adds ${p.grow}% growth in usage and moves part of the work to stronger models. Rupee figures use ₹${p.fx} per US dollar; GST is not included. This is a planning estimate, not a quote, and its compliance checks are not legal advice.</p></div>
+  </div></article>`;
+}
+
+/* ---------- moving between steps ---------- */
+function render() {
+  progress();
+  if (S.done) { app.innerHTML = report(E.plan(S.inp), snapOpts()); bindReport(); window.scrollTo(0, 0); return; }
+  const k = STEPS[S.step];
+  app.innerHTML = k === 'org' ? org() : k === 'cases' ? cases() : k === 'rules' ? rules() : you();
+  bindStep(); window.scrollTo(0, 0);
+}
+function showErr(t) { const e = app.querySelector('#err'); e.innerHTML = `<p class="err" role="alert">${esc(t)}</p>`; }
+function bindStep() {
+  const k = STEPS[S.step];
+  if (k === 'cases') {
+    app.querySelectorAll('[data-on]').forEach(x => x.addEventListener('change', () => { const id = x.dataset.on; S.inp.cases[id].on = x.checked; const box = app.querySelector('#uc-' + id); box.classList.toggle('on', x.checked); box.querySelector('.more').hidden = !x.checked; save(); estimate(); }));
+    app.querySelectorAll('[data-vol]').forEach(x => x.addEventListener('input', () => { const v = Number(x.value); if (isFinite(v) && v > 0) { S.inp.cases[x.dataset.vol].vol = v; save(); estimate(); } }));
+    app.querySelectorAll('[data-data]').forEach(x => x.addEventListener('change', () => { S.inp.cases[x.dataset.data].data = x.value; save(); estimate(); }));
+    app.querySelectorAll('[data-start]').forEach(x => x.addEventListener('change', () => { S.inp.cases[x.dataset.start].start = Number(x.value); save(); estimate(); }));
+  }
+  if (k === 'rules') {
+    const sync = () => { const set = E.VSETS.find(s => s.k === S.inp.vset); app.querySelectorAll('[data-vend]').forEach(c => { c.checked = set ? set.list.includes(c.dataset.vend) : S.inp.vendors.includes(c.dataset.vend); }); };
+    app.querySelectorAll('input[name=vset]').forEach(x => x.addEventListener('change', () => { S.inp.vset = x.value; S.inp.vendors = []; sync(); save(); estimate(); }));
+    app.querySelectorAll('[data-vend]').forEach(x => x.addEventListener('change', () => { S.inp.vendors = [...app.querySelectorAll('[data-vend]:checked')].map(c => c.dataset.vend); const m = E.VSETS.find(s => s.list.length === S.inp.vendors.length && s.list.every(v => S.inp.vendors.includes(v))); S.inp.vset = m ? m.k : 'custom'; app.querySelectorAll('input[name=vset]').forEach(r => { r.checked = r.value === S.inp.vset; }); save(); estimate(); }));
+    ['india', 'phase'].forEach(id => app.querySelector('#' + id).addEventListener('change', (e) => { S.inp[id] = e.target.checked; save(); estimate(); }));
+    app.querySelector('#cont').addEventListener('input', (e) => { const c = Number(e.target.value); if (isFinite(c)) { S.inp.cont = Math.min(100, Math.max(0, c)); save(); estimate(); } });
+  }
+  const back = app.querySelector('#back'); if (back) back.addEventListener('click', () => { if (k === 'you') readYou(); if (k === 'rules') readRules(); S.step--; save(); render(); });
+  app.querySelector('#next').addEventListener('click', () => {
+    const miss = k === 'org' ? readOrg() : k === 'cases' ? readCases() : k === 'rules' ? readRules() : readYou();
+    save(); if (miss.length) return showErr('Please add ' + miss.join(', ') + '.');
+    if (k === 'you') return finish();
+    S.step++; save(); render();
+  });
+}
+const snapOpts = () => ({ org: S.inp.org, name: S.you.name, role: S.you.role !== '' ? ROLES[Number(S.you.role)] : '', at: S.done.at, send: S.done.send, email: S.you.email });
+function bindReport() {
+  const p = app.querySelector('#print'); if (p) p.addEventListener('click', () => window.print());
+  const ed = app.querySelector('#edit'); if (ed) ed.addEventListener('click', () => { S.done = null; S.step = 0; save(); render(); });
+  const cp = app.querySelector('#copy'); if (cp) cp.addEventListener('click', () => { navigator.clipboard.writeText(app.querySelector('#memo').textContent).then(() => { app.querySelector('#copied').textContent = 'Copied'; }, () => { app.querySelector('#copied').textContent = 'Copy blocked: select the memo text and copy it'; }); });
+}
+window.addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d => { d.open = true; }));
+
+async function finish() {
+  const trap = (document.getElementById('website') || {}).value || '';
+  S.done = { at: Date.now(), send: 'sending' }; save(); render();
+  const y = S.you;
+  const body = { website: trap, emailCopy: y.emailCopy, response: { id: S.id, durationSec: Math.round((Date.now() - S.started) / 1000), source,
+    respondent: { name: y.name, email: y.email, role: Number(y.role) }, consent: { contact: y.contact }, input: S.inp } };
+  let state;
+  try {
+    const res = await fetch('/api/spend/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await res.json().catch(() => ({}));
+    state = res.ok ? (j.emailed ? 'ok-mail' : 'ok') : 'fail:' + (j.error || 'server ' + res.status);
+  } catch (e) { state = 'fail:connection problem'; }
+  S.done.send = state; save();
+  const s = document.getElementById('status'); if (s) { app.innerHTML = report(E.plan(S.inp), snapOpts()); bindReport(); }
+}
+
+render();
+</script>
+</body>
+</html>
