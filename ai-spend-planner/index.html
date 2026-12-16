@@ -1,909 +1,181 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SymVaya AI spend planner</title>
-<meta name="claude:search" content="SymVaya AI's spend planner: a CFO-friendly tool that sets a year-one AI budget, picks a vendor and plan for each AI use case and writes an approval memo. Choose a company size and accepted vendors, switch use cases on or off, phase the rollout by month, set spending limits per type of user and see compliance flags for personal and regulated data; a detailed view adds tokens, seat-versus-API checks and self-hosted GPUs across 11 vendors. Navy, blue and gold finance report with a large budget figure and bar rows. Also called an AI FinOps calculator or AI budget planner.">
-<meta name="description" content="Size your year-one AI budget in minutes: recommended vendor and plan per use case, spending limits per user, compliance flags and a CFO-ready approval memo. Free, from SymVaya AI.">
-<meta property="og:title" content="SymVaya AI spend planner: your year-one AI budget, CFO-ready">
-<meta property="og:description" content="Recommended vendor and plan per AI use case across 11 vendors, user spending limits, DPDP and RBI flags, and an approval memo. Free, from SymVaya AI.">
-<meta property="og:url" content="https://symvayaai.com/ai-spend-planner/">
+<title>AI Spend Planner | SymVaya AI</title>
+<meta name="description" content="A free, 5-minute planner that turns your AI use cases into a year-one AI budget: the right vendor and plan for each use case across 11 vendors, spending limits per user, compliance checks and an approval memo for your CFO.">
+<meta property="og:title" content="What should AI cost you next year?">
+<meta property="og:description" content="Tell us your company and AI use cases. Get a year-one AI budget, the best-value vendor for each use case, user spending limits and DPDP and RBI checks. Free, about 5 minutes, from SymVaya AI.">
+<meta property="og:image" content="/assets/symvaya-mark-lg.png">
 <link rel="canonical" href="https://symvayaai.com/ai-spend-planner/">
-<link rel="icon" href="/assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Inter:wght@400..700&display=swap">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
 <style>
-:root{color-scheme:light dark;
- --ink:#0E1A2C;--ink2:#15253C;--ink3:#1E3150;--onink:#E8EDF5;--oninkm:#A3B0C4;
- --blue:#2F6BEA;--blues:#8FB0FF;--gold:#C99632;--golds:#E8C77D;
- --bg:light-dark(#FFFFFF,#0B1524);--paper:light-dark(#F3F5F9,#111F33);--card:light-dark(#FFFFFF,#15253C);
- --text:light-dark(#18212F,#E8EDF5);--muted:light-dark(#556275,#A3B0C4);--line:light-dark(#D8DEE8,#263A55);
- --head:light-dark(#0E1A2C,#FFFFFF);--link:light-dark(#2F6BEA,#8FB0FF);--accent:light-dark(#9A6F1C,#E8C77D);
- --serif:"Fraunces",Georgia,serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:120px}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.08;margin:0;color:var(--head);letter-spacing:-.01em}
-h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:8px}h3{font-size:20px}
-a{color:var(--link)}
-.band{padding-block:clamp(32px,5vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.lede{color:var(--muted);max-width:68ch;margin:0 0 24px;font-size:17px}
-.scroll,pre{overflow-x:auto}
-small,.note{color:var(--muted);font-size:13px}
-input,select,button{font:inherit;font-size:16px;color:inherit}
-input,select{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;width:100%}
-input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,107,234,.2)}
-input[type=checkbox],input[type=radio]{flex:none;width:20px;min-height:20px;accent-color:var(--gold);box-shadow:none}
-button{min-height:44px;border:1.5px solid transparent;border-radius:999px;padding:8px 20px;background:var(--gold);color:var(--ink);font-weight:600;cursor:pointer}
-button:hover{background:var(--golds)}
-button.line{background:transparent;color:var(--text);border-color:var(--line)}
-button.line:hover{border-color:var(--text)}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600;color:var(--muted);font-size:13px;background:var(--paper)}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-body.cfo .adv{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
-
-/* header */
-.top{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--onink);border-bottom:1px solid rgba(255,255,255,.08)}
-.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px;padding-inline:max(5vw,16px);max-width:none}
-.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
-.brand img{height:36px;width:auto}
-.brand b{font-family:var(--serif);font-weight:500;font-size:21px;white-space:nowrap}
-.brand span{color:var(--oninkm);font-size:14px;border-left:1px solid rgba(255,255,255,.2);padding-left:10px}
-.seg{display:inline-flex;background:rgba(255,255,255,.08);border-radius:999px;padding:3px;margin-left:auto}
-.seg button{background:transparent;color:var(--onink);min-height:38px;padding:6px 16px;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
-nav.sec{background:var(--ink2)}
-nav.sec .scroll{display:flex;gap:2px;padding:4px max(5vw,16px)}
-nav.sec a{flex:none;color:var(--onink);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}
-nav.sec a:hover{background:rgba(255,255,255,.08)}
-@media(max-width:640px){.brand span{display:none}.brand img{height:30px}.brand b{font-size:18px}.seg button{padding:6px 10px;font-size:13px;min-height:36px}.top .wrap{gap:10px}}
-
-/* hero */
-#hero{background:var(--ink);color:var(--onink);position:relative;overflow:hidden}
-#hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,5vw,64px);position:relative;z-index:1}
-#hero .kick{font-family:var(--serif);font-style:italic;color:var(--golds);font-size:18px;margin-bottom:10px}
-#hero h1{font-size:clamp(46px,6.6vw,80px);color:#fff;font-weight:400;font-variant-numeric:lining-nums}
-#hero .alt{color:var(--oninkm);font-size:15px;margin:6px 0 18px}
-#hero .say{font-size:18px;max-width:46ch;color:var(--onink);margin:0 0 24px}
-#hero .say b{color:var(--golds);font-weight:600}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;border-top:1px solid rgba(255,255,255,.14);padding-top:18px}
-.facts b{display:block;font-family:var(--serif);font-weight:500;font-size:28px;color:#fff}
-.facts span{font-size:14px;color:var(--oninkm)}
-.chart h3{color:#fff;margin-bottom:4px}
-.chart .cap{font-size:14px;color:var(--oninkm);margin-bottom:14px}
-.row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0}
-.row .nm{font-size:14px;text-align:right;color:var(--onink)}
-.track{position:relative;height:22px}
-.track i{position:absolute;inset-block:0;left:0;background:var(--blues);border-radius:3px}
-.track i.top{background:var(--gold)}
-.track u{position:absolute;top:10px;height:2px;background:var(--oninkm);opacity:.7}
-.track u::after{content:"";position:absolute;right:0;top:-6px;height:14px;width:2px;background:var(--oninkm)}
-.row .v{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--onink)}
-.strands{position:absolute;right:-6%;top:-10%;width:min(70vw,900px);height:130%;opacity:.22;pointer-events:none}
-@media(max-width:900px){#hero .grid{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,8em) minmax(0,1fr)}.row .v{grid-column:2}}
-
-/* setup */
-#setup{background:var(--paper)}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.step h3{display:flex;gap:10px;align-items:baseline;margin-bottom:14px}
-.step h3 i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--golds);font-size:15px}
-.opts{display:grid;gap:8px}
-.opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
-.opt:has(input:checked){border-color:var(--gold);background:rgba(201,150,50,.10)}
-.opt b{display:block;font-weight:600;font-size:15px}
-.opt span{display:block;font-size:13px;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:14px}
-.chips label{display:flex;gap:6px;align-items:center}
-details.pick>summary{cursor:pointer;color:var(--link);font-size:14px;margin-top:10px}
-.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.mini label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
-.cur{display:flex;gap:8px}
-.cur label{flex:1}
-@media(max-width:960px){.steps{grid-template-columns:minmax(0,1fr)}}
-
-/* savings */
-#save .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.tip{border-top:2px solid var(--gold);padding-top:14px}
-.tip b{display:block;font-family:var(--serif);font-weight:500;font-size:32px;color:var(--accent)}
-.tip p{margin:6px 0 12px;color:var(--text)}
-
-/* use cases */
-#uses{background:var(--paper)}
-.ubar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:18px}
-.ubar label{display:grid;gap:4px;font-size:13px;color:var(--muted);flex:1 1 240px}
-details.uc{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;background:var(--card)}
-details.uc.off{opacity:.6}
-details.uc>summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center}
-details.uc>summary::-webkit-details-marker{display:none}
-.kind{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;background:light-dark(#E7EEFD,#1E3150);color:var(--link);margin-bottom:6px}
-.uc .t{font-family:var(--serif);font-size:21px;color:var(--head)}
-.uc .pk{font-size:14px;color:var(--muted)}
-.uc .cost{text-align:right}
-.uc .cost b{font-family:var(--serif);font-weight:500;font-size:26px;display:block;color:var(--head);font-variant-numeric:lining-nums}
-.uc .cost small{white-space:nowrap}
-.uc .body{padding:0 18px 18px;display:grid;gap:16px;border-top:1px solid var(--line);padding-top:16px}
-.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
-.fields label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
-.fields label.ck{display:flex;align-items:center;gap:8px;color:var(--text);font-size:15px}
-details.more>summary,details.set>summary{cursor:pointer;color:var(--link);font-size:14px;padding:6px 0}
-details.set .fields{margin-top:10px}
-.opt-t td:first-child{width:40px}
-.opt-t tr.best td{font-weight:600}
-.opt-t tr.off td{opacity:.5}
-.tag{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--gold);color:var(--ink);font-weight:600;margin-left:6px}
-.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
-.foot .ck{display:flex;gap:8px;align-items:center;font-weight:600}
-.agentx{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.agentx div{background:var(--paper);border-radius:10px;padding:10px 12px}
-.agentx b{display:block;font-family:var(--serif);font-weight:500;font-size:22px;color:var(--head)}
-.agentx span{font-size:13px;color:var(--muted)}
-@media(max-width:600px){details.uc>summary{grid-template-columns:minmax(0,1fr)}.uc .cost{text-align:left}}
-
-/* limits, compliance, months */
-.headsel{display:grid;gap:4px;font-size:13px;color:var(--muted);max-width:320px;margin-bottom:20px}
-.capcard{border-top:2px solid var(--gold);padding-top:14px;margin-bottom:28px}
-.capcard h3{margin-bottom:4px}
-#comply{background:var(--paper)}
-.compctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;align-items:end;margin-bottom:20px}
-.compctl>label:first-child{display:grid;gap:4px;font-size:13px;color:var(--muted)}
-.compsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:20px}
-.compsum b{display:block;font-family:var(--serif);font-weight:500;font-size:34px;color:var(--accent)}
-.compsum span{font-size:14px;color:var(--muted)}
-#compT td{background:var(--card)}
-.chk{margin-bottom:6px;font-size:14px}
-.kind.flag{background:light-dark(#F6ECD6,#3A2F17);color:var(--accent);margin-left:6px}
-.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:8px 0 24px}
-.mcol{display:flex;flex-direction:column;align-items:stretch;text-align:center}
-.mb{height:120px;display:flex;align-items:flex-end}
-.mb i{display:block;width:100%;background:var(--blue);border-radius:3px 3px 0 0;min-height:2px}
-.mv{min-height:16px}
-.mcol:last-child .mb i{background:var(--gold)}
-.mv{font-size:11px;color:var(--muted);white-space:nowrap;overflow:visible}
-.ml{font-size:11px;color:var(--muted);margin-top:4px}
-.mv{display:flex;justify-content:center;white-space:nowrap}.mcol:first-child .mv{justify-content:flex-start}.mcol:last-child .mv{justify-content:flex-end}
-@media(max-width:700px){.mv{visibility:hidden}}
-@media(max-width:760px){.compctl{grid-template-columns:minmax(0,1fr)}}
-
-/* approval */
-#cfo .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px}
-#memo{white-space:pre-wrap;background:var(--paper);border-left:3px solid var(--gold);border-radius:4px;padding:18px;font:14px/1.65 var(--sans);max-height:560px;overflow:auto}
-#risks li{margin-bottom:8px}
-.copyrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-@media(max-width:900px){#cfo .cols{grid-template-columns:minmax(0,1fr)}}
-
-/* detailed sections */
-#seats,#rates{background:var(--paper)}
-#infra .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px}
-#util{width:100%;height:300px;display:block}
-#rates input{min-height:36px;padding:4px 8px;width:96px}
-@media(max-width:900px){#infra .cols{grid-template-columns:minmax(0,1fr)}}
-
-footer{background:var(--ink);color:var(--oninkm);font-size:14px}
-footer .fg{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:28px}
-footer .brand{margin-bottom:10px}
-footer p{margin:0 0 6px}
-footer a{color:var(--golds)}
-footer .tagl{font-family:var(--serif);font-style:italic;color:var(--onink);font-size:17px}
-@media(max-width:760px){footer .fg{grid-template-columns:minmax(0,1fr)}}
+  .facts{color:var(--on-ink-muted);font-size:.95rem;margin-top:18px}
+  .why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+  .why div{border-top:2px solid var(--gold);padding-top:18px}
+  .why h3{font-size:1.2rem;margin-bottom:6px}
+  .why p{color:var(--muted);font-size:.97rem;margin:0}
+  .covers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0}
+  .covers li{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-m);padding:20px}
+  .covers b{display:block;font-family:var(--serif);font-weight:500;font-size:1.15rem;color:var(--ink);margin-bottom:6px}
+  .covers span{color:var(--muted);font-size:.93rem;line-height:1.5;display:block}
+  .vendors{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .vendors span{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.88rem;background:var(--white)}
+  .sample{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-m);overflow:hidden}
+  .sample .h{background:var(--ink);color:#fff;padding:18px 22px}
+  .sample .h p{margin:0;color:var(--gold-soft);font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .sample .h strong{display:block;font-family:var(--serif);font-weight:400;font-size:2.4rem;line-height:1.1;margin-top:6px}
+  .sample .h span{color:var(--on-ink-muted);font-size:.9rem}
+  .sample ul{list-style:none;margin:0;padding:8px 22px 18px}
+  .sample li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+  .sample li:last-child{border-bottom:0}
+  .sample li small{display:block;color:var(--muted);font-size:.82rem}
+  .sample li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sample .cap{font-size:.82rem;color:var(--muted);padding:0 22px 16px;margin:0}
+  .privacy{background:var(--paper);border-left:4px solid var(--gold);border-radius:0 var(--radius-m) var(--radius-m) 0;padding:22px 24px;max-width:760px}
+  .privacy h3{margin:0 0 6px;font-size:1.15rem}
+  .privacy p{margin:6px 0 0;color:var(--muted);font-size:.95rem}
+  @media (max-width:900px){.covers{grid-template-columns:1fr 1fr}.why{grid-template-columns:1fr}}
+  @media (max-width:560px){.covers{grid-template-columns:1fr}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-<body class="cfo">
-<header class="top">
- <div class="wrap">
-  <a class="brand" href="/"><img src="/assets/symvaya-mark.png" alt="" width="82" height="96"><b>SymVaya AI</b><span>AI spend planner</span></a>
-  <div class="seg" role="group" aria-label="View"><button id="vCfo" data-view="cfo" aria-pressed="true">CFO view</button><button id="vDet" data-view="detail" aria-pressed="false">Detailed view</button></div>
- </div>
- <nav class="sec"><div class="scroll"><a href="#hero">Budget</a><a href="#setup">Set up</a><a href="#save">Ways to save</a><a href="#caps">User limits</a><a href="#comply">Compliance</a><a href="#uses">Use cases</a><a href="#cfo">Approval pack</a><a class="adv" href="#seats">Seats or API</a><a class="adv" href="#infra">Self-hosting</a><a class="adv" href="#rates">Rates</a></div></nav>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="SymVaya AI home"><img src="/assets/symvaya-mark.png" alt="" width="82" height="96"><span>SymVaya AI</span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="nav" id="site-nav" aria-label="Main"><a href="/catalyst.html">Catalyst</a><a href="/academy.html">Academy</a><a href="/exchange/">Exchange</a><a href="/navigator.html">Decision Compass</a><a href="/ai-governance/">AI Governance</a><a href="/ai-spend-planner/" aria-current="page">AI Budget</a><a href="/insights/">Insights</a><a href="/about.html">About</a><a class="btn" href="/contact.html">Talk to us</a></nav>
+  </div>
 </header>
+<main id="main">
 
-<section id="hero" class="band">
- <svg class="strands" viewBox="0 0 900 700" aria-hidden="true"><defs><linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#2F6BEA" stop-opacity="0"/><stop offset="1" stop-color="#8FB0FF"/></linearGradient><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#C99632" stop-opacity="0"/><stop offset="1" stop-color="#E8C77D"/></linearGradient></defs><path d="M40 620 C 300 560, 360 120, 620 180 S 860 520, 900 300" fill="none" stroke="url(#gb)" stroke-width="3"/><path d="M60 140 C 320 220, 380 620, 640 540 S 860 160, 900 380" fill="none" stroke="url(#gg)" stroke-width="3"/></svg>
- <div class="wrap grid">
-  <div>
-   <div class="kick" id="kick">Year-one AI budget</div>
-   <h1 id="kAsk">—</h1>
-   <div class="alt" id="kAlt"></div>
-   <p class="say" id="kSay"></p>
-   <div class="facts">
-    <div><b id="kBase">—</b><span>Expected cost in year one</span></div>
-    <div><b id="kHigh">—</b><span>Upper limit for spending</span></div>
-    <div><b id="kSeat">—</b><span>Spent on user licences</span></div>
-    <div><b id="kRun">—</b><span>A year, once everything is fully live</span></div>
-   </div>
+<section class="page-head ink">
+  <div class="wrap">
+    <p class="kicker">AI Spend Planner</p>
+    <h1>What should AI cost you next year?</h1>
+    <p class="lede">A free planner that turns the AI use cases you have in mind into a year-one AI budget. For each use case it picks the best-value vendor and plan, then adds spending limits, compliance checks and an approval memo your CFO can sign off.</p>
+    <div class="actions"><a class="btn btn-gold" href="plan.html">Plan my AI budget</a><a class="btn btn-line" href="#how">How it works</a></div>
+    <p class="facts">4 short steps · 12 common use cases · 11 AI vendors · prices as of 16 December 2026 · instant report · about 5 minutes</p>
   </div>
-  <div class="chart">
-   <h3 id="chartT">Where the money goes</h3>
-   <div class="cap">Bar = expected cost in year one. Line = up to the upper limit. Gold = largest item.</div>
-   <div id="bars"></div>
-  </div>
- </div>
 </section>
 
-<section id="setup" class="band"><div class="wrap">
- <h2>Set up in three steps</h2>
- <p class="lede">Pick the example closest to your company, the AI vendors you are willing to use, and how much safety margin to add. Everything below updates as you go.</p>
- <div class="steps">
-  <div class="step"><h3><i>1</i>Your company</h3><div class="opts" id="sizeBox"></div></div>
-  <div class="step"><h3><i>2</i>AI vendors you accept</h3><div class="opts" id="vsetBox"></div>
-   <details class="pick"><summary>Choose vendors one by one</summary><div class="chips" id="vendBox"></div></details></div>
-  <div class="step"><h3><i>3</i>Currency and margin</h3>
-   <div class="cur"><label class="opt"><input type="radio" name="cur" id="curINR" value="INR"><div><b>Rupees</b><span>Crore and lakh</span></div></label><label class="opt"><input type="radio" name="cur" id="curUSD" value="USD"><div><b>US dollars</b><span>$ thousand and million</span></div></label></div>
-   <div class="mini">
-    <label>Safety margin (contingency) %<input id="cont" type="number" step="1" inputmode="decimal"></label>
-    <label>Usage growth in the upper limit %<input id="grow" type="number" step="5" inputmode="decimal"></label>
-    <label class="adv">Rupees per US dollar<input id="fx" type="number" step="0.5" inputmode="decimal"></label>
-   </div>
-   <label class="opt" style="margin-top:12px"><input type="checkbox" id="phase"><div><b>Phase the rollout</b><span>Each use case goes live in its own month and ramps up, so year one costs less than a full year</span></div></label>
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <h2>AI budgets go wrong in three predictable ways.</h2>
+      <p class="lede">Most first-year AI budgets are a guess at licence counts. The planner prices what actually drives the bill.</p>
+    </div>
+    <div class="why">
+      <div><h3>The same work costs different amounts</h3><p>Vendors price the same task very differently, and they count usage differently too: the same English text can use about 55% more billable units on one vendor than another.</p></div>
+      <div><h3>Usage bills have no natural ceiling</h3><p>Many enterprise plans now bill usage on top of the seat. Without a limit per user, a few heavy users can double a line in the budget.</p></div>
+      <div><h3>Data rules change the answer</h3><p>Personal data falls under the DPDP Act, and regulated firms answer to their regulator. Keeping data in India can rule out some vendors and add to the cost of others.</p></div>
+    </div>
   </div>
- </div>
-</div></section>
+</section>
 
-<section id="save" class="band"><div class="wrap">
- <h2>Ways to lower this budget</h2>
- <p class="lede">Each saving below is worked out from the same prices. Check each one with your AI team before you count it, because cheaper options can differ in quality and in where your data is processed.</p>
- <div class="list" id="tips"></div>
-</div></section>
-
-<section id="caps" class="band"><div class="wrap">
- <h2>Spending limits for users</h2>
- <p class="lede">Where a plan bills for usage on top of the seat, set a monthly limit for each type of user, with alerts before anyone reaches it. Claude Enterprise and ChatGPT Enterprise both let admins set limits by group, with overrides for individuals. Flat-price plans need no limit.</p>
- <label class="headsel">Room above expected use<select id="head"><option value="1.25">1.25 times (tight)</option><option value="1.5">1.5 times (recommended)</option><option value="2">2 times (generous)</option></select></label>
- <div id="capsBody"></div>
-</div></section>
-
-<section id="comply" class="band"><div class="wrap">
- <h2>Compliance checks</h2>
- <p class="lede">Each use case is checked against the data it uses, your sector and where each vendor processes data. Use cases with personal or regulated data cannot use DeepSeek's own service, which is hosted in China. These are flags for your legal and risk teams, not legal advice.</p>
- <div class="compctl">
-  <label>Your sector<select id="sector"><option value="bfsi">Banking, insurance or financial services</option><option value="health">Healthcare</option><option value="mfg">Manufacturing</option><option value="retail">Retail and consumer</option><option value="other">Other</option></select></label>
-  <label class="opt"><input type="checkbox" id="india"><div><b>Keep personal data in India</b><span>Removes vendors that process data abroad for those use cases, and adds about 10% for in-region processing on OpenAI, Anthropic and Google</span></div></label>
- </div>
- <div class="compsum" id="compSum"></div>
- <div class="scroll"><table class="stack" id="compT"></table></div>
- <p class="note">DPDP Rules notified 14 November 2025, with most obligations applying from 14 May 2027. RBI's FREE-AI committee report (August 2025) sets out 26 recommendations for AI in the financial sector.</p>
-</div></section>
-
-<section id="uses" class="band"><div class="wrap">
- <h2>What you are paying for</h2>
- <p class="lede" id="usesLede"></p>
- <div class="ubar">
-  <label>Add a use case<select id="tpl"></select></label>
-  <button id="add">Add</button>
-  <button id="undo" class="line">Undo</button>
-  <button id="reset" class="line">Reset to example</button>
- </div>
- <div id="list"></div>
-</div></section>
-
-<section id="cfo" class="band"><div class="wrap">
- <h2>Approval pack</h2>
- <p class="lede">The budget table, the risks to watch and a memo ready to send. Expected cost uses today's volumes and prices. The upper limit adds usage growth, a share of work moving to stronger models and promotions ending. GST at 18% under reverse charge is shown separately because it is normally recovered as input credit.</p>
- <div class="cols">
-  <div>
-   <h3 style="margin-bottom:6px">Spend by month, year one</h3>
-   <p class="note" id="monthsN" style="margin-top:0"></p>
-   <div class="months" id="months"></div>
-   <div class="scroll"><table class="stack" id="cfoT"></table></div>
-   <p class="note" id="allv" style="margin-top:12px"></p>
-   <h3 style="margin-top:24px;margin-bottom:10px">Risks to watch</h3>
-   <ul id="risks"></ul>
+<section class="paper" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Four steps, about five minutes.</h2>
+      <p class="lede">Start from an example close to your company and change only what you know. Every number can be changed later.</p>
+    </div>
+    <ol class="steps" style="--n:4">
+      <li><h3>Your organisation</h3><p>Company size, sector, the office software you already pay for, and rupees or dollars.</p></li>
+      <li><h3>Your AI use cases</h3><p>Tick the ones you plan, from an AI assistant for staff to customer chatbots, voice bots and AI agents, and set rough volumes.</p></li>
+      <li><h3>Vendors and rules</h3><p>Which AI vendors you will accept, whether personal data must stay in India, and your safety margin.</p></li>
+      <li><h3>Your report</h3><p>Tell us where to send it. The report appears on screen at once, ready to download as a PDF.</p></li>
+    </ol>
   </div>
-  <div>
-   <h3>Approval memo</h3>
-   <div class="copyrow"><button id="cpMemo">Copy memo</button><button id="cpCsv" class="line">Copy table</button><span id="cpMsg" class="note" role="status"></span></div>
-   <div id="memo"></div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div>
+      <h2>What your report covers.</h2>
+      <p class="lede">Written for the CFO, with the detail your AI team needs at the back.</p>
+      <ul class="covers" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:24px">
+        <li><b>Your budget request</b><span>Year-one cost with a safety margin, a spending ceiling, and the cost once everything is fully live.</span></li>
+        <li><b>Vendor and plan per use case</b><span>The best-value option among the vendors you accept, with the next two alternatives.</span></li>
+        <li><b>Ways to lower it</b><span>Savings worked out from the same prices, each with what to check first.</span></li>
+        <li><b>Spending limits for users</b><span>A monthly limit for light, typical and heavy users, with alerts before anyone reaches it.</span></li>
+        <li><b>Compliance checks</b><span>DPDP Act, RBI guidance, human oversight and data-location flags for each use case.</span></li>
+        <li><b>An approval memo</b><span>Month-by-month spend and a memo you can copy straight into your approval note.</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="sample" aria-label="Example report, illustrative">
+        <div class="h"><p>Example · large financial-services firm</p><strong>₹10.82 crore</strong><span>Year-one budget request, including a 15% safety margin</span></div>
+        <ul>
+          <li><span>AI assistant for staff<small>OpenAI · ChatGPT Business</small></span><b>₹4.09 crore</b></li>
+          <li><span>Coding assistant for developers<small>Anthropic · Claude Enterprise</small></span><b>₹2.40 crore</b></li>
+          <li><span>Back-office AI agent<small>Google · Gemini, with a planner model</small></span><b>₹1.16 crore</b></li>
+          <li><span>Voice bot for calls<small>Google · Gemini Live</small></span><b>₹49.2 lakh</b></li>
+        </ul>
+        <p class="cap">Illustrative figures from the planner's built-in example, year one with a phased rollout.</p>
+      </div>
+      <p class="small" style="margin-top:18px">Vendors compared:</p>
+      <div class="vendors"><span>OpenAI</span><span>Anthropic</span><span>Google</span><span>Microsoft</span><span>Sarvam</span><span>DeepSeek</span><span>Mistral</span><span>Amazon</span><span>xAI</span><span>Alibaba</span><span>Open models on AWS</span></div>
+    </div>
   </div>
- </div>
-</div></section>
+</section>
 
-<section id="seats" class="band adv"><div class="wrap">
- <h2>Seats or API, by type of user</h2>
- <p class="lede">A flat seat wins when a user's token bill at API rates would cost more than the seat. API cost assumes each allowed vendor's standard model, 50% of input cached (95% for developers) and English text, scaled for each tokenizer.</p>
- <div class="scroll"><table class="stack" id="pers"></table></div>
- <p class="note">Seat prices per user per month, annual: ChatGPT Business and Claude Team Standard $20 and Premium $100; Claude Enterprise $20 plus all usage at API rates; Gemini Enterprise Standard from $30, Business $21; Google Workspace Business Standard $14 with Gemini included (Rs 1,080 in India); Microsoft 365 Copilot Business $21 as an add-on (up to 300 users), Business Standard with Copilot $23.50, enterprise Copilot $30. Seat plans carry usage limits that this comparison does not model.</p>
-</div></section>
+<section class="ink">
+  <div class="wrap split">
+    <div><h2>Then make the budget real.</h2></div>
+    <div>
+      <p class="lede">The planner works from list prices and typical usage. A SymVaya AI FinOps review replaces them with your own usage data, negotiated prices and a quality test of the cheaper options, and sets up the limits and alerts in your vendors' consoles.</p>
+      <div class="actions"><a class="btn btn-line" href="/contact.html?interest=ai-budget">Talk to us about an AI FinOps review</a></div>
+    </div>
+  </div>
+</section>
 
-<section id="infra" class="band adv"><div class="wrap">
- <h2>Self-hosting against the API</h2>
- <p class="lede">For a steady workload on an open-weight model: how many GPUs it needs, what each path costs a month, and the throughput each GPU must reach to beat the API. Throughput defaults are placeholders: enter what you measure for your model.</p>
- <div class="cols">
-  <div><div class="fields" id="infF"></div></div>
-  <div><h3 id="utilT">Monthly cost by GPU utilisation</h3><p class="note" id="utilN"></p><svg id="util" role="img" aria-label="Monthly cost of each path by GPU utilisation"></svg></div>
- </div>
- <div class="scroll" style="margin-top:24px"><table class="stack" id="infT"></table></div>
-</div></section>
+<section>
+  <div class="wrap">
+    <div class="privacy"><h3>Your answers and your privacy</h3>
+      <p>We ask for a work email so that each organisation's plans stay together. SymVaya AI stores your answers to prepare your report and to improve this planner; we do not sell or share them. To see, correct or delete your data, write to <a href="mailto:amitmehta@symvayaai.com">amitmehta@symvayaai.com</a>.</p>
+      <p>The report is a planning estimate from list prices and typical usage, not a quote. Its compliance checks are flags for your legal and risk teams, not legal advice.</p>
+    </div>
+  </div>
+</section>
 
-<section id="rates" class="band adv"><div class="wrap">
- <h2>Rates and tokenizer factors</h2>
- <p class="lede">Standard list prices in US$ per million tokens. Sarvam prices are converted from rupees at Rs 93. DeepSeek is shown at its peak rate, which covers most of the Indian working day. Batch halves every rate. Edit any cell to model a negotiated discount or a new price; your edits stay in this browser.</p>
- <h3 style="margin-bottom:10px">Tokenizer factors and where each vendor runs (OpenAI = 1.00)</h3>
- <div class="scroll"><table id="kT"></table></div>
- <p class="note">Text factors from a 31-file test (replicas.dev); code from TypeScript and Python tests; agent prompts blend in tool definitions (TensorZero). Indian languages: GPT 1.84 and Claude 2.82 times English (AIM Research, 8 Dec 2026); Gemini not published, 1.84 assumed. Photo tokens per 1-megapixel image: Claude 1,296, OpenAI 1,024, Gemini 1,032 (assumed). Sarvam's tokenizer uses 1.39 tokens per English-equivalent on Indian languages (Sarvam's own figure). Factors for the other added vendors are set to 1.00 until measured.</p>
- <h3 style="margin:24px 0 10px">Model prices</h3>
- <div class="scroll"><table id="rateT"></table></div>
- <p><button id="resetRates" class="line">Reset rates and factors</button></p>
-</div></section>
+<section class="cta-band"><div class="wrap"><h2>See what AI should cost you next year.</h2><a class="btn btn-gold" href="plan.html">Plan my AI budget</a></div></section>
 
-<footer class="band"><div class="wrap fg">
- <div><a class="brand" href="/"><img src="/assets/symvaya-mark.png" alt="" width="82" height="96"><b>SymVaya AI</b></a><p class="tagl">From AI ambition to measurable adoption.</p><p>Planning estimates from list prices as of 16 Dec 2026, not quotes. Every volume is an assumption to replace with your own.</p></div>
- <div><p><b style="color:#fff">Sources</b></p><p>Vendor pricing pages (Anthropic, OpenAI, Google, Microsoft, Sarvam, DeepSeek, Mistral, AWS Bedrock, xAI, Alibaba Cloud), December 2026. Agent runtimes from AWS AgentCore, Vertex AI Agent Engine and Claude Managed Agents. Rs 93 per US$.</p></div>
- <div><p><b style="color:#fff">Talk to us</b></p><p><a href="mailto:amitmehta@symvayaai.com">amitmehta@symvayaai.com</a></p><p><a href="/contact.html">Talk to us about your AI budget</a></p><p><a href="/">symvayaai.com</a></p></div>
-</div></footer>
-
-<script>
-{
-const KEY='symvaya-planner-v2';
-const VEND={
- OpenAI:{loc:'Global API; data-residency endpoints cost about 10% more',vis:1},
- Anthropic:{loc:'Global API; data-residency endpoints cost about 10% more',vis:1},
- Google:{loc:'Global API; data-residency endpoints cost about 10% more',vis:1},
- Microsoft:{loc:'Inside your Microsoft 365 tenant (seats only)',seats:1},
- Sarvam:{loc:'India: runs on GPUs in India',india:1},
- DeepSeek:{loc:'China: DeepSeek\'s own API'},
- Mistral:{loc:'Mistral API (French company)'},
- Amazon:{loc:'Your AWS region, through Bedrock',vis:1},
- xAI:{loc:'xAI API'},
- Alibaba:{loc:'Alibaba Cloud international endpoint (Singapore)'},
- 'Open models':{loc:'Your AWS region, through Bedrock (Gemma priced in Mumbai)'}
-};
-const VALL=Object.keys(VEND);
-const BIG=['OpenAI','Anthropic','Google'];
-const R93=x=>+(x/93).toFixed(4);
-const RATES0={
- 'gpt-luna':{n:'GPT-6 Luna',v:'OpenAI',i:.10,c:.01,o:.50},
- 'gpt-terra':{n:'GPT-6.1 Terra',v:'OpenAI',i:1,c:.05,o:5},
- 'gpt-sol':{n:'GPT-6.2 Sol',v:'OpenAI',i:2,c:.10,o:10},
- 'gpt-astra':{n:'GPT-6.2 Astra',v:'OpenAI',i:8,c:.40,o:40},
- 'cl-haiku':{n:'Claude Haiku 5.5',v:'Anthropic',i:.10,c:.01,o:.50,note:'5x above 100K-token prompts'},
- 'cl-sonnet':{n:'Claude Sonnet 5.5',v:'Anthropic',i:2,c:.10,o:10},
- 'cl-opus':{n:'Claude Opus 5.5',v:'Anthropic',i:4,c:.20,o:20},
- 'cl-fable':{n:'Claude Fable 5.2',v:'Anthropic',i:8,c:.20,o:40},
- 'gm-lite':{n:'Gemini 3.1 Flash-Lite',v:'Google',i:.25,c:.025,o:1.5},
- 'gm-flash':{n:'Gemini 3.8 Flash',v:'Google',i:1.5,c:.15,o:7.5,note:'2027 rate; $0.75 / $3.75 until 31 Dec 2026'},
- 'gm-pro':{n:'Gemini 3.1 Pro',v:'Google',i:2,c:.20,o:12,note:'$4 / $18 above 200K tokens'},
- 'gm-argon':{n:'Gemini 4 Argon',v:'Google',i:4,c:.20,o:20},
- 'sv-ds':{n:'DeepSeek V4.1 Flash, hosted in India by Sarvam',v:'Sarvam',i:R93(14),c:R93(14),o:R93(55),note:'Rs 14 / Rs 55; no cache discount assumed; Sarvam says prompts are not passed to DeepSeek'},
- 'sv-105':{n:'Sarvam 105B',v:'Sarvam',i:R93(15),c:R93(15),o:R93(60),note:'Rs 15 / Rs 60; introductory Rs 10 / Rs 0.25 cached / Rs 25'},
- 'ds-flash':{n:'DeepSeek V4.1 Flash',v:'DeepSeek',i:.30,c:.006,o:1.20,note:'Peak rate; off-peak is half'},
- 'ds-pro':{n:'DeepSeek V4 Pro',v:'DeepSeek',i:1.32,c:.044,o:3.96,note:'Peak rate; off-peak is half'},
- 'ms-small':{n:'Mistral Small 4',v:'Mistral',i:.15,c:.015,o:.60},
- 'ms-large3':{n:'Mistral Large 3',v:'Mistral',i:.50,c:.05,o:1.50},
- 'ms-large4':{n:'Mistral Large 4 (preview)',v:'Mistral',i:1.36,c:.14,o:4.18},
- 'nova-lite':{n:'Amazon Nova 2 Lite',v:'Amazon',i:.30,c:.075,o:2.50},
- 'nova-pro':{n:'Amazon Nova 2 Pro (preview)',v:'Amazon',i:1.25,c:.313,o:10},
- 'nova-prem':{n:'Amazon Nova Premier',v:'Amazon',i:2.50,c:2.50,o:12.50,note:'No cache discount assumed'},
- 'grok-fast':{n:'Grok 4.1 Fast',v:'xAI',i:.20,c:.20,o:.50,note:'Cache rate not captured; set to the input rate'},
- 'grok-43':{n:'Grok 4.3',v:'xAI',i:1.25,c:.20,o:2.50},
- 'grok-47':{n:'Grok 4.7',v:'xAI',i:2,c:.50,o:6,note:'Doubles above 200K-token prompts'},
- 'qw-plus':{n:'Qwen3.7-Plus',v:'Alibaba',i:.40,c:.40,o:1.60,note:'Shortest-prompt bracket; no cache discount assumed'},
- 'qw-max':{n:'Qwen3.8 Max',v:'Alibaba',i:2,c:2,o:6,note:'No cache discount assumed'},
- 'gemma':{n:'Gemma 4 31B on Bedrock (Mumbai)',v:'Open models',i:.17,c:.17,o:.48},
- 'llama-mav':{n:'Llama 4 Maverick on Bedrock',v:'Open models',i:.24,c:.24,o:.97},
- 'ds-bed':{n:'DeepSeek V3.2 on Bedrock',v:'Open models',i:.62,c:.62,o:1.85}
-};
-const TIERS={
- OpenAI:{efficient:'gpt-luna',balanced:'gpt-sol',advanced:'gpt-astra'},
- Anthropic:{efficient:'cl-haiku',balanced:'cl-sonnet',advanced:'cl-opus'},
- Google:{efficient:'gm-lite',balanced:'gm-flash',advanced:'gm-argon'},
- Sarvam:{efficient:'sv-ds',balanced:'sv-105',advanced:'sv-105'},
- DeepSeek:{efficient:'ds-flash',balanced:'ds-pro',advanced:'ds-pro'},
- Mistral:{efficient:'ms-small',balanced:'ms-large3',advanced:'ms-large4'},
- Amazon:{efficient:'nova-lite',balanced:'nova-pro',advanced:'nova-prem'},
- xAI:{efficient:'grok-fast',balanced:'grok-43',advanced:'grok-47'},
- Alibaba:{efficient:'qw-plus',balanced:'qw-plus',advanced:'qw-max'},
- 'Open models':{efficient:'gemma',balanced:'llama-mav',advanced:'ds-bed'}
-};
-const V=Object.keys(TIERS);
-const NEXT={efficient:'balanced',balanced:'advanced',advanced:'advanced'};
-const kRow=(big,rest)=>Object.fromEntries(V.map(v=>[v,v in big?big[v]:rest]));
-const K0={
- text:kRow({OpenAI:1,Anthropic:1.55,Google:1.15},1),
- code:kRow({OpenAI:1,Anthropic:1.72,Google:1.16},1),
- agent:kRow({OpenAI:1,Anthropic:1.77,Google:1.284},1),
- indic:kRow({OpenAI:1.84,Anthropic:2.82,Google:1.84,Sarvam:1.39},1.84),
- img:kRow({OpenAI:1024,Anthropic:1296,Google:1032,Amazon:1024},0)
-};
-const VID=[{id:'veo-std',n:'Veo 3.1 Standard with audio',p:.40},{id:'veo-vo',n:'Veo 3.1 Standard, video only (Vertex)',p:.20},{id:'veo-fast',n:'Veo 3.1 Fast, 720p',p:.10},{id:'veo-lite8',n:'Veo 3.1 Lite, 1080p',p:.08},{id:'veo-lite5',n:'Veo 3.1 Lite, 720p',p:.05}];
-const IMG=[{id:'gi-low',n:'GPT Image 2, low',p:.006,up:'gi-med'},{id:'gi-med',n:'GPT Image 2, medium',p:.053,up:'gi-high'},{id:'gi-high',n:'GPT Image 2, high',p:.211,up:'gi-high'},{id:'nb-b',n:'Nano Banana 2.1, 1K batch',p:.0168,up:'nb-1k'},{id:'nb-1k',n:'Nano Banana 2.1, 1K',p:.0336,up:'nb-2k'},{id:'nb-2k',n:'Nano Banana 2.1, 2K',p:.0504,up:'nb-2k'}];
-const TPL={
- assistant:{kind:'seats',name:'AI assistant seats',users:2000,active:70,inM:2.4,outM:.21,cache:60,prof:'text',lang:'en',eff:5,bal:85,adv:10,prem:10,usageX:3,seatG:10,suite:'microsoft',pin:'cl-ent'},
- coding:{kind:'seats',name:'Coding agents',users:300,active:100,inM:55,outM:1.2,cache:95,prof:'code',lang:'en',eff:0,bal:60,adv:40,prem:100,usageX:2.5,seatG:0,suite:'microsoft',pin:'cl-ent'},
- agentic:{kind:'agent',name:'Back-office agent: KYC and loan checks',unit:'case',units:40000,steps:12,base:12000,ctxG:1100,outT:800,cache:80,pattern:'planner',tier:'balanced',strong:'advanced',plans:3,subs:3,tools:0,toolFee:.01,runMin:5,runRate:.10,retry:5,human:3,prof:'agent',lang:'en',up:20},
- agentRes:{kind:'agent',name:'Research agent (orchestrator and sub-agents)',unit:'report',units:2000,steps:15,base:6000,ctxG:3000,outT:1000,cache:60,pattern:'multi',tier:'efficient',strong:'advanced',plans:4,subs:4,tools:20,toolFee:.01,runMin:20,runRate:.10,retry:10,human:40,prof:'agent',lang:'en',up:20},
- agentOps:{kind:'agent',name:'Order-to-cash agent',unit:'order',units:3000,steps:10,base:8000,ctxG:900,outT:500,cache:70,pattern:'single',tier:'balanced',strong:'advanced',plans:0,subs:1,tools:2,toolFee:.01,runMin:3,runRate:.10,retry:5,human:2.5,prof:'agent',lang:'en',up:20},
- voice:{kind:'voice',name:'Voice bot',calls:100000,mins:4,caller:50,turns:8,instr:2000,up:30},
- calls:{kind:'api',name:'Call summaries and QA',unit:'call',units:200000,rpu:1,inT:3500,outT:500,cache:42.86,batch:true,prof:'text',lang:'en',design:'single',tier:'efficient',cheap:'efficient',strong:'balanced',share:20,up:30,img:0,extra:.024,fixed:0},
- support:{kind:'api',name:'Customer support agent',unit:'chat',units:300000,rpu:6,inT:6000,outT:300,cache:50,batch:false,prof:'text',lang:'en',design:'routed',tier:'balanced',cheap:'efficient',strong:'balanced',share:20,up:15,img:0,extra:0,fixed:0},
- media:{kind:'media',name:'Marketing video and images',clips:200,secs:8,takes:4,vid:'veo-std',finals:5000,drafts:2,dImg:'gi-low',fImg:'gi-med',up:30},
- docs:{kind:'api',name:'Document processing',unit:'page',units:1000000,rpu:1,inT:2500,outT:400,cache:40,batch:true,prof:'text',lang:'en',design:'routed',tier:'efficient',cheap:'efficient',strong:'balanced',share:10,up:10,img:0,extra:0,fixed:0},
- rag:{kind:'api',name:'Knowledge assistant',unit:'question',units:440000,rpu:1,inT:5000,outT:400,cache:30,batch:false,prof:'text',lang:'en',design:'single',tier:'efficient',cheap:'efficient',strong:'balanced',share:20,up:30,img:0,extra:0,fixed:.10},
- claims:{kind:'api',name:'Claims photo checks',unit:'claim',units:200000,rpu:1,inT:1000,outT:500,cache:100,batch:false,prof:'text',lang:'en',design:'single',tier:'efficient',cheap:'efficient',strong:'balanced',share:20,up:30,img:6,extra:0,fixed:0}
-};
-const TPLN={assistant:'AI assistant (seats)',coding:'Coding agents (seats or API)',agentic:'Agentic: planner and executor',agentRes:'Agentic: orchestrator and sub-agents',agentOps:'Agentic: single agent',voice:'Voice bot',calls:'Call summaries and QA',support:'Customer support chatbot',media:'Video and image generation',docs:'Document processing',rag:'Knowledge assistant (RAG)',claims:'Vision: photo checks'};
-const clone=o=>JSON.parse(JSON.stringify(o));
-const mk=(t,ov)=>({...clone(TPL[t]),tpl:t,...(ov||{})});
-const PRESETS={
- ent:{n:'Enterprise: financial services, 5,000 staff',lede:'an Indian financial-services firm with 5,000 staff on Microsoft 365',
-  uses:()=>['assistant','coding','agentic','voice','calls','support','media','docs','rag','claims'].map(t=>mk(t))},
- mid:{n:'Mid-size: manufacturer and distributor, 500 staff',lede:'an Indian manufacturer and distributor with 500 staff on Microsoft 365, selling through dealers',
-  uses:()=>[
-   mk('assistant',{users:150,pin:null,prem:0,seatG:15}),
-   mk('coding',{name:'Developer seats',users:12,pin:null}),
-   mk('agentOps',{}),
-   mk('support',{name:'Dealer and customer support chatbot (Indian languages)',units:15000,rpu:5,lang:'indic'}),
-   mk('docs',{name:'Invoice and purchase-order extraction',units:40000,data:'internal'}),
-   mk('rag',{name:'Product and policy knowledge assistant',units:15000}),
-   mk('voice',{name:'Service-call voice bot',calls:4000,mins:3}),
-   mk('calls',{name:'Sales call summaries',units:6000})]},
- small:{n:'Small business: D2C brand, 50 staff',lede:'an Indian direct-to-consumer brand with 50 staff on Google Workspace Business Standard',
-  uses:()=>[
-   mk('assistant',{users:25,suite:'google',pin:null,prem:0,seatG:20}),
-   mk('support',{name:'WhatsApp customer support (Indian languages)',units:4000,rpu:4,lang:'indic'}),
-   mk('agentOps',{name:'Lead follow-up agent',data:'personal',unit:'lead',units:1500,steps:6,base:4000,ctxG:600,outT:400,tier:'efficient',tools:1,runMin:1,human:1.5}),
-   mk('media',{name:'Product images and short videos',clips:10,secs:8,takes:3,vid:'veo-fast',finals:300,drafts:2,dImg:'nb-b',fImg:'nb-1k'}),
-   mk('docs',{name:'Invoice and GST bill extraction',units:1500,data:'internal'})]}
-};
-const INF0={tokM:10000,ratio:3,cache:50,cv:'OpenAI',ct:'balanced',tpsH:2000,tpsB:6000,util:50,inr:356,neo:3.9,aws:5.97,capex:550000,life:48,kw:14,pue:1.4,tariff:9,sup:15};
-const PERS0=[{n:'Light user',inM:.5,outM:.05,cache:50,prof:'text'},{n:'Standard user',inM:2.4,outM:.21,cache:60,prof:'text'},{n:'Power user',inM:10,outM:.8,cache:60,prof:'text'},{n:'Developer with agents',inM:55,outM:1.2,cache:95,prof:'code'}];
-const allowSet=list=>Object.fromEntries(VALL.map(v=>[v,list.includes(v)]));
-const ALLA=allowSet(VALL);
-const usesFor=size=>PRESETS[size].uses().map((u,i)=>({...u,id:'u'+(i+1),open:false}));
-const fresh=(size='ent')=>{const uses=usesFor(size);return{ver:2,size,view:'cfo',cur:'INR',phase:true,india:false,head:1.5,fx:93,cont:15,grow:40,allow:allowSet([...BIG,'Microsoft']),rates:clone(RATES0),k:clone(K0),inf:clone(INF0),uses,seq:uses.length+1}};
-let S=fresh();
-let hist=[];
-const okState=p=>p&&p.ver===2&&Array.isArray(p.uses);
-try{const s=localStorage.getItem(KEY);if(s){const p=JSON.parse(s);if(okState(p))S={...fresh(),...p,rates:{...clone(RATES0),...p.rates}}}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const push=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()};
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-// ---------- money
-const money=v=>{if(S.cur==='INR'){return'₹'+Math.round(v*S.fx).toLocaleString('en-IN')}return'$'+Math.round(v).toLocaleString('en-US')};
-const money2=v=>{const d=S.cur==='INR'?2:Math.abs(v)<.1?4:2;return S.cur==='INR'?'₹'+(v*S.fx).toLocaleString('en-IN',{maximumFractionDigits:d}):'$'+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
-const short=v=>{if(S.cur==='INR'){const r=v*S.fx;if(r>=1e7)return'₹'+(r/1e7).toFixed(2)+' crore';if(r>=1e5)return'₹'+(r/1e5).toFixed(1)+' lakh';return'₹'+Math.round(r).toLocaleString('en-IN')}if(v>=1e6)return'$'+(v/1e6).toFixed(2)+'M';if(v>=1e4)return'$'+Math.round(v/1e3)+'K';return'$'+Math.round(v).toLocaleString('en-US')};
-
-// ---------- engine
-const kf=(v,prof,lang)=>(S.k[prof][v]??1)*(lang==='indic'?(S.k.indic[v]??1.84):1);
-const tokCost=(mid,u,inTok,outTok)=>{const m=S.rates[mid];const c=u.cache/100;return kf(m.v,u.prof,u.lang)*(inTok*((1-c)*m.i+c*m.c)+outTok*m.o)/1e6};
-const perReq=(mid,u)=>{const m=S.rates[mid];let x=tokCost(mid,u,u.inT,u.outT)+(u.img||0)*(S.k.img[m.v]||0)*m.i/1e6;return u.batch?x/2:x};
-const mixReq=(v,u,cheapT,strongT,s)=>(1-s)*perReq(TIERS[v][cheapT],u)+s*perReq(TIERS[v][strongT],u);
-function apiCosts(u){
- const req=u.units*u.rpu,g=S.grow/100,up=u.up/100;
- return V.map(v=>{
-  let base,high,label;
-  if(u.design==='single'){const t=u.tier;base=req*perReq(TIERS[v][t],u);high=req*((1-up)*perReq(TIERS[v][t],u)+up*perReq(TIERS[v][NEXT[t]],u));label=S.rates[TIERS[v][t]].n}
-  else{const s=u.share/100,s2=Math.min(1,s+up);base=req*mixReq(v,u,u.cheap,u.strong,s);high=req*mixReq(v,u,u.cheap,u.strong,s2);label=TIERS[v][u.cheap]===TIERS[v][u.strong]?S.rates[TIERS[v][u.cheap]].n:`${S.rates[TIERS[v][u.cheap]].n} ${100-u.share}% → ${S.rates[TIERS[v][u.strong]].n} ${u.share}%`}
-  const ex=u.units*u.extra+u.fixed;
-  const vis=!(u.img>0)||!!VEND[v].vis;
-  return{id:v,v,label,base:base+ex,high:(1+g)*(high+ex),ok:vis,note:vis?'':'Image input not priced here'}
- })
-}
-// agentic workflow: each step re-reads the context, which grows by ctxG tokens a step
-function agentTask(u,v,workT,planT){
- const n=Math.max(1,u.steps),loopIn=n*u.base+u.ctxG*n*(n-1)/2,loopOut=n*u.outT,full=u.base+u.ctxG*n;
- const w=TIERS[v][workT],p=TIERS[v][planT];
- if(u.pattern==='single')return tokCost(w,u,loopIn,loopOut);
- const plan=u.plans*tokCost(p,u,full,u.outT);
- if(u.pattern==='planner')return tokCost(w,u,loopIn,loopOut)+plan;
- return Math.max(1,u.subs)*tokCost(w,u,loopIn,loopOut)+u.plans*tokCost(p,u,u.base+Math.max(1,u.subs)*u.outT*n,u.outT);
-}
-function agentCosts(u){
- const g=S.grow/100,up=u.up/100,r=1+u.retry/100;
- const other=u.tools*u.toolFee+u.runMin/60*u.runRate;
- return V.map(v=>{
-  const t0=agentTask(u,v,u.tier,u.strong),t1=agentTask(u,v,NEXT[u.tier],u.strong);
-  const tok=t0*r,per=tok+other*r;
-  const w=S.rates[TIERS[v][u.tier]].n,p=S.rates[TIERS[v][u.strong]].n;
-  const label=u.pattern==='single'?`${w}, ${u.steps} steps`:u.pattern==='planner'?`${w} doing ${u.steps} steps, ${p} planning`:`${Math.max(1,u.subs)} × ${w} sub-agents, ${p} orchestrating`;
-  return{id:v,v,label,base:u.units*per,high:(1+g)*u.units*(((1-up)*t0+up*t1)*r+other*r),per,tok,tools:u.tools*u.toolFee*r,run:u.runMin/60*u.runRate*r}
- })
-}
-function seatUsage(v,u,mult){const c=u.cache/100;let t=0;for(const [tier,w] of [['efficient',u.eff],['balanced',u.bal],['advanced',u.adv]]){if(!w)continue;const m=S.rates[TIERS[v][tier]];t+=w/100*kf(v,u.prof,u.lang)*(u.inM*1e6*((1-c)*m.i+c*m.c)+u.outM*1e6*m.o)/1e6}return t*(mult||1)}
-function seatCosts(u){
- const n=u.users,a=u.active/100,g=1+u.seatG/100,p=u.prem/100,X=u.usageX,s=u.suite||'none';
- const all=u.prem>=100,gen=(ok,note)=>all?[false,'No heavy-use tier; set Premium seats below 100% to compare']:[ok,note];
- const fixed=(id,v,label,price,ok,note,gn)=>{if(gn)[ok,note]=gen(ok,note);return{id,v,label,base:n*price,high:n*g*price,ok,note}};
- const o=[
-  fixed('cg-std','OpenAI','ChatGPT Business, Standard seats',20,true,'Usage limits per seat',1),
-  fixed('cg-mix','OpenAI',`ChatGPT Business, ${100-u.prem}% Standard and ${u.prem}% Premium`,(1-p)*20+p*100,true,'Usage limits per seat'),
-  {id:'cl-ent',v:'Anthropic',label:'Claude Enterprise, $20 seat plus usage at API rates',base:n*(20+a*seatUsage('Anthropic',u)),high:n*g*(20+a*seatUsage('Anthropic',u,X)),ok:n>=20,note:'20-seat minimum; no usage caps'},
-  fixed('cl-team','Anthropic',`Claude Team, ${100-u.prem}% Standard and ${u.prem}% Premium`,(1-p)*20+p*100,n<=150,'2 to 150 seats'),
-  fixed('gm-ent','Google','Gemini Enterprise Standard',30,true,'From $30',1),
-  fixed('gm-bus','Google','Gemini Enterprise Business',21,n<=300,'Up to 300 seats',1),
-  s==='google'?fixed('ws-std','Google','Gemini in Google Workspace (already licensed)',0,true,'Included in Business Standard and above, which the client already pays for; usage limits apply',1)
-   :fixed('ws-std','Google','Google Workspace Business Standard, Gemini included',14,s==='none'&&n<=300,s==='microsoft'?'Would mean moving email and files off Microsoft 365':'Price of the whole suite; up to 300 users',1),
-  s==='microsoft'?fixed('m365-cb','Microsoft','Microsoft 365 Copilot Business add-on',21,n<=300,'Up to 300 users; $18 promotion ends 31 Dec 2026',1)
-   :fixed('m365-cb','Microsoft','Microsoft 365 Business Standard with Copilot',23.5,s==='none'&&n<=300,s==='google'?'Would mean moving off Google Workspace':'Whole suite plus Copilot; up to 300 users',1),
-  fixed('m365-ent','Microsoft','Microsoft 365 Copilot, enterprise add-on',30,s==='microsoft','Needs a Microsoft 365 plan',1),
- ];
- for(const v of V)o.push({id:'api-'+v,v,label:`API only, ${v} models, same tier mix`,base:n*a*seatUsage(v,u),high:n*g*a*seatUsage(v,u,X),ok:true,diy:true,note:'Needs your own chat front end; pin it to use'});
- return o
-}
-function voiceCosts(u){
- const cm=u.mins*u.caller/100,bm=u.mins-cm,g=S.grow/100;
- const llm=mid=>{const m=S.rates[mid];const f=kf(m.v,'text','en');return f*(u.turns*3000*(.3*m.i+.7*m.c)+u.turns*60*m.o)/1e6};
- const casc=(mid,sv)=>sv?cm*.49/S.fx+bm*900*2/1000/S.fx+llm(mid):cm*.017+bm*900*15/1e6+llm(mid);
- const per=[
-  {id:'gm-live',v:'Google',label:'Speech to speech: Gemini 3.8 Live',c:cm*1500*3/1e6+bm*1500*12/1e6+u.turns*u.instr*S.k.text.Google*.75/1e6},
-  {id:'rt-mini',v:'OpenAI',label:'Speech to speech: gpt-realtime-2.1-mini',c:(cm*600*10+bm*1200*20+u.turns*u.instr*.06)/1e6},
-  {id:'rt-full',v:'OpenAI',label:'Speech to speech: gpt-realtime-2.1',c:(cm*600*32+bm*1200*64+u.turns*u.instr*.40)/1e6},
- ];
- for(const v of V){const seen=new Set();for(const t of ['efficient','balanced']){const mid=TIERS[v][t];if(seen.has(mid))continue;seen.add(mid);const sv=v==='Sarvam';per.push({id:`cas-${v}-${t}`,v,label:sv?`Cascade: Sarvam speech-to-text, ${S.rates[mid].n}, Sarvam Bulbul voice`:`Cascade: OpenAI transcription, ${S.rates[mid].n}, OpenAI voice`,c:casc(mid,sv)})}}
- const max=Math.max(...per.map(x=>x.c));
- return per.map(x=>({...x,base:x.c*u.calls,high:(1+g)*u.calls*((1-u.up/100)*x.c+u.up/100*max),unit:x.c}))
-}
-const imgP=id=>IMG.find(x=>x.id===id)||IMG[0];
-function mediaCosts(u){
- const sec=u.clips*u.secs*u.takes,g=S.grow/100,up=u.up/100;
- const dr=u.finals*u.drafts*imgP(u.dImg).p;
- const fin=u.finals*imgP(u.fImg).p,finH=u.finals*((1-up)*imgP(u.fImg).p+up*imgP(imgP(u.fImg).up).p);
- return VID.map(x=>({id:x.id,v:'Google',label:`${x.n} ($${x.p.toFixed(2)}/s) plus images`,base:sec*x.p+dr+fin,high:(1+g)*(sec*x.p+dr+finH),unit:x.p}))
-}
-function costs(u){return u.kind==='api'?apiCosts(u):u.kind==='agent'?agentCosts(u):u.kind==='seats'?seatCosts(u):u.kind==='voice'?voiceCosts(u):mediaCosts(u)}
-const cheap=a=>[...a].sort((x,y)=>x.base-y.base)[0];
-function choose(u,al){
- al=al||S.allow;
- const o=adjust(u,costs(u));
- const ok=o.filter(x=>x.ok!==false&&(u.kind==='media'||al[x.v]));
- let pick,none=false;
- if(u.kind==='media')pick=o.find(x=>x.id===u.vid);
- else if(u.pin)pick=ok.find(x=>x.id===u.pin);
- if(!pick)pick=cheap(ok.filter(x=>!x.diy));
- if(!pick){pick=cheap(o.filter(x=>x.ok!==false&&!x.diy))||o[0];none=true}
- return{o,ok,pick,none}
-}
-
-
-// ---------- plain-language fields
-const TIERO=[['efficient','Fast and low-cost'],['balanced','Standard'],['advanced','Most capable']];
-const LANG=['lang','Language of the work','sel',[['en','English'],['indic','Indian languages']]];
-const F={
- api:[['units','Volume per month (','unit',')'],LANG,['rpu','Model calls per unit'],['inT','Input tokens per call'],['outT','Output tokens per call'],['cache','Cached input %'],['img','Photos per call'],['extra','Other cost per unit, US$'],['fixed','Fixed cost per month, US$'],['batch','Run in batch (50% off)','chk'],['prof','Content type','sel',[['text','Text'],['code','Code'],['agent','Agent prompts']]],['design','Design','sel',[['single','One model'],['routed','Cheap model first, harder cases escalated']]],['tier','Model (one-model design)','sel',TIERO],['cheap','First model (escalation design)','sel',TIERO.slice(0,2)],['strong','Escalation model','sel',TIERO.slice(1)],['share','% of work escalated'],['up','Upper limit: % moving to a stronger model']],
- agent:[['units','Tasks per month (','unit',')'],['human','Cost of the task done by staff today, US$'],['pattern','How the agent works','sel',[['single','One agent does every step'],['planner','A planner checks a worker'],['multi','A lead agent runs several helpers']]],['steps','Steps (model calls) per task'],['base','Input tokens per step at the start'],['ctxG','Context added per step, tokens'],['outT','Output tokens per step'],['cache','Cached input %'],['tier','Worker model','sel',TIERO],['strong','Planner or lead model','sel',TIERO.slice(1)],['plans','Planner or lead calls per task'],['subs','Helper agents per task'],['tools','Paid tool calls per task'],['toolFee','Fee per paid tool call, US$'],['runMin','Agent runtime minutes per task'],['runRate','Runtime, US$ per agent-hour'],['retry','Tasks retried %'],LANG,['prof','Content type','sel',[['agent','Agent prompts'],['text','Text'],['code','Code']]],['up','Upper limit: % of steps on a stronger model']],
- seats:[['users','Number of users'],['suite','Office software you already pay for','sel',[['microsoft','Microsoft 365'],['google','Google Workspace (Business Standard or above)'],['none','None or other']]],['prem','Users needing premium seats %'],['active','Active users %'],['inM','Input tokens per active user per month (millions)'],['outM','Output tokens per active user (millions)'],['cache','Cached input %'],['prof','Content type','sel',[['text','Text'],['code','Code']]],LANG,['eff','Usage on fast and low-cost model %'],['bal','Usage on standard model %'],['adv','Usage on most capable model %'],['usageX','Upper limit: usage multiple'],['seatG','Upper limit: seat growth %']],
- voice:[['calls','Calls per month'],['mins','Minutes per call'],['caller','Caller speaking %'],['turns','Turns per call'],['instr','Instruction tokens per turn'],['up','Upper limit: % moving to premium voice']],
- media:[['clips','Video clips per month'],['finals','Final images per month'],['vid','Video model','sel',VID.map(x=>[x.id,x.n])],['secs','Seconds per clip'],['takes','Takes per usable clip'],['drafts','Drafts per final image'],['dImg','Draft image model','sel',IMG.map(x=>[x.id,x.n])],['fImg','Final image model','sel',IMG.map(x=>[x.id,x.n])],['up','Upper limit: % of finals at next quality']]
-};
-const DATA=[['public','Public or marketing content'],['internal','Internal business data'],['personal','Personal data of customers or staff'],['regulated','Regulated records (financial, health, credit)']];
-const COMMON=[['start','Goes live in month (1 to 12)'],['ramp','Months to reach full use'],['data','Data it uses','sel',DATA],['decide','Makes or supports decisions about customers','chk']];
-for(const k in F)F[k].push(...COMMON);
-const PRIMARY={api:['units','lang','start','data'],agent:['units','human','pattern','start','data'],seats:['users','suite','prem','start','data'],voice:['calls','mins','start','data'],media:['clips','finals','vid','start']};
-const KIND={seats:'User licences',api:'Pay per use',agent:'AI agent',voice:'Voice',media:'Video and images'};
-const ON=()=>S.uses.filter(u=>!u.off);
-const DEFS={assistant:['internal',0,1,3],coding:['internal',0,1,2],agentic:['regulated',1,4,3],agentRes:['internal',0,4,3],agentOps:['internal',0,3,3],voice:['personal',0,3,3],calls:['personal',0,2,2],support:['personal',0,2,3],media:['public',0,1,1],docs:['personal',0,2,2],rag:['internal',0,2,2],claims:['regulated',1,3,3]};
-function norm(u){const d=DEFS[u.tpl]||['internal',0,1,1];if(u.data==null)u.data=d[0];if(u.decide==null)u.decide=!!d[1];if(u.start==null)u.start=d[2];if(u.ramp==null)u.ramp=d[3];return u}
-const SECTOR={bfsi:'Banking, insurance or financial services',health:'Healthcare',mfg:'Manufacturing',retail:'Retail and consumer',other:'Other'};
-const SECTOR_OF={ent:'bfsi',mid:'mfg',small:'retail'};
-const sector=()=>S.sector||SECTOR_OF[S.size]||'other';
-const sens=u=>u.data==='personal'||u.data==='regulated';
-// month m (1-12) share of full use
-const fm=(u,m)=>{if(S.phase===false)return 1;const s=Math.min(12,Math.max(1,Math.round(u.start||1))),r=Math.max(1,Math.round(u.ramp||1));return m<s?0:Math.min(1,(m-s+1)/r)};
-const fac=u=>{let t=0;for(let m=1;m<=12;m++)t+=fm(u,m);return t};
-const addNote=(x,n)=>{x.note=x.note?x.note+'; '+n:n};
-function adjust(u,o){
- if(!sens(u))return o;
- for(const x of o){
-  if(x.v==='DeepSeek'){x.ok=false;addNote(x,'Hosted in China: not for personal or regulated data')}
-  else if(S.india){
-   if(['xAI','Alibaba','Mistral'].includes(x.v)){x.ok=false;addNote(x,'Processes data outside India')}
-   else if(BIG.includes(x.v)&&u.kind!=='seats'&&u.kind!=='media'){x.base*=1.1;x.high*=1.1;if(x.per!=null){x.per*=1.1;x.tok*=1.1}if(x.unit!=null)x.unit*=1.1;addNote(x,'Includes about 10% for in-region processing; confirm India availability')}
-   else if(x.v==='Amazon'||x.v==='Open models')addNote(x,'Run it in the AWS Mumbai region');
-   else if(u.kind==='seats')addNote(x,'Confirm where chat history is stored')
-  }
- }
- return o
-}
-function fieldHTML(u,list){
- return list.map(([k,l,t,a])=>{
-  const id=`${u.id}-${k}`;
-  if(t==='chk')return`<label class="ck"><input type="checkbox" id="${id}" data-u="${u.id}" data-k="${k}" ${u[k]?'checked':''}>${esc(l)}</label>`;
-  if(t==='sel')return`<label>${esc(l)}<select id="${id}" data-u="${u.id}" data-k="${k}">${a.map(([v,n])=>`<option value="${v}" ${u[k]===v?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
-  const lab=t==='unit'?`${l}${esc(u.unit)}${a}`:esc(l);
-  return`<label>${lab}<input type="number" inputmode="decimal" step="any" id="${id}" data-u="${u.id}" data-k="${k}" value="${u[k]??0}"></label>`
- }).join('')
-}
-function unitName(u){return u.kind==='api'||u.kind==='agent'?u.unit:u.kind==='seats'?'user':u.kind==='voice'?'call':'month'}
-function agentNote(u,p){
- const n=Math.max(1,u.steps),loopIn=n*u.base+u.ctxG*n*(n-1)/2,re=loopIn?Math.round(100*u.ctxG*n*(n-1)/2/loopIn):0;
- const pct=u.human>0?Math.round(100*p.per/u.human):null;
- return`<div class="agentx"><div><b>${money2(p.per)}</b><span>AI cost per ${esc(u.unit)}</span></div>${pct==null?'':`<div><b>${pct}%</b><span>of the ${money2(u.human)} staff cost</span></div>`}<div><b>${money2(p.tok)}</b><span>Model usage</span></div><div><b>${money2(p.tools+p.run)}</b><span>Tools and runtime</span></div><div class="adv"><b>${re}%</b><span>Input spent re-reading earlier steps</span></div></div>`
-}
-function optsHTML(u,r){
- const per=x=>u.kind==='api'||u.kind==='agent'?x.base/u.units:u.kind==='seats'?x.base/u.users:u.kind==='voice'?x.unit:null;
- const isOff=x=>!(x.ok!==false&&(u.kind==='media'||S.allow[x.v]));
- const row=x=>{
-  const off=isOff(x),best=x===r.pick;
-  const ctl=u.kind==='media'?'':`<input type="radio" name="${u.id}-pin" data-u="${u.id}" data-pin="${x.id}" ${best?'checked':''} ${off?'disabled':''} aria-label="Use ${esc(x.label)}">`;
-  const p=per(x);
-  return`<tr class="${best?'best':''} ${off?'off':''}"><td>${ctl}</td><td><b>${esc(x.v)}</b>: ${esc(x.label)}${best?'<span class="tag">in budget</span>':''}${x.note?`<br><small>${esc(x.note)}</small>`:''}</td><td class="n">${short(x.base*12)}</td><td class="n">${p==null?'':money2(p)}</td><td class="n">${short(x.high*12)}</td></tr>`};
- const all=[...r.o].sort((a,b)=>a.base-b.base),on=all.filter(x=>!isOff(x)),off=all.filter(isOff);
- const head=`<thead><tr><th></th><th>Option</th><th class="n">Per year, fully live</th><th class="n">Per ${esc(unitName(u))}</th><th class="n">Upper limit, fully live</th></tr></thead>`;
- let h=u.kind==='agent'?agentNote(u,r.pick):'';
- h+=`<div><b style="font-size:15px">Options compared</b> <small>Pick one to choose it; the cheapest is used otherwise.</small></div>`;
- if(on.length)h+=`<div class="scroll"><table class="stack opt-t">${head}<tbody>${on.map(row).join('')}</tbody></table></div>`;
- if(off.length)h+=`<details class="more" data-more="${u.id}" ${u.more?'open':''}><summary>${off.length} more option${off.length>1?'s':''} from vendors you have not accepted, or plans that do not fit</summary><div class="scroll"><table class="stack opt-t">${head}<tbody>${off.map(row).join('')}</tbody></table></div></details>`;
- return h
-}
-function summ(u,r){
- const why=r.none?' (no accepted vendor offers this)':u.kind!=='media'&&!u.pin?' · lowest cost':' · chosen by your team';
- const cost=u.off?`<b>Not included</b><small>switch on to add it back</small>`:`<b>${short(r.pick.base*fac(u))}</b><small>in year one · ${short(r.pick.base)} a month when fully live</small>`;
- const fl=[u.data==='regulated'?'Regulated data':u.data==='personal'?'Personal data':'',u.decide?'Customer decisions':'',S.phase!==false&&u.start>1?`Live from month ${Math.round(u.start)}`:''].filter(Boolean);
- return`<div><span class="kind">${KIND[u.kind]}</span>${fl.map(x=>`<span class="kind flag">${x}</span>`).join('')}<div class="t">${esc(u.name)}</div><div class="pk">${esc(r.pick.v)}: ${esc(r.pick.label)}${why}</div></div><div class="cost">${cost}</div>`
-}
-const FOOT={media:'Only Google sells video generation among these vendors; OpenAI closed the Sora API on 24 Sept 2026 and Anthropic does not generate images or video.',voice:'Counts each minute of speech once; phone lines and messaging fees are separate.',agent:'Each step re-reads the work so far, so cost grows faster than the number of steps. Quality differs between vendors at the same model level.'};
-function cardHTML(u){
- const r=choose(u),f=F[u.kind],pk=PRIMARY[u.kind],prim=pk.map(k=>f.find(x=>x[0]===k)).filter(Boolean),rest=f.filter(x=>!pk.includes(x[0]));
- return`<details class="uc ${u.off?'off':''}" id="c-${u.id}" ${u.open?'open':''}><summary id="s-${u.id}">${summ(u,r)}</summary><div class="body"><div class="fields">${fieldHTML(u,prim)}</div><div id="o-${u.id}">${optsHTML(u,r)}</div><details class="set" data-set="${u.id}" ${u.setOpen?'open':''}><summary>Detailed settings for your AI team</summary><div class="fields"><label>Name<input id="${u.id}-name" data-u="${u.id}" data-k="name" value="${esc(u.name)}"></label>${fieldHTML(u,rest)}</div></details><div class="foot"><label class="ck"><input type="checkbox" id="${u.id}-inc" data-inc="${u.id}" ${u.off?'':'checked'}>Include in the budget</label><span>${u.kind!=='media'&&u.pin?`<button class="line" data-auto="${u.id}">Use lowest cost</button> `:''}<button class="line" data-del="${u.id}">Remove</button></span></div><p class="note" style="margin:0">${FOOT[u.kind]||'Quality differs between vendors at the same model level; test before switching.'}</p></div></details>`
-}
-function renderList(){$('list').innerHTML=S.uses.map(cardHTML).join('')}
-function refreshUse(u){const r=choose(u);$('s-'+u.id).innerHTML=summ(u,r);$('o-'+u.id).innerHTML=optsHTML(u,r)}
-
-// ---------- totals
-function totals(al){
- const rows=ON().map(u=>{const r=choose(u,al),f=fac(u);return{u,r,b:r.pick.base*f,h:r.pick.high*f,run:r.pick.base*12,mo:Array.from({length:12},(_,i)=>r.pick.base*fm(u,i+1))}});
- const b=rows.reduce((s,x)=>s+x.b,0),h=rows.reduce((s,x)=>s+x.h,0),run=rows.reduce((s,x)=>s+x.run,0);
- const months=Array.from({length:12},(_,i)=>rows.reduce((s,x)=>s+x.mo[i],0));
- const seat=rows.filter(x=>x.u.kind==='seats').reduce((s,x)=>s+x.b,0);
- const api=rows.filter(x=>['api','voice','agent'].includes(x.u.kind)).reduce((s,x)=>s+x.b,0);
- const agent=rows.filter(x=>x.u.kind==='agent').reduce((s,x)=>s+x.b,0);
- return{rows,b,h,run,months,seat,api,agent,ask:b*(1+S.cont/100)}
-}
-const other=v=>S.cur==='INR'?(v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+Math.round(v/1e3)+'K'):(()=>{const r=v*S.fx;return r>=1e7?'Rs '+(r/1e7).toFixed(2)+' crore':'Rs '+(r/1e5).toFixed(1)+' lakh'})();
-function renderTop(T){
- const P=PRESETS[S.size];
- $('kick').textContent=`Year-one AI budget · ${P?P.n:'your use cases'}`;
- $('kAsk').textContent=short(T.ask);
- $('kAlt').textContent=`About ${other(T.ask)} · ${T.rows.length} use case${T.rows.length===1?'':'s'}`;
- const staged=S.phase!==false&&T.run-T.b>1;
- $('kSay').innerHTML=`Ask for <b>${esc(short(T.ask))}</b>: the expected year-one cost of ${esc(short(T.b))} plus a ${S.cont}% safety margin.${staged?` Use cases go live in stages, so once all are fully live they cost ${esc(short(T.run))} a year.`:''} Set the spending ceiling at ${esc(short(T.h))}, the cost if usage grows ${S.grow}% and more work moves to stronger models.`;
- $('kBase').textContent=short(T.b);$('kHigh').textContent=short(T.h);
- $('kSeat').textContent=T.b?Math.round(100*T.seat/T.b)+'%':'—';$('kRun').textContent=short(T.run);
- const max=Math.max(1,...T.rows.map(x=>x.h)),top=Math.max(...T.rows.map(x=>x.b));
- $('bars').innerHTML=T.rows.length?[...T.rows].sort((a,b)=>b.b-a.b).map(x=>`<div class="row"><div class="nm">${esc(x.u.name)}</div><div class="track"><u style="left:${100*x.b/max}%;width:${Math.max(0,100*(x.h-x.b)/max)}%"></u><i class="${x.b===top?'top':''}" style="width:${Math.max(.4,100*x.b/max)}%"></i></div><div class="v">${short(x.b)} · up to ${short(x.h)}</div></div>`).join(''):'<p>No use cases are switched on.</p>';
-}
-
-// ---------- setup
-const VSETS=[{k:'big',n:'The main providers',d:'OpenAI, Anthropic, Google and Microsoft',list:[...BIG,'Microsoft']},{k:'india',n:'Main providers plus India-hosted',d:'Adds Sarvam, which runs on GPUs in India',list:[...BIG,'Microsoft','Sarvam']},{k:'all',n:'All 11 vendors',d:'Adds DeepSeek, Mistral, Amazon, xAI, Alibaba and open models',list:VALL}];
-const same=(a,list)=>VALL.every(v=>!!a[v]===list.includes(v));
-function renderSetup(){
- $('sizeBox').innerHTML=Object.entries(PRESETS).map(([k,p])=>{const [h,...rest]=p.n.split(': ');return`<label class="opt"><input type="radio" name="size" id="size-${k}" value="${k}" ${S.size===k?'checked':''}><div><b>${esc(h)}</b><span>${esc(rest.join(': '))}</span></div></label>`}).join('');
- $('vsetBox').innerHTML=VSETS.map(s=>`<label class="opt"><input type="radio" name="vset" id="vset-${s.k}" value="${s.k}" ${same(S.allow,s.list)?'checked':''}><div><b>${esc(s.n)}</b><span>${esc(s.d)}</span></div></label>`).join('');
- $('vendBox').innerHTML=VALL.map((v,i)=>`<label><input type="checkbox" id="vend-${i}" data-vend="${esc(v)}" ${S.allow[v]?'checked':''}>${esc(v)}</label>`).join('');
- $('curINR').checked=S.cur==='INR';$('curUSD').checked=S.cur==='USD';
- $('cont').value=S.cont;$('grow').value=S.grow;$('fx').value=S.fx;$('phase').checked=S.phase!==false;$('head').value=String(S.head||1.5);
-}
-
-// ---------- savings
-function renderTips(T){
- const L=[];
- const TA=totals(ALLA),sv=T.b-TA.b;
- if(sv>1&&!VALL.every(v=>S.allow[v]))L.push({a:sv,t:`a year by allowing all 11 vendors. Most of it comes from ${[...new Set(TA.rows.filter((x,i)=>x.r.pick.v!==T.rows[i].r.pick.v).map(x=>x.r.pick.v))].join(' and ')||'other vendors'} on ${TA.rows.filter((x,i)=>x.r.pick.v!==T.rows[i].r.pick.v).length} use cases.`,btn:'Allow all vendors',act:'all'});
- let pin=0;const pinned=[];
- for(const x of T.rows){const u=x.u;if(!u.pin||u.kind==='media')continue;const c=choose({...u,pin:null}).pick;const d=(x.r.pick.base-c.base)*fac(u);if(d>1){pin+=d;pinned.push(u.name)}}
- if(pin>1)L.push({a:pin,t:`a year by taking the lowest-cost option on ${pinned.join(' and ')}, where your team chose a vendor on quality.`,btn:'Use lowest cost everywhere',act:'unpin'});
- const seats=T.rows.filter(x=>x.u.kind==='seats');
- if(seats.length){const s=seats.reduce((a,x)=>a+x.b,0);if(s*.2>1)L.push({a:s*.2,t:`a year if one in five licensed users does not need a seat. Licences are ${T.b?Math.round(100*T.seat/T.b):0}% of the budget, so check who actually uses them after 90 days.`})}
- const ag=T.rows.filter(x=>x.u.kind==='agent');
- if(ag.length){let a=0;for(const x of ag){const u=x.u;const c=choose({...u,steps:Math.max(1,Math.round(u.steps*.75))}).pick;a+=(x.r.pick.base-c.base)*fac(u)}if(a>1)L.push({a,t:`a year by cutting each AI agent's steps per task by a quarter. Each step re-reads the work so far, so shorter tasks save more than their share.`})}
- $('tips').innerHTML=L.length?L.slice(0,4).map(x=>`<div class="tip"><b>${esc(short(x.a))}</b><p>${esc(x.t)}</p>${x.btn?`<button class="line" data-act="${x.act}">${esc(x.btn)}</button>`:''}</div>`).join(''):'<p>No obvious savings: every line already uses the lowest-cost accepted option.</p>';
-}
-
-// ---------- seats vs api personas
-const apiAllowed=()=>{const a=V.filter(v=>S.allow[v]);return a.length?a:BIG};
-function renderPers(){
- const A=apiAllowed();
- const head=`<thead><tr><th>Type of user</th><th class="n">Input / output tokens per month</th>${A.map(v=>`<th class="n">${esc(v)} API cost</th>`).join('')}<th>Cheapest</th></tr></thead>`;
- const body=PERS0.map(p=>{
-  const c=A.map(v=>{const m=S.rates[TIERS[v].balanced];const ca=p.cache/100;return kf(v,p.prof,'en')*(p.inM*((1-ca)*m.i+ca*m.c)+p.outM*m.o)});
-  const lo=Math.min(...c);
-  const verdict=lo>100?'Premium seat ($100) beats every API':lo>20?'Standard seat ($20) beats the API; Premium does not':'API costs less than a $20 seat';
-  return`<tr><td>${esc(p.n)}</td><td class="n">${p.inM}M / ${p.outM}M</td>${c.map(x=>`<td class="n">${money2(x)}</td>`).join('')}<td>${verdict}</td></tr>`}).join('');
- $('pers').innerHTML=head+`<tbody>${body}</tbody>`
-}
-
-// ---------- infra
-const INFF=[['tokM','Tokens per month (millions, OpenAI basis)'],['ratio','Input tokens per output token'],['cache','Cached input % (API side)'],['cv','Compare with vendor','sel',V.map(v=>[v,v])],['ct','Compare with model','sel',TIERO],['util','GPU utilisation %'],['tpsH','H100 throughput, tokens/s per GPU'],['tpsB','B300 throughput, tokens/s per GPU'],['inr','India H100 on demand, Rs per hour'],['neo','Specialist cloud H100, $ per hour'],['aws','AWS Mumbai H100, $ per hour'],['capex','8-GPU B300 server, $'],['life','Depreciation, months'],['kw','Server power, kW'],['pue','Data-centre PUE'],['tariff','Power tariff, Rs per kWh'],['sup','Support and operations, % of capex a year']];
-function infCalc(util){
- const I=S.inf,u=(util??I.util)/100;
- const m=S.rates[TIERS[I.cv][I.ct]],ca=I.cache/100;
- const blended=(S.k.text[I.cv]??1)*(I.ratio*((1-ca)*m.i+ca*m.c)+m.o)/(I.ratio+1);
- const api=I.tokM*blended;
- const gpus=tps=>Math.max(1,Math.ceil(I.tokM*1e6/(tps*3600*730*u)));
- const own=I.capex/I.life+I.kw*I.pue*730*I.tariff/S.fx+I.capex*I.sup/100/12;
- const paths=[
-  {n:`India H100 on demand (Rs ${I.inr}/hr)`,hr:I.inr/S.fx,g:gpus(I.tpsH)},
-  {n:'Specialist cloud H100',hr:I.neo,g:gpus(I.tpsH)},
-  {n:'AWS Mumbai H100 capacity block',hr:I.aws,g:gpus(I.tpsH)},
-  {n:'Owned 8-GPU B300 servers',hr:own/8/730,g:Math.ceil(gpus(I.tpsB)/8)*8,own:true}
- ];
- for(const p of paths){p.cost=p.own?p.g/8*own:p.g*730*p.hr;p.be=Math.round(p.hr/u/blended*1e6/3600)}
- return{api,blended,paths,m}
-}
-function renderInf(){
- const R=infCalc(),I=S.inf;
- $('infT').innerHTML=`<thead><tr><th>Path</th><th class="n">GPUs</th><th class="n">Per month</th><th class="n">Tokens/s per GPU to beat the API</th></tr></thead><tbody><tr><td>API: ${esc(R.m.n)} (${money2(R.blended)} per 1M tokens, after tokenizer)</td><td class="n">—</td><td class="n">${money(R.api)}</td><td class="n">—</td></tr>${R.paths.map(p=>`<tr><td>${esc(p.n)}${p.cost<R.api?'<span class="tag">beats API</span>':''}</td><td class="n">${p.g}</td><td class="n">${money(p.cost)}</td><td class="n">${p.be.toLocaleString('en-US')}</td></tr>`).join('')}</tbody>`;
- $('utilN').textContent=`${I.tokM.toLocaleString('en-US')} million tokens a month. GPU counts round up, so cost steps as utilisation falls. Gold line = API.`;
- drawUtil()
-}
-function drawUtil(){
- const svg=$('util');if(!svg.clientWidth)return;const W=svg.clientWidth,H=300,l=64,r=16,t=12,b=34;
- const xs=[];for(let p=10;p<=100;p+=5)xs.push(p);
- const ser=xs.map(p=>infCalc(p));
- const api=ser[0].api;
- const lines=[{n:'API',f:()=>api,c:'var(--gold)',w:3},{n:'Owned B300',f:s=>s.paths[3].cost,c:'var(--blue)',w:2},{n:'India H100',f:s=>s.paths[0].cost,c:'var(--muted)',w:2}];
- const ymax=Math.max(api,...ser.map(s=>Math.max(s.paths[3].cost,s.paths[0].cost)))*1.08;
- const X=p=>l+(p-10)/90*(W-l-r),Y=v=>t+(1-v/ymax)*(H-t-b);
- let g=[0,.25,.5,.75,1].map(f=>f*ymax).map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${esc(short(v))}</text>`).join('');
- g+=[10,25,50,75,100].map(p=>`<text x="${X(p)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--muted)">${p}%</text>`).join('');
- for(const L of lines){const pts=xs.map((p,i)=>`${X(p)},${Y(L.f(ser[i]))}`).join(' ');g+=`<polyline points="${pts}" fill="none" stroke="${L.c}" stroke-width="${L.w}"/>`;g+=`<text x="${W-r}" y="${Y(L.f(ser.at(-1)))-8}" text-anchor="end" font-size="12" fill="var(--text)" font-weight="600">${L.n}</text>`}
- svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g
-}
-function renderInfF(){
- $('infF').innerHTML=INFF.map(([k,l,t,a])=>t==='sel'?`<label>${esc(l)}<select id="inf-${k}" data-inf="${k}">${a.map(([v,n])=>`<option value="${v}" ${S.inf[k]===v?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:`<label>${esc(l)}<input type="number" inputmode="decimal" step="any" id="inf-${k}" data-inf="${k}" value="${S.inf[k]}"></label>`).join('')
-}
-
-// ---------- approval pack
-function risks(){
- const picks=ON().map(u=>({u,r:choose(u)}));
- const used=new Set(),vs=new Set();for(const {r} of picks){vs.add(r.pick.v);const lab=r.pick.label||'';for(const id in S.rates)if(lab.includes(S.rates[id].n))used.add(id)}
- const has=id=>picks.some(x=>x.r.pick.id===id);
- const L=[];
- if(used.has('gm-flash'))L.push('Gemini 3.8 Flash is budgeted at its 2027 price ($1.50 / $7.50 per million tokens); its introductory price ends on 31 December 2026.');
- if([...used].some(x=>x.startsWith('gm-')))L.push('Google raised Gemini 4 Argon\'s price on 1 December 2026; Google models are budgeted at post-promotion prices.');
- if(used.has('cl-haiku'))L.push('Claude Haiku 5.5 costs five times more for very long prompts (over 100,000 tokens).');
- if(has('cl-ent'))L.push('Claude Enterprise bills all usage on top of the seat, with no cap. Set spending limits by team.');
- if(has('m365-cb'))L.push('Microsoft 365 Copilot Business is budgeted at $21 a user; the $18 promotion ends on 31 December 2026 and the plan is capped at 300 users.');
- if(picks.some(x=>x.r.pick.id==='ws-std'&&x.r.pick.base===0))L.push('Gemini in Google Workspace is budgeted at no extra cost because the company already pays for Business Standard; heavy users may reach its limits.');
- if([...used].some(x=>x.startsWith('ds-')))L.push('DeepSeek\'s own service is hosted in China and charges double during most of the Indian working day. For sensitive data use the copy hosted in India by Sarvam, or the one on AWS.');
- if(vs.has('Sarvam'))L.push('Sarvam launched its pricing on 16 November 2026 with introductory rates; confirm prices and volume limits in writing.');
- if([...vs].some(v=>!BIG.includes(v)&&v!=='Microsoft'))L.push('Cheaper vendors are not equal in quality. Test them on your own work before moving anything to them.');
- if(ON().some(u=>u.kind==='agent'))L.push('AI agents cost more as tasks get longer, because each step re-reads the work so far. Cap steps per task and watch the retry rate.');
- if(ON().some(u=>u.kind==='media'))L.push('Video models change fast: Google retired its Veo 3.1 preview models in October 2026 and OpenAI closed the Sora API in September 2026.');
- L.push(`Exchange rate: every 1% move in the rupee changes the rupee budget by about ${short(totals().ask*0.01)}.`);
- return L
-}
-function renderCFO(T){
- const g=S.cur==='INR'?T.ask*.18:null;
- $('cfoT').innerHTML=`<thead><tr><th>Use case</th><th>Budgeted option</th><th class="n">Year one</th><th class="n">Upper limit</th><th class="n">Share</th></tr></thead><tbody>${[...T.rows].sort((a,b)=>b.b-a.b).map(x=>`<tr><td>${esc(x.u.name)}</td><td>${esc(x.r.pick.v)}: ${esc(x.r.pick.label)}</td><td class="n">${money(x.b)}</td><td class="n">${money(x.h)}</td><td class="n">${T.b?(100*x.b/T.b).toFixed(1):0}%</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td class="n"><b>${money(T.b)}</b></td><td class="n"><b>${money(T.h)}</b></td><td class="n">100%</td></tr><tr><td>Run rate once fully live</td><td>Every use case at full volume for 12 months</td><td class="n">${money(T.run)}</td><td></td><td></td></tr><tr><td><b>Budget request</b></td><td>Year-one cost plus ${S.cont}% safety margin</td><td class="n"><b>${money(T.ask)}</b></td><td></td><td></td></tr>${g?`<tr><td>GST, 18% reverse charge</td><td>Recoverable as input credit; not in cost</td><td class="n">${money(g)}</td><td></td><td></td></tr>`:''}</tbody>`;
- const TA=totals(ALLA),sav=T.b-TA.b;
- const allv=VALL.every(v=>S.allow[v])?'All 11 vendors are accepted.':sav>1?`Accepting all 11 vendors, and keeping your team's chosen options, would cut the expected cost by ${short(sav)} a year (${Math.round(100*sav/T.b)}%), before any quality or data-location check.`:'Accepting more vendors would not lower the expected cost.';
- $('allv').textContent=allv;
- const R=risks();$('risks').innerHTML=R.map(x=>`<li>${esc(x)}</li>`).join('');
- const lines=[...T.rows].sort((a,b)=>b.b-a.b).map(x=>`- ${x.u.name}: ${short(x.b)} a year (up to ${short(x.h)}), ${x.r.pick.v}, ${x.r.pick.label}`);
- const ag=ON().filter(u=>u.kind==='agent').map(u=>{const p=choose(u).pick;return`- ${u.name}: ${money2(p.per)} per ${u.unit}${u.human>0?` against ${money2(u.human)} when done by staff`:''}`});
- const d=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
- const allowed=VALL.filter(v=>S.allow[v]).join(', ');
- const caps=capPlan().filter(c=>c.metered);
- const capTxt=caps.length?`\nSpending limits per user (monthly, alerts at 75% and 90%):\n${caps.map(c=>`- ${c.u.name}: ${c.rows.map(x=>`${x.name.toLowerCase()} ${money(x.cap)}`).join(', ')}`).join('\n')}\n`:'';
- const fl=ON().map(u=>({u,f:flagsFor(u,choose(u))})).filter(x=>x.f.length);
- const compTxt=fl.length?`\nCompliance checks before launch:\n${fl.map(x=>`- ${x.u.name}: ${x.f.map(f=>f[0]).join(', ')}`).join('\n')}\n`:'';
- $('memo').textContent=`AI budget request, year one\nPrepared ${d} with the SymVaya AI spend planner for ${PRESETS[S.size]?PRESETS[S.size].lede:'the company'}. List prices as of 16 Dec 2026.\n\nRequest: ${short(T.ask)} (about ${other(T.ask)}) for the first year: the expected cost of ${short(T.b)} plus a ${S.cont}% safety margin. Spending ceiling: the upper limit of ${short(T.h)}.${S.phase!==false&&T.run-T.b>1?` Use cases go live in stages through the year; once all are fully live they will cost ${short(T.run)} a year, which is the figure to plan for in year two.`:''}\n\nWhere the money goes (${T.rows.length} use cases):\n${lines.join('\n')}\n\nUser licences are ${T.b?Math.round(100*T.seat/T.b):0}% of the expected cost; pay-per-use services and AI agents are ${short(T.api)} a year${T.agent?`, of which AI agents are ${short(T.agent)}`:''}.\n${ag.length?`\nAI agents, cost per task:\n${ag.join('\n')}\n`:''}${capTxt}${compTxt}\nVendors considered: ${allowed}. ${allv}\n\nHow it was priced: each use case uses the lowest-cost accepted option unless the AI team chose one on quality. Prices are list prices, adjusted for how each vendor counts usage, with caching and batch discounts applied. The upper limit adds ${S.grow}% growth in usage and moves part of the work to stronger models.\n\nRisks:\n${R.map(x=>'- '+x).join('\n')}\n\nDecision requested: approve ${short(T.ask)} with a quarterly review, and set spending limits per use case at the upper limit.`;
-}
-function csv(T){const m=S.cur==='INR'?S.fx:1;return['Use case,Vendor,Option,Expected per year,Upper limit per year',...T.rows.map(x=>[x.u.name,x.r.pick.v,x.r.pick.label,Math.round(x.b*m),Math.round(x.h*m)].map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')),`Total,,,${Math.round(T.b*m)},${Math.round(T.h*m)}`].join('\n')}
-
-// ---------- rates
-function renderRates(){
- $('rateT').innerHTML=`<thead><tr><th>Model</th><th>Vendor</th><th class="n">Input</th><th class="n">Cached</th><th class="n">Output</th></tr></thead><tbody>${Object.entries(S.rates).map(([id,m])=>`<tr><td>${esc(m.n)}${m.note?`<br><small>${esc(m.note)}</small>`:''}</td><td>${esc(m.v)}</td>${['i','c','o'].map(f=>`<td class="n"><input type="number" step="any" inputmode="decimal" id="r-${id}-${f}" data-r="${id}" data-f="${f}" value="${m[f]}" aria-label="${esc(m.n)} ${f==='i'?'input':f==='c'?'cached':'output'} price"></td>`).join('')}</tr>`).join('')}</tbody>`;
- const cols=[['text','Text'],['code','Code'],['agent','Agent'],['indic','Indian langs (x English)'],['img','Tokens per photo']];
- $('kT').innerHTML=`<thead><tr><th>Vendor</th>${cols.map(([,n])=>`<th class="n">${n}</th>`).join('')}<th>Where it runs</th></tr></thead><tbody>${V.map((v,i)=>`<tr><td>${esc(v)}</td>${cols.map(([k,n])=>k==='img'&&!VEND[v].vis?'<td class="n">—</td>':`<td class="n"><input type="number" step="any" inputmode="decimal" id="k-${k}-${i}" data-kk="${k}" data-kv="${esc(v)}" value="${S.k[k][v]??1}" aria-label="${n} ${esc(v)}"></td>`).join('')}<td><small>${esc(VEND[v].loc)}</small></td></tr>`).join('')}</tbody>`
-}
-
-// ---------- spending limits by type of user
-const TYPES={text:[['Light users',.3,30],['Typical users',.8,50],['Heavy users',2.5,20]],code:[['Occasional developers',.3,30],['Daily developers',.8,50],['Heavy agent users',2.5,20]]};
-const niceUp=v=>{const st=S.cur==='INR'?(v<1000?50:v<5000?100:v<20000?500:1000):(v<20?1:v<100?5:v<500?25:50);return Math.max(st,Math.ceil(v/st)*st)};
-function capPlan(){
- return ON().filter(u=>u.kind==='seats').map(u=>{
-  const r=choose(u),p=r.pick,metered=p.id==='cl-ent'||p.id.startsWith('api-');
-  const n=Math.round(u.users*u.active/100);
-  if(!metered)return{u,p,metered,n};
-  const base=seatUsage(p.v,u);
-  const kx=S.cur==='INR'?S.fx:1;const rows=(TYPES[u.prof]||TYPES.text).map(([name,m,share])=>{const exp=base*m,cap=niceUp(exp*kx*(S.head||1.5))/kx;return{name,share,count:Math.round(n*share/100),exp,cap}});
-  const exposure=rows.reduce((s,x)=>s+x.count*x.cap,0),budget=n*base;
-  return{u,p,metered,n,rows,exposure,budget}
- })
-}
-function renderCaps(){
- const P=capPlan();
- $('capsBody').innerHTML=P.length?P.map(c=>{
-  if(!c.metered)return`<div class="capcard"><h3>${esc(c.u.name)}</h3><p>${esc(c.p.v)}: ${esc(c.p.label)}. This plan has a flat price per seat with the vendor's own usage limits, so no spending limit is needed. The most it can cost is the seat price: ${esc(short(c.p.base))} a month.</p></div>`;
-  return`<div class="capcard"><h3>${esc(c.u.name)}</h3><p class="note">${esc(c.p.v)}: ${esc(c.p.label)} · ${c.n.toLocaleString('en-IN')} active users</p><div class="scroll"><table class="stack"><thead><tr><th>Type of user</th><th class="n">Share</th><th class="n">Users</th><th class="n">Expected use a month</th><th class="n">Recommended limit a month</th><th class="n">Alerts at</th></tr></thead><tbody>${c.rows.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${x.share}%</td><td class="n">${x.count.toLocaleString('en-IN')}</td><td class="n">${money(x.exp)}</td><td class="n"><b>${money(x.cap)}</b></td><td class="n">${money(x.cap*.75)} and ${money(x.cap*.9)}</td></tr>`).join('')}</tbody></table></div><p>If every user reached their limit, usage would cost <b>${esc(short(c.exposure))}</b> a month, against <b>${esc(short(c.budget))}</b> budgeted (${(c.exposure/Math.max(1,c.budget)).toFixed(1)} times). Users who need more ask for an increase, and their manager approves it.</p></div>`}).join(''):'<p>No user licences are switched on.</p>';
-}
-
-// ---------- compliance flags
-function flagsFor(u,r){
- const F2=[],sec=sector(),v=r.pick.v,s=sens(u);
- if(s)F2.push(['DPDP Act','Personal data: consent, a stated purpose, security safeguards and breach reporting. Most obligations apply from 14 May 2027.']);
- if(u.data==='regulated'&&sec==='bfsi')F2.push(['RBI guidance','Regulated financial records: follow your regulator\'s IT and outsourcing rules. RBI\'s FREE-AI report suggests a board-approved AI policy and an AI incident reporting process.']);
- if(u.data==='regulated'&&sec==='health')F2.push(['Health data','Health records: treat as sensitive, keep an audit trail of every access, and check sector rules before any vendor sees them.']);
- if(u.decide)F2.push(['Human oversight','Decisions about customers: keep a person in the loop for adverse outcomes, log the reasons, and test for bias before launch.']);
- if(s&&!S.india&&!['Sarvam','Microsoft'].includes(v)&&u.kind!=='media')F2.push(['Data location',`${v} may process this data outside India. Turn on "Keep personal data in India" to price in-region processing, or confirm transfer terms in the contract.`]);
- if(!s&&v==='DeepSeek')F2.push(['Vendor location','DeepSeek\'s own service is hosted in China. It is allowed here only because this use case has no personal or regulated data.']);
- return F2
-}
-function renderComply(){
- const rows=ON().map(u=>{const r=choose(u);return{u,r,f:flagsFor(u,r)}});
- const n=k=>rows.filter(x=>x.f.some(f=>f[0]===k)).length;
- $('sector').value=sector();$('india').checked=!!S.india;
- $('compSum').innerHTML=[['DPDP Act','use personal data'],['RBI guidance','fall under financial regulation'],['Human oversight','make or support customer decisions'],['Data location','may send data outside India']].map(([k,t])=>`<div><b>${n(k)}</b><span>use case${n(k)===1?'':'s'} ${t}</span></div>`).join('');
- $('compT').innerHTML=`<thead><tr><th>Use case</th><th>Data</th><th>Checks</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.u.name)}</b><br><small>${esc(x.r.pick.v)}</small></td><td>${esc((DATA.find(d=>d[0]===x.u.data)||DATA[1])[1])}</td><td>${x.f.length?x.f.map(f=>`<div class="chk"><b>${esc(f[0])}.</b> ${esc(f[1])}</div>`).join(''):'<span class="note">No flags</span>'}</td></tr>`).join('')}</tbody>`;
-}
-
-// ---------- spend by month
-function renderMonths(T){
- const max=Math.max(1,...T.months);
- $('months').innerHTML=T.months.map((v,i)=>`<div class="mcol" title="Month ${i+1}: ${esc(short(v))}"><span class="mv">${i===0||i===11?esc(short(v)):''}</span><div class="mb"><i style="height:${Math.max(1,100*v/max)}%"></i></div><span class="ml">M${i+1}</span></div>`).join('');
- $('monthsN').textContent=S.phase===false?'Rollout phasing is off: every use case is priced as live from month one.':`Spend rises from ${short(T.months[0])} in month one to ${short(T.months[11])} in month twelve as use cases go live.`;
-}
-
-// ---------- render
-function renderLede(){const P=PRESETS[S.size];$('usesLede').textContent=`Each use case shows the recommended vendor and plan and its cost per year. Open one to change the volumes, compare every option, or switch it off. Preloaded for ${P?P.lede:'your own set of use cases'}; every volume is an assumption to replace.`}
-function renderView(){document.body.classList.toggle('cfo',S.view!=='detail');$('vCfo').setAttribute('aria-pressed',S.view!=='detail');$('vDet').setAttribute('aria-pressed',S.view==='detail');if(S.view==='detail')requestAnimationFrame(drawUtil)}
-function renderNums(){const T=totals();renderTop(T);renderTips(T);renderCaps();renderComply();renderCFO(T);renderMonths(T);renderPers();renderInf();save()}
-function renderAll(){
- S.uses.forEach(norm);renderView();renderSetup();
- $('tpl').innerHTML=Object.keys(TPL).map(k=>`<option value="${k}">${esc(TPLN[k])}</option>`).join('');
- renderLede();renderList();renderInfF();renderRates();renderNums()
-}
-const refreshUses=()=>{for(const u of S.uses)refreshUse(u)};
-const syncVend=()=>{for(const s of VSETS)$('vset-'+s.k).checked=same(S.allow,s.list);VALL.forEach((v,i)=>$('vend-'+i).checked=!!S.allow[v])};
-
-// ---------- events
-document.addEventListener('input',e=>{
- const el=e.target,d=el.dataset;
- const num=x=>{const n=parseFloat(x);return isFinite(n)?n:0};
- if(d.u&&d.k){const u=S.uses.find(x=>x.id===d.u);if(!u)return;push();u[d.k]=el.type==='checkbox'?el.checked:(el.tagName==='SELECT'||d.k==='name'?el.value:num(el.value));refreshUse(u);renderNums();return}
- if(d.inf){push();S.inf[d.inf]=el.tagName==='SELECT'?el.value:num(el.value);renderNums();return}
- if(d.r){push();S.rates[d.r][d.f]=num(el.value);refreshUses();renderNums();return}
- if(d.kk){push();S.k[d.kk][d.kv]=num(el.value);refreshUses();renderNums();return}
- if(el.id==='fx'||el.id==='cont'||el.id==='grow'){push();S[el.id]=num(el.value);refreshUses();renderNums();return}
-});
-document.addEventListener('change',e=>{
- const el=e.target,d=el.dataset;
- if(el.name==='cur'){S.cur=el.value;refreshUses();renderNums();return}
- if(el.id==='phase'){push();S.phase=el.checked;refreshUses();renderNums();return}
- if(el.id==='india'){push();S.india=el.checked;refreshUses();renderNums();return}
- if(el.id==='head'){push();S.head=parseFloat(el.value)||1.5;renderNums();return}
- if(el.id==='sector'){push();S.sector=el.value;renderNums();return}
- if(el.name==='size'){push();S.size=el.value;S.sector=SECTOR_OF[el.value];S.uses=usesFor(el.value).map(norm);S.seq=S.uses.length+1;renderLede();renderList();renderNums();return}
- if(el.name==='vset'){push();S.allow=allowSet(VSETS.find(s=>s.k===el.value).list);syncVend();refreshUses();renderNums();return}
- if(d.vend){push();S.allow[d.vend]=el.checked;syncVend();refreshUses();renderNums();return}
- if(d.inc){const u=S.uses.find(x=>x.id===d.inc);push();u.off=!el.checked;$('c-'+u.id).classList.toggle('off',u.off);refreshUse(u);renderNums();return}
- if(d.pin){const u=S.uses.find(x=>x.id===d.u);push();u.pin=d.pin;refreshUse(u);renderNums();return}
-});
-document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.dataset.view){S.view=b.dataset.view;renderView();save();return}
- if(b.dataset.act==='all'){push();S.allow={...ALLA};syncVend();refreshUses();renderNums();return}
- if(b.dataset.act==='unpin'){push();for(const u of S.uses)if(u.kind!=='media')u.pin=null;renderList();renderNums();return}
- if(b.dataset.del){push();S.uses=S.uses.filter(x=>x.id!==b.dataset.del);renderList();renderNums();return}
- if(b.dataset.auto){const u=S.uses.find(x=>x.id===b.dataset.auto);push();u.pin=null;renderList();renderNums();return}
- if(b.id==='add'){push();const t=$('tpl').value;const u=norm({...mk(t),id:'u'+(S.seq++),open:true});if(u.kind==='seats'){u.pin=null;u.users=Math.min(u.users,100)}S.uses.push(u);renderList();renderNums();$('c-'+u.id).scrollIntoView({block:'nearest'});return}
- if(b.id==='undo'){const s=hist.pop();if(s){S=JSON.parse(s);renderAll()}return}
- if(b.id==='reset'){push();const keep={cur:S.cur,fx:S.fx,rates:S.rates,k:S.k,allow:S.allow,view:S.view};S={...fresh(S.size),...keep};renderAll();return}
- if(b.id==='resetRates'){push();S.rates=clone(RATES0);S.k=clone(K0);renderRates();refreshUses();renderNums();return}
- if(b.id==='cpMemo'||b.id==='cpCsv'){const txt=b.id==='cpMemo'?$('memo').textContent:csv(totals());navigator.clipboard.writeText(txt).then(()=>$('cpMsg').textContent='Copied',()=>$('cpMsg').textContent='Copy blocked here: select the text and copy it');return}
-});
-document.addEventListener('toggle',e=>{const el=e.target;if(!el.classList)return;const find=id=>S.uses.find(x=>x.id===id);
- if(el.classList.contains('uc')){const u=S.uses.find(x=>'c-'+x.id===el.id);if(u){u.open=el.open;save()}}
- else if(el.classList.contains('more')){const u=find(el.dataset.more);if(u){u.more=el.open;save()}}
- else if(el.classList.contains('set')){const u=find(el.dataset.set);if(u){u.setOpen=el.open;save()}}},true);
-const ro=new ResizeObserver(()=>drawUtil());ro.observe($('util'));
-window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{if(okState(d))S={...fresh(),...d};renderAll()};
-if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??null);
-
-}
-</script>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><img src="/assets/symvaya-mark.png" alt="" width="82" height="96"><span>SymVaya AI</span></a>
+        <p class="tag">Where humans and AI co-create the future.</p>
+        <p>AI adoption and transformation for Indian enterprises.</p>
+      </div>
+      <div>
+        <h4>What we do</h4>
+        <ul><li><a href="/catalyst.html">SymVaya Catalyst</a></li><li><a href="/academy.html">SymVaya Academy</a></li><li><a href="/exchange/">SymVaya Exchange</a></li><li><a href="/navigator.html">Decision Compass</a></li><li><a href="/ai-readiness/">AI readiness assessment</a></li><li><a href="/ai-governance/">AI governance gap assessment</a></li><li><a href="/ai-spend-planner/">AI spend planner</a></li></ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul><li><a href="/about.html">About us</a></li><li><a href="/insights/">Insights</a></li><li><a href="/contact.html">Contact</a></li><li><a href="/contact.html?interest=founding">Founding customer programme</a></li></ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:amitmehta@symvayaai.com">amitmehta@symvayaai.com</a></li>
+          <li><a href="tel:+918920774814">+91 89207 74814</a></li>
+          <li><a href="https://wa.me/918920774814" rel="noopener" target="_blank">Message on WhatsApp</a></li>
+          <li>New Delhi, India</li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal"><span>© <span data-year>2026</span> SymVaya AI. All rights reserved.</span><span>symvayaai.com</span></div>
+  </div>
+</footer>
+<script src="/js/site.js"></script>
 </body>
 </html>
