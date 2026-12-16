@@ -4,7 +4,9 @@
      GET    /api/team/responses?domain=d                all responses for one organisation (tool-importable)
      DELETE /api/team/responses?domain=d&person=p       delete one person's response (data deletion request)
      DELETE /api/team/org?domain=d                      delete an organisation and all its responses
-     POST   /api/team/summary                           draft the report's summary with Claude, from findings */
+     POST   /api/team/summary                           draft the report's summary with Claude, from findings
+     GET    /api/team/spend                             AI Budget planner plans, newest first (tool-importable)
+     DELETE /api/team/spend?key=domain/person           delete one AI Budget plan (data deletion request) */
 import { getStore } from '@netlify/blobs';
 import { json, teamOk, env } from './lib/common.mjs';
 
@@ -48,6 +50,21 @@ export default async (req) => {
     for (const b of blobs) await responses.delete(b.key);
     await orgs.delete(domain);
     return json(200, { ok: true, deleted: blobs.length });
+  }
+
+  if (route === 'spend') {
+    const plans = getStore({ name: 'spend-responses', consistency: 'strong' });
+    if (req.method === 'GET') {
+      const { blobs } = await plans.list(); const out = [];
+      for (const b of blobs) { const r = await plans.get(b.key, { type: 'json' }); if (r) out.push({ key: b.key, plan: r }); }
+      out.sort((a, b) => String(b.plan.submittedAt).localeCompare(String(a.plan.submittedAt)));
+      return json(200, { plans: out });
+    }
+    if (req.method === 'DELETE') {
+      const key = url.searchParams.get('key') || '', [d, person] = key.split('/');
+      if (!okDomain(d) || !okPerson(person) || key.split('/').length !== 2) return json(400, { error: 'Give the plan to delete.' });
+      await plans.delete(key); return json(200, { ok: true });
+    }
   }
 
   if (req.method === 'POST' && route === 'summary') {

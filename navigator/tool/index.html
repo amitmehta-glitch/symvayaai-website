@@ -577,6 +577,17 @@ a.btn, a.btn:hover { text-decoration: none; }
 .menu-sec:first-of-type { border-top: 0; padding-top: 0; }
 .menu-paste summary { cursor: pointer; font-size: 13px; color: var(--accent); font-weight: 600; }
 @media (max-width: 560px) { .menu-grid { grid-template-columns: 1fr; } }
+
+/* AI Budget link: price picker and import card */
+.sp-pick { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; width: 100%; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px dashed var(--line, #D8E0E5); }
+.sp-pick select { max-width: 100%; }
+.sp-note { flex-basis: 100%; margin: 0; }
+.sp-card { border-left: 3px solid var(--gold, #C99632); }
+.sp-modal { max-width: 760px; }
+.sp-modal .tbl-wrap { max-height: 320px; overflow: auto; margin: 8px 0 12px; }
+.sp-modal label.small { display: block; margin: 6px 0; }
+.sp-fs { border: 0; padding: 0; margin: 0 0 10px; }
+.sp-fs legend { padding: 0; margin-bottom: 4px; }
 </style></head>
 <body><div id="app"><p style="padding:40px;font-family:system-ui">Loading SymVaya AI Decision Compass…</p></div>
 <script>
@@ -5438,5 +5449,166 @@ window.SVREPORT = { version: 1, build(list) {
   BENCH.d = null; /* no team benchmark file in a respondent's browser: published studies are used instead */
   const b = NAV.blankBaseline(); BASE.addResponses(b, (list || []).map(r => ({ ...r, include: true }))); BASE.applyCombined(b);
   return RPTH.html(b); } };
+/* ============================================================
+   AI Budget link. The AI Spend Planner (/ai-spend-planner/spend-engine.js) holds the one model
+   price list for both tools. Here it (1) fills token prices on "Model tokens" cost lines and
+   (2) brings a planner plan in as AI usage cost lines, compliance risks and a Year 1 adoption cap.
+   ============================================================ */
+const SPEND = {
+  E: null, state: 'idle', pr: null,
+  FX: { INR: 93, USD: 1, AED: 3.6725 },
+  PLANNER_KEY: 'symvaya-spend-planner-v1', HANDOFF_KEY: 'ean.spendHandoff',
+  LAYER: { 'DPDP Act': 'Privacy-enhanced', 'RBI guidance': 'Regulatory compliance', 'Health data': 'Privacy-enhanced', 'Human oversight': 'Accountable and transparent', 'Data location': 'Regulatory compliance' },
+  load() {
+    if (this.pr) return this.pr;
+    this.state = 'loading';
+    const urls = ['/ai-spend-planner/spend-engine.js', 'https://symvayaai.com/ai-spend-planner/spend-engine.js'];
+    const next = (i) => i >= urls.length ? Promise.resolve(null) : import(urls[i]).then(m => (m && m.plan && m.RATE_ROWS) ? m : next(i + 1), () => next(i + 1));
+    this.pr = next(0).then(m => { this.E = m; this.state = m ? 'ok' : 'fail'; return m; });
+    return this.pr;
+  },
+  rate(p, cur) { const c = p.impact.ctx; const v = num(c.usdRate); return v > 0 && (!cur || cur === c.currency) ? v : (this.FX[cur || c.currency] || 0); },
+  factor(v) { const K = this.E && this.E.K0 && this.E.K0.text; return (K && K[v]) || 1; },
+  /* price picker on a "Model tokens" line */
+  picker(k, i) {
+    if (this.state === 'idle') this.load().then(m => { if (m) App.render(); });
+    if (this.state === 'loading') return '<p class="tiny muted sp-note">Loading the SymVaya model price list…</p>';
+    if (!this.E) return '';
+    const p = App.p, cur = p.impact.ctx.currency || 'INR', rows = this.E.RATE_ROWS(), vs = [...new Set(rows.map(r => r.v))];
+    const opts = vs.map(v => `<optgroup label="${esc(v)}">${rows.filter(r => r.v === v).map(r => `<option value="${esc(r.id)}" ${k.model === r.id ? 'selected' : ''}>${esc(r.n)} · $${r.i} in / $${r.o} out</option>`).join('')}</optgroup>`).join('');
+    const rt = this.rate(p);
+    return `<div class="sp-pick">
+      <label class="f cf" style="width:310px"><span>Fill prices from a model</span><select data-spmodel="${i}" aria-label="Model to take prices from"><option value="">Choose a model…</option>${opts}</select></label>
+      <label class="f cf" style="width:130px"><span>US$1 in ${esc(cur)}</span>${UI.inp('impact.ctx.usdRate', rt || '', 'num', 'placeholder="Rate"')}</label>
+      <p class="tiny muted sp-note">Prices come from the SymVaya price list used by the AI Budget planner (as of ${esc(this.E.PRICES_AS_OF)}), per million tokens in US dollars, converted at this rate. Enter token counts as OpenAI counts them: prices for vendors that count more tokens for the same English text are raised to match (Anthropic ×${this.factor('Anthropic')}, Google ×${this.factor('Google')}).</p>
+    </div>`;
+  },
+  pickModel(i, id) {
+    const p = App.p, k = p.impact.costs[i], m = id && this.E && this.E.RATE_ROWS().find(r => r.id === id);
+    if (!k || !m) return;
+    const rt = this.rate(p); if (!rt) { UI.toast('Enter what US$1 is worth in ' + p.impact.ctx.currency + ' first.'); App.render(); return; }
+    const f = this.factor(m.v), r4 = v => Math.round(v * 1e4) / 1e4;
+    k.r = r4(m.i * f * rt); k.r2 = r4(m.o * f * rt); k.model = m.id; k.modelAsOf = this.E.PRICES_AS_OF;
+    if (!k.name || /^Large language model tokens/.test(k.name)) k.name = 'Model tokens: ' + m.n;
+    App.persist(); App.render(); UI.toast('Prices set from ' + m.n);
+  },
+  /* "Bring in an AI Budget plan" card on the Costs tab */
+  card() {
+    const n = App.p.impact.costs.filter(k => k.spend).length;
+    return `<div class="card sp-card"><div class="sec-head" style="margin-bottom:0"><div><h3>AI usage costs from the AI Budget planner</h3>
+      <p class="small">The planner prices the vendor bill (model fees, AI licences and agent runtime) for each use case from SymVaya's model price list. Bring a plan in here, then cost the build, data, change and run work around it: these often cost more than the vendor bill.${n ? ` <b>${n} line${n === 1 ? '' : 's'} on this use case came from the planner.</b>` : ''}</p></div>
+      <div class="row"><button class="btn sm pri" data-spact="import">Bring in an AI Budget plan</button></div></div></div>`;
+  },
+  localPlan() {
+    let S = null; try { S = JSON.parse(localStorage.getItem(this.PLANNER_KEY) || 'null'); } catch (e) { /* storage blocked */ }
+    const inp = S && S.inp; if (!inp || !inp.cases || !Object.values(inp.cases).some(c => c && c.on)) return null;
+    return { input: inp, id: S.id || 'local', org: inp.org || '' };
+  },
+  async openImport() {
+    const E = await this.load();
+    if (!E) { UI.toast('The AI Budget planner could not be reached. Open this tool from symvayaai.com.'); return; }
+    const src = this.localPlan();
+    if (!src) { App.modal(`<h3>No AI Budget plan in this browser</h3><p class="small">Fill in the AI Budget planner in this browser first, then come back here. To work on a client's plan, open it from the team page.</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-close>Close</button><a class="btn pri" href="/ai-spend-planner/plan.html" target="_blank" rel="noopener">Open the AI Budget planner</a></div>`); return; }
+    const P = E.plan(src.input), F = E.fmt(P), p = App.p, cur = p.impact.ctx.currency || 'INR', rt = this.rate(p);
+    const flags = new Set(); P.rows.forEach(r => r.flags.forEach(x => flags.add(x[0])));
+    const yr1 = P.run ? Math.round(100 * P.year / P.run) : 100;
+    this._P = P; this._src = src;
+    App.modal(`<div class="sp-modal"><h3>Bring in the AI Budget plan${src.org ? ' for ' + esc(src.org) : ''}</h3>
+      <p class="small">Each use case comes in as a yearly cost line under "Models, tokens &amp; AI subscriptions", at its full run rate (${esc(F.short(P.run))} a year for the whole plan). That is prudent: with the planner's rollout, Year 1 is ${esc(F.short(P.year))}.</p>
+      <div class="tbl-wrap"><table class="t"><thead><tr><th></th><th>Use case</th><th>Vendor and plan</th><th class="n">Run cost a year</th></tr></thead><tbody>
+      ${P.rows.map(r => `<tr><td><input type="checkbox" data-sprow="${esc(r.id)}" checked aria-label="Bring in ${esc(r.name)}"></td><td>${esc(r.name)}</td><td class="small">${esc(r.vendor)}: ${esc(r.label)}</td><td class="n">${esc(F.short(r.run))}</td></tr>`).join('')}
+      </tbody></table></div>
+      <fieldset class="sp-fs"><legend class="small"><b>Where to put them</b></legend>
+        <label class="small"><input type="radio" name="spTo" value="this" checked> Add them all to this use case (${esc(p.meta.project || 'Untitled use case')})</label>
+        <label class="small"><input type="radio" name="spTo" value="each"> Make a new use case for each, to build a business case for each one</label></fieldset>
+      <div class="row" style="gap:12px;align-items:flex-end;flex-wrap:wrap">
+        <label class="f" style="width:150px"><span>US$1 in ${esc(cur)}</span><input type="number" step="any" id="spRate" value="${rt || ''}"></label>
+        <span class="tiny muted" style="max-width:420px">The planner works in US dollars and shows rupees at ₹93 to the dollar. Amounts come in as ${esc(cur)}, the currency of this customer's use cases.</span></div>
+      ${flags.size ? `<label class="small"><input type="checkbox" id="spRisk" checked> Add the planner's compliance flags to the risk register (${[...flags].map(esc).join(', ')}). You then estimate the probability and impact.</label>` : ''}
+      ${P.phase && yr1 < 100 ? `<label class="small"><input type="checkbox" id="spAdopt" checked> Cap Year 1 adoption at the share of the year these use cases are live in the rollout plan (about ${yr1}% for the whole plan)</label>` : ''}
+      <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-close>Cancel</button><button class="btn pri" data-spact="importGo">Bring in</button></div></div>`);
+  },
+  importGo() {
+    const P = this._P, src = this._src; if (!P) return;
+    const $1 = s => document.querySelector(s), sel = new Set([...document.querySelectorAll('[data-sprow]')].filter(x => x.checked).map(x => x.dataset.sprow));
+    const rows = P.rows.filter(r => sel.has(r.id)); if (!rows.length) { UI.toast('Tick at least one use case.'); return; }
+    const rt = num(($1('#spRate') || {}).value); if (!(rt > 0)) { UI.toast('Enter what US$1 is worth.'); return; }
+    const to = (document.querySelector('input[name="spTo"]:checked') || {}).value || 'this';
+    const o = { rate: rt, risk: !!($1('#spRisk') || {}).checked, adopt: !!($1('#spAdopt') || {}).checked, cur: App.p.impact.ctx.currency || 'INR' };
+    App.closeModal();
+    const n = to === 'each' ? this.intoEach(P, rows, src, o) : (this.into(App.p, P, rows, src, o), null);
+    App.ws.tool = 'imp'; App.ws.tab.imp = 'costs'; App.persist(); window.scrollTo(0, 0); App.render();
+    UI.toast(n ? `Brought in ${rows.length} use case${rows.length === 1 ? '' : 's'}: ${n.created} new${n.updated ? `, ${n.updated} updated` : ''}` : `Brought in ${rows.length} cost line${rows.length === 1 ? '' : 's'} from the AI Budget plan`);
+  },
+  /* put planner rows into one Compass use case; re-importing the same plan updates its lines */
+  into(p, P, rows, src, o) {
+    const I = p.impact; I.ctx.usdRate = o.rate;
+    rows.forEach(r => {
+      const key = src.id + ':' + r.id, name = `${r.name}: ${r.vendor}, ${r.label}`.slice(0, 160), rec = Math.round(r.run * o.rate);
+      const old = I.costs.find(k => k.spend === key);
+      if (old) { old.name = name; old.rec = rec; return; }
+      const ref = r.kind === 'seats' ? 'models.seats' : 'models.tokens';
+      I.costs.push({ id: uid('k'), ref, cat: 'models', name, mode: 'amt', one: 0, rec, g: 0, unit: 0, kind: 'opex', life: 0, phase: 6, owner: 'Technology', spend: key });
+      if (I.costNA) delete I.costNA[ref];
+    });
+    if (o.risk) {
+      const by = {}; rows.forEach(r => r.flags.forEach(([t, txt]) => { (by[t] = by[t] || { txt, names: [] }).names.push(r.name); }));
+      I.risks = I.risks || [];
+      Object.entries(by).forEach(([t, x]) => { const name = `${t}: ${x.names.join(', ')}`.slice(0, 160);
+        if (!I.risks.some(z => z.name === name)) I.risks.push({ id: uid('r'), name, layer: this.LAYER[t] || 'Regulatory compliance', p: 0, impact: 0, mit: x.txt }); });
+    }
+    if (o.adopt && P.phase) {
+      const run = rows.reduce((a, r) => a + r.run, 0), yr = rows.reduce((a, r) => a + r.year, 0);
+      if (run > 0 && Array.isArray(I.ctx.adoption)) I.ctx.adoption[0] = Math.min(num(I.ctx.adoption[0]), Math.round(100 * yr / run));
+    }
+    p.meta.spendPlan = { id: src.id, org: src.org, at: new Date().toISOString().slice(0, 10) };
+  },
+  blankish(p) { return !!p && !p.impact.costs.length && JSON.stringify(p.impact.drivers.map(d => d.v)) === JSON.stringify(NAV.blank().impact.drivers.map(d => d.v)) && /^(Use case \d+)?$/.test(p.meta.project || ''); },
+  intoEach(P, rows, src, o) {
+    const W = App.ws, out = { created: 0, updated: 0 }; let first = -1;
+    rows.forEach(r => {
+      const key = src.id + ':' + r.id;
+      let idx = W.projects.findIndex(x => x.meta && x.meta.spendKey === key);
+      if (idx >= 0) out.updated++;
+      else {
+        if (first < 0 && this.blankish(W.projects[W.active])) idx = W.active;
+        else { const n = NAV.blank(); n.id = uid('p'); W.projects.push(n); idx = W.projects.length - 1; }
+        out.created++;
+        const q = W.projects[idx]; q.meta.project = r.name; q.meta.iteration = 'From the AI Budget plan'; q.meta.org = q.meta.org || src.org || ''; q.meta.spendKey = key; q.impact.ctx.currency = o.cur;
+      }
+      this.into(W.projects[idx], P, [r], src, o);
+      if (first < 0) first = idx;
+    });
+    if (first >= 0) W.active = first;
+    return out;
+  },
+  /* plan opened from the team page: load it into that organisation's customer */
+  async handoff() {
+    if (!/[?&]spend=1/.test(location.search)) return;
+    let h = null; try { h = JSON.parse(localStorage.getItem(this.HANDOFF_KEY) || 'null'); localStorage.removeItem(this.HANDOFF_KEY); } catch (e) { /* storage blocked */ }
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+    const rec = h && h.plan;
+    if (!rec || !rec.input || Date.now() - h.at > 10 * 60 * 1000) { UI.toast('Nothing to open. Open the plan again from the team page.'); return; }
+    const E = await this.load(); if (!E) { UI.toast('The AI Budget planner could not be reached.'); return; }
+    const org = String(rec.input.org || '').trim() || 'New organisation', norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (norm(App.custName()) !== norm(org)) { const L = (Customers.load() || {}).list || {}; const hit = Object.keys(L).find(cid => norm(L[cid].name) === norm(org)); if (hit) App.switchCustomer(hit); else App.newCustomer(org, ''); }
+    const P = E.plan(rec.input), cur = P.cur === 'USD' ? 'USD' : 'INR';
+    const n = this.intoEach(P, P.rows, { id: rec.id || 'team', org }, { rate: this.FX[cur], risk: true, adopt: true, cur });
+    App.ws.tool = 'imp'; App.ws.tab.imp = 'costs'; App.persist(); window.scrollTo(0, 0); App.render();
+    UI.toast(`Opened ${org}'s AI Budget plan: ${n.created} new use case${n.created === 1 ? '' : 's'}${n.updated ? `, ${n.updated} updated` : ''}`);
+  },
+  bind() {
+    document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('[data-spmodel]'); if (s) this.pickModel(+s.dataset.spmodel, s.value); });
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-spact]'); if (!b) return;
+      if (b.dataset.spact === 'import') this.openImport(); else if (b.dataset.spact === 'importGo') this.importGo(); });
+  }
+};
+(() => {
+  const ci = IMP.costInputs; IMP.costInputs = function (k, i) { const h = ci.call(this, k, i); return k.mode === 'tokens' ? SPEND.picker(k, i) + h : h; };
+  const cv = IMP.views.costs; IMP.views.costs = function () { return SPEND.card() + cv.apply(this, arguments); };
+  const ho = App.handoff; App.handoff = function () { const r = ho.apply(this, arguments); SPEND.handoff(); return r; };
+  SPEND.bind();
+})();
+
 if (!/[?&]engine=1(&|$)/.test(location.search)) App.init();
 </script></body></html>

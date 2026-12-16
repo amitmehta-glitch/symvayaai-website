@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Team · SymVaya AI Decision Compass responses</title>
+<title>Team · SymVaya AI responses</title>
 <style>
   :root { --navy: #0F2235; --sea: #1E5A82; --gold: #C99632; --line: #D8E0E5; --muted: #586A7B; --red: #B4413C; --bg: #F4F6F8; }
   * { box-sizing: border-box; }
@@ -32,7 +32,7 @@
 </style>
 </head>
 <body>
-<header><b>SymVaya AI Decision Compass</b><h1>Assessment responses</h1></header>
+<header><b>SymVaya AI · team only</b><h1>Assessment responses and AI budget plans</h1></header>
 <main>
   <div class="card" id="login">
     <label for="tok">Team password</label>
@@ -44,6 +44,11 @@
     <div class="row" style="justify-content:space-between"><h2 style="margin:0;font:400 19px Georgia,serif">Organisations</h2><button id="refresh">Refresh</button></div>
     <p class="muted">Responses are grouped by company email domain. Open an organisation in the tool to build its report; reports are sent only after the team has reviewed them.</p>
     <table><thead><tr><th>Organisation</th><th>Domain</th><th class="n">Responses</th><th>Last response</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+  <div class="card" id="spend" hidden>
+    <h2 style="margin:0;font:400 19px Georgia,serif">AI budget plans</h2>
+    <p class="muted">Plans from the public AI Budget planner. Open one in the Decision Compass Impact Model: each use case becomes a business case with its AI usage cost, compliance risks and rollout already filled in, so the workshop starts from the client's own numbers.</p>
+    <table><thead><tr><th>Organisation</th><th>Person</th><th class="n">Budget request</th><th class="n">Use cases</th><th>Built</th><th></th></tr></thead><tbody id="spendRows"></tbody></table>
   </div>
 </main>
 <script>
@@ -63,21 +68,34 @@
         ${open[o.domain] ? o.people.map(p => `<tr class="people"><td colspan="3">${esc(p.name)} <span class="muted">· ${esc(p.role || '')}${p.seniority ? ' · ' + esc(p.seniority) : ''}</span></td><td>${when(p.at)}</td><td><button class="danger" data-del="${esc(o.domain)}" data-person="${esc(p.person)}" data-name="${esc(p.name)}">Delete response</button></td></tr>`).join('') + `<tr class="people"><td colspan="5"><button class="danger" data-delorg="${esc(o.domain)}">Delete this organisation and all its responses</button></td></tr>` : ''}`).join('');
     } catch (e) { say(e.message, true); if (/password/i.test(e.message)) { token = ''; try { sessionStorage.removeItem('ean.team'); } catch (x) {} $('login').hidden = false; $('list').hidden = true; } }
   }
+  let plans = [];
+  const money = (v, cur) => { if (!isFinite(v)) return '—'; if (cur === 'USD') return '$' + (v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : Math.round(v).toLocaleString('en-US')); const r = v * 93; return '₹' + (r >= 1e7 ? (r / 1e7).toFixed(2) + ' crore' : r >= 1e5 ? (r / 1e5).toFixed(1) + ' lakh' : Math.round(r).toLocaleString('en-IN')); };
+  async function loadSpend() {
+    try { plans = (await api('spend')).plans || []; $('spend').hidden = false;
+      $('spendRows').innerHTML = plans.length ? plans.map((x, i) => { const p = x.plan, R = p.respondent || {}, res = p.result || {};
+        return `<tr><td><b>${esc(p.input && p.input.org)}</b><br><span class="muted">${esc(x.key.split('/')[0])}</span></td><td>${esc(R.name)}<br><span class="muted">${esc(R.roleName || '')}${p.consent && p.consent.contact ? ' · open to contact' : ''}</span></td>
+          <td class="n">${money(res.ask, res.cur)}</td><td class="n">${(res.rows || []).length}</td><td>${when(p.submittedAt)}</td>
+          <td><div class="row"><button class="pri" data-spopen="${i}">Open in the Impact Model</button><button class="danger" data-spdel="${i}">Delete</button></div></td></tr>`; }).join('')
+        : '<tr><td colspan="6" class="muted">No plans yet.</td></tr>';
+    } catch (e) { say(e.message, true); }
+  }
   const responsesOf = async (d) => (await api('responses?domain=' + encodeURIComponent(d))).responses;
-  $('go').onclick = () => { token = $('tok').value.trim(); try { sessionStorage.setItem('ean.team', token); } catch (e) {} load(); };
+  $('go').onclick = () => { token = $('tok').value.trim(); try { sessionStorage.setItem('ean.team', token); } catch (e) {} load().then(() => { if (token) loadSpend(); }); };
   $('tok').onkeydown = (e) => { if (e.key === 'Enter') $('go').click(); };
-  $('refresh').onclick = load;
+  $('refresh').onclick = () => { load(); loadSpend(); };
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     try {
       if (d.open) { const list = await responsesOf(d.open); localStorage.setItem('ean.handoff', JSON.stringify({ at: Date.now(), responses: list })); window.open('/navigator/tool/?handoff=1', '_blank', 'noopener'); say(`Opened ${list.length} response${list.length === 1 ? '' : 's'} in the tool, in a new tab.`); }
       if (d.dl) { const list = await responsesOf(d.dl); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(list, null, 1)], { type: 'application/json' })); a.download = `responses-${d.dl}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+      if (d.spopen) { const x = plans[+d.spopen]; localStorage.setItem('ean.spendHandoff', JSON.stringify({ at: Date.now(), plan: x.plan })); window.open('/navigator/tool/?spend=1', '_blank', 'noopener'); say(`Opened ${x.plan.input.org}'s AI budget plan in the tool, in a new tab.`); }
+      if (d.spdel) { const x = plans[+d.spdel]; if (!confirm(`Delete ${x.plan.respondent.name}'s AI budget plan for ${x.plan.input.org}? This cannot be undone.`)) return; await api('spend?key=' + encodeURIComponent(x.key), { method: 'DELETE' }); say('Plan deleted.'); loadSpend(); }
       if (d.who) { open[d.who] = !open[d.who]; load(); }
       if (d.del) { if (!confirm(`Delete ${d.name}'s response from ${d.del}? This cannot be undone.`)) return; await api(`responses?domain=${encodeURIComponent(d.del)}&person=${encodeURIComponent(d.person)}`, { method: 'DELETE' }); say('Response deleted.'); load(); }
       if (d.delorg) { const typed = prompt(`This deletes every response from ${d.delorg} and cannot be undone. Type the domain to confirm.`); if (typed !== d.delorg) return; const r = await api('org?domain=' + encodeURIComponent(d.delorg), { method: 'DELETE' }); say(`Deleted ${r.deleted} response${r.deleted === 1 ? '' : 's'}.`); load(); }
     } catch (err) { say(err.message, true); }
   });
-  if (token) load();
+  if (token) load().then(() => { if (token) loadSpend(); });
 })();
 </script>
 </body>
