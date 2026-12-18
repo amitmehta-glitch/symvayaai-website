@@ -25,7 +25,7 @@ function clean(r) {
     cases[id] = { on: a.on === true, off: a.off === true, prio: oneOf(a.prio, PRIOS.map(x => x[0]), 'bal'), vol: num(a.vol, 1, 1e9, 1), data: oneOf(a.data, DATA.map(d => d[0]), 'internal'), start: Math.round(num(a.start, 1, 12, 1)) };
   }
   const input = { org: str(i.org, 120), size: oneOf(i.size, SIZES.map(s => s.id), 'ent'), sector: oneOf(i.sector, SECTORS.map(s => s[0]), 'other'),
-    suite: oneOf(i.suite, SUITES.map(s => s[0]), 'none'), maxV: [0, 1, 2].includes(Number(i.maxV)) ? Number(i.maxV) : 2, cur: i.cur === 'USD' ? 'USD' : 'INR', cases,
+    suite: oneOf(i.suite, SUITES.map(s => s[0]), 'none'), maxV: [0, 1, 2].includes(Number(i.maxV)) ? Number(i.maxV) : 2, speed: oneOf(i.speed, ['fast', 'typical', 'slow'], 'typical'), season: Math.round(num(i.season, 10, 90, 50)), cur: i.cur === 'USD' ? 'USD' : 'INR', cases,
     vset: oneOf(i.vset, [...VSETS.map(s => s.k), 'custom'], 'big'), vendors: Array.isArray(i.vendors) ? i.vendors.filter(v => VALL.includes(v)) : [],
     india: i.india === true, phase: i.phase !== false, cont: num(i.cont, 0, 100, 15) };
   const role = Math.round(num(R.role, 0, ROLES.length - 1, ROLES.length - 1));

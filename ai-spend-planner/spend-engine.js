@@ -251,7 +251,13 @@ function vendorSet(){
 const DEFS={assistant:['internal',0,1,3],coding:['internal',0,1,2],agentic:['regulated',1,4,3],agentRes:['internal',0,4,3],agentOps:['internal',0,3,3],voice:['personal',0,3,3],calls:['personal',0,2,2],support:['personal',0,2,3],media:['public',0,1,1],docs:['personal',0,2,2],rag:['internal',0,2,2],claims:['regulated',1,3,3]};
 function norm(u){const d=DEFS[u.tpl]||['internal',0,1,1];if(u.data==null)u.data=d[0];if(u.decide==null)u.decide=!!d[1];if(u.start==null)u.start=d[2];if(u.ramp==null)u.ramp=d[3];return u}
 const sens=u=>u.data==='personal'||u.data==='regulated';
-const fm=(u,m)=>{if(S.phase===false)return 1;const s=Math.min(12,Math.max(1,Math.round(u.start||1))),r=Math.max(1,Math.round(u.ramp||1));return m<s?0:Math.min(1,(m-s+1)/r)};
+// timing: how fast teams take up new tools stretches each use case's ramp; seasonality moves
+// customer-facing, pay-per-use volume between the two halves of the plan year (yearly volume unchanged)
+export const SPEEDS=[['fast','Fast: about half the usual time'],['typical','Typical'],['slow','Slow: about twice as long']];
+const SPEED_X={fast:.5,typical:1,slow:2};
+const SEASONAL=['support','voice','calls','docs','claims','agentOps','agentic','media'];
+const sw=(u,m)=>!S.season||S.season===50||!SEASONAL.includes(u.tpl)?1:(m<=6?2*S.season/100:2*(100-S.season)/100);
+const fm=(u,m)=>{let ph=1;if(S.phase!==false){const s=Math.min(12,Math.max(1,Math.round(u.start||1))),r=Math.max(1,Math.round((u.ramp||1)*(SPEED_X[S.speed]||1)));ph=m<s?0:Math.min(1,(m-s+1)/r)}return ph*sw(u,m)};
 const fac=u=>{let t=0;for(let m=1;m<=12;m++)t+=fm(u,m);return t};
 const addNote=(x,n)=>{x.note=x.note?x.note+'; '+n:n};
 function adjust(u,o){
@@ -329,7 +335,7 @@ function build(inp){
  const vset=VSETS.find(s=>s.k===inp.vset);
  st.allow=vset?allowSet(vset.list):allowSet(VALL.filter(v=>(inp.vendors||[]).includes(v)));
  if(!VALL.some(v=>st.allow[v]))st.allow=allowSet([...BIG,'Microsoft']);
- Object.assign(st,{uses,cur:inp.cur==='USD'?'USD':'INR',fx:93,cont:clampN(inp.cont,15,0,100),grow:40,phase:inp.phase!==false,india:!!inp.india,head:1.5,sector:inp.sector||SECTOR_OF[size],suite:inp.suite||'none',maxV:[0,1,2].includes(Number(inp.maxV))?Number(inp.maxV):2});
+ Object.assign(st,{uses,cur:inp.cur==='USD'?'USD':'INR',fx:93,cont:clampN(inp.cont,15,0,100),grow:40,phase:inp.phase!==false,india:!!inp.india,head:1.5,sector:inp.sector||SECTOR_OF[size],suite:inp.suite||'none',speed:SPEED_X[inp.speed]?inp.speed:'typical',season:(n=>isFinite(n)&&n>=10&&n<=90&&n!==50?Math.round(n):0)(Number(inp.season)),maxV:[0,1,2].includes(Number(inp.maxV))?Number(inp.maxV):2});
  return st;
 }
 const clampN=(v,d,lo,hi)=>{const n=Number(v);return isFinite(n)?Math.min(hi,Math.max(lo,n)):d};
@@ -421,7 +427,7 @@ export function plan(inp){
   return{id:x.u.tpl,name:x.u.name,prio:x.u.prio,prios,kind:x.u.kind,vendor:x.r.pick.v,label:x.r.pick.label,note:x.r.pick.note||'',none:x.r.none,year:x.b,high:x.h,run:x.run,
    vol:x.u[unit],volLabel:CASES[x.u.tpl].vl,start:x.u.start,data:x.u.data,per:x.r.pick.per,perUnit:x.u.unit,human:x.u.kind==='agent'?x.u.human:null,alts,flags:flagsFor(x.u,x.r.pick)}});
  return{input:inp,size:S.size,sector:S.sector,cur:S.cur,fx:S.fx,cont:S.cont,grow:S.grow,phase:S.phase,india:S.india,
-  allowed:VALL.filter(v=>S.allow[v]),maxV:S.maxV,vendors:[...new Set(T.rows.filter(x=>x.u.kind!=='media').map(x=>x.r.pick.v))],suiteVendor:SUITE_V[S.suite]||null,ask:T.ask,year:T.b,high:T.h,run:T.run,months:T.months,seatShare:T.b?T.seat/T.b:0,
+  allowed:VALL.filter(v=>S.allow[v]),speed:S.speed,season:S.season,seasonal:S.uses.filter(u=>SEASONAL.includes(u.tpl)).map(u=>u.name),maxV:S.maxV,vendors:[...new Set(T.rows.filter(x=>x.u.kind!=='media').map(x=>x.r.pick.v))],suiteVendor:SUITE_V[S.suite]||null,ask:T.ask,year:T.b,high:T.h,run:T.run,months:T.months,seatShare:T.b?T.seat/T.b:0,
   allVendorsYear:totals(ALLA).b,rows,savings:savings(T),limits:capPlan(),risks:risks(T)};
 }
 // money formatting in the plan's currency
