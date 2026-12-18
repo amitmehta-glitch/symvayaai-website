@@ -68,11 +68,11 @@ main{padding:32px 0 64px}
 .uc>label b{display:block;font-size:15.5px}
 .uc>label span{display:block;font-size:13.5px;color:var(--muted)}
 .uc .more[hidden]{display:none}
-.t.adj select{padding:7px 8px;border:1px solid var(--line-2);border-radius:8px;background:#fff;font-size:14px;max-width:100%}
-.t.adj tr.out td{color:var(--muted)}.t.adj tr.out b{font-weight:500}
-.adj-v{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.adj-v label{font-weight:600;font-size:14px}.adj-v select{padding:7px 8px;border:1px solid var(--line-2);border-radius:8px;background:#fff;font-size:14px}
+.ucbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:14px;font-size:14px;color:var(--muted)}.ucbar span{font-weight:600;color:var(--text)}
+.lb{background:none;border:0;padding:0;color:var(--blue);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ucc{margin-left:auto;font-style:normal;font-size:13.5px;font-weight:600;color:var(--text);white-space:nowrap;padding-left:8px}
 ul.src{columns:2;column-gap:28px;padding-left:18px;font-size:14px}ul.src li{margin:0 0 6px;break-inside:avoid}
-.uc .more{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 14px 14px 44px}
+.uc .more{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr) minmax(0,.7fr) minmax(0,1.3fr);gap:10px;padding:0 14px 14px 44px}
 .uc .more label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
 .uc .more input,.uc .more select{width:100%;padding:9px 10px;border:1px solid var(--line-2);border-radius:8px;background:#fff;font-size:15px;color:var(--text)}
 .checks{display:grid;gap:8px}
@@ -208,7 +208,13 @@ function estimate() {
   if (S.step === 0 || S.done) { el.innerHTML = ''; return; }
   const p = E.plan(S.inp), f = E.fmt(p);
   el.innerHTML = p.rows.length ? `Estimated budget so far <b>${esc(f.short(p.ask))}</b>` : 'Pick at least one use case';
+  if (STEPS[S.step] !== 'cases') return;
+  const C = S.inp.cases, by = Object.fromEntries(p.rows.map(r => [r.id, r])), n = Object.values(C).filter(a => a.on).length;
+  const cnt = document.getElementById('uccount'); if (cnt) cnt.textContent = `${n} of ${Object.keys(C).length} selected`;
+  Object.keys(C).forEach(id => { const r = by[id], c = document.getElementById('ucc-' + id); if (c) c.textContent = r ? `${f.short(r.year)} in year one` : '';
+    const sel = document.querySelector(`[data-prio="${id}"]`); if (sel && r && r.prios) [...sel.options].forEach(o => { o.textContent = `${PRIO_N[o.value]}: ${f.short(r.prios[o.value].year)}`; }); });
 }
+const PRIO_N = Object.fromEntries(E.PRIOS);
 
 /* ---------- step 1: organisation ---------- */
 const VLIM_D = { 1: 'Simplest to run; costs more where one vendor is not the cheapest', 2: 'A main vendor and a second one where it saves real money (recommended)', 0: 'Lowest cost, but more contracts and security reviews' };
@@ -239,13 +245,14 @@ const MONTHS = Array.from({ length: 12 }, (_, k) => k + 1);
 function cases() {
   const c = S.inp.cases;
   const item = (id) => { const k = E.CASES[id], a = c[id];
-    return `<div class="uc${a.on ? ' on' : ''}" id="uc-${id}"><label><input type="checkbox" data-on="${id}"${a.on ? ' checked' : ''}><span><b>${esc(k.n)}</b><span>${esc(k.d)}</span></span></label>
+    return `<div class="uc${a.on ? ' on' : ''}" id="uc-${id}"><label><input type="checkbox" data-on="${id}"${a.on ? ' checked' : ''}><span><b>${esc(k.n)}</b><span>${esc(k.d)}</span></span><em class="ucc" id="ucc-${id}"></em></label>
     <div class="more"${a.on ? '' : ' hidden'}><label>${esc(k.vl)}<input type="number" min="1" step="any" inputmode="numeric" data-vol="${id}" value="${esc(a.vol)}"></label>
     <label>Data it uses<select data-data="${id}">${E.DATA.map(([v, n]) => `<option value="${v}"${a.data === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
     <label>Goes live in<select data-start="${id}">${MONTHS.map(m => `<option value="${m}"${Number(a.start) === m ? ' selected' : ''}>Month ${m}</option>`).join('')}</select></label>
     ${id === 'media' ? '' : `<label>What matters most<select data-prio="${id}">${E.PRIOS.map(([v, n]) => `<option value="${v}"${(a.prio || 'bal') === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`}</div></div>`; };
   return `<div class="card"><p class="step-kicker">Step 2 · Your AI use cases</p><h1 class="step-title">Which AI use cases are you planning?</h1>
-  <p class="step-lede">We have ticked the ones typical for your size. Tick or untick to match your plans, and adjust the rough volumes. A good guess is enough. For each one, say what matters most: lowest cost, a balance, or the best quality of answers.</p>
+  <p class="step-lede">We have ticked the ones typical for your size. Tick the ones you plan and untick the rest; each shows its year-one cost. Adjust the rough volumes (a good guess is enough) and say what matters most: lowest cost, a balance, or the best quality of answers.</p>
+  <div class="ucbar"><span id="uccount"></span><button type="button" class="lb" id="ucall">Select all</button><button type="button" class="lb" id="ucnone">Clear all</button></div>
   ${E.GROUPS.map(g => `<div class="group"><h2>${esc(g.n)}</h2>${g.ids.map(item).join('')}</div>`).join('')}
   <div id="err"></div>
   <div class="nav-btns"><button class="btn btn-ghost" id="back">Back</button><button class="btn btn-gold" id="next">Next: vendors and rules</button></div></div>`;
@@ -313,18 +320,11 @@ function memoText(p, f, o) {
   const fl = p.rows.filter(r => r.flags.length).map(r => `- ${r.name}: ${r.flags.map(x => x[0]).join(', ')}`);
   return `AI budget request, year one\n${o.org}. Prepared ${o.date} with the SymVaya AI Spend Planner, from list prices as of ${E.PRICES_AS_OF}.\n\nRequest: ${f.short(p.ask)} for the first year, being the expected cost of ${f.short(p.year)} plus a ${p.cont}% safety margin. Spending ceiling: ${f.short(p.high)}, the cost if usage grows ${p.grow}% and more work moves to stronger models.${p.phase && p.run - p.year > 1 ? ` Use cases go live in stages; once all are fully live they will cost ${f.short(p.run)} a year, the figure to plan for in year two.` : ''}\n\nWhere the money goes:\n${lines.join('\n')}\n${lim.length ? `\nSpending limits per user, with alerts at 75% and 90%:\n${lim.join('\n')}\n` : ''}${fl.length ? `\nCompliance checks before launch:\n${fl.join('\n')}\n` : ''}\nVendors: ${p.vendors.join(', ')}, chosen from ${p.allowed.join(', ')}${p.maxV ? `, limited to ${p.maxV === 1 ? 'one main vendor' : 'two vendors'} besides the office suite to keep contracts and security reviews manageable` : ''}. Prices are list prices from each vendor's published pricing page, checked on ${E.PRICES_AS_OF}.\n\nRisks:\n${p.risks.map(x => '- ' + x).join('\n')}\n\nDecision requested: approve ${f.short(p.ask)} with a quarterly review, and set spending limits per use case at the ceiling.`;
 }
-const PRIO_N = Object.fromEntries(E.PRIOS);
+const prioNote = (r, f) => { if (!r.prios) return ''; const p0 = r.prio || 'bal', cur = r.prios[p0].year;
+  const bits = E.PRIOS.filter(([k]) => k !== p0 && Math.abs(r.prios[k].year - cur) > Math.max(1, cur * .01)).map(([k, n]) => { const d = r.prios[k].year - cur; return `${n.toLowerCase()} would cost ${f.short(Math.abs(d))} ${d > 0 ? 'more' : 'less'}`; });
+  const head = p0 === 'quality' ? 'Set for best quality' : p0 === 'cost' ? 'Set for lowest cost' : 'Set for a balance of cost and quality';
+  return `<br><span class="small">${head}${bits.length ? `; in year one, ${bits.join(' and ')}` : ''}.</span>`; };
 const stale = () => Date.now() - Date.parse(E.PRICES_CHECKED) > 45 * 864e5;
-function adjust(p, f) {
-  const C = S.inp.cases, ids = Object.keys(C).filter(id => C[id].on || C[id].off), by = Object.fromEntries(p.rows.map(r => [r.id, r]));
-  const sel = (id, r) => id === 'media' ? '<span class="small">Set by the image and video models</span>'
-    : `<select data-rprio="${id}" aria-label="What matters most for ${esc(E.CASES[id].n)}">${E.PRIOS.map(([v, n]) => `<option value="${v}"${(C[id].prio || 'bal') === v ? ' selected' : ''}>${esc(n)}${r && r.prios ? ': ' + esc(f.short(r.prios[v].year)) : ''}</option>`).join('')}</select>`;
-  return `<h2 class="no-print">Adjust the plan</h2><p class="sub no-print">Untick a use case to leave it out, or change what matters most for it. Each option shows its year-one cost. The budget, limits and memo below update at once.</p>
-  <div class="scroll no-print"><table class="t adj"><thead><tr><th>In plan</th><th>Use case</th><th>What matters most</th><th class="n">Year one</th></tr></thead><tbody>${ids.map(id => { const r = by[id], inc = !!C[id].on;
-    return `<tr class="${inc ? '' : 'out'}"><td><input type="checkbox" data-incl="${id}"${inc ? ' checked' : ''} aria-label="Include ${esc(E.CASES[id].n)}"></td><td><b>${esc(E.CASES[id].n)}</b></td><td>${sel(id, r)}</td><td class="n">${r ? esc(f.short(r.year)) : 'Left out'}</td></tr>`; }).join('')}</tbody></table></div>
-  <div class="adj-v no-print"><label for="rmaxv">AI vendors to run</label><select id="rmaxv">${E.VLIMITS.map(([v, n]) => `<option value="${v}"${Number(S.inp.maxV ?? 2) === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select><span class="small">Now using ${esc(p.vendors.join(', '))}.</span><span class="small" id="adjmsg" role="status"></span></div>
-  <p class="small no-print" style="margin-top:6px">The copy we saved and emailed keeps your original answers.</p>`;
-}
 function report(p, o) {
   const f = E.fmt(p), date = new Date(o.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   const top = p.rows[0], maxY = Math.max(1, ...p.rows.map(r => r.year));
@@ -336,7 +336,7 @@ function report(p, o) {
     <div class="tile"><p class="l">Spending ceiling</p><p class="v">${esc(f.short(p.high))}</p><p class="s">If usage grows ${p.grow}%</p></div>
     <div class="tile"><p class="l">Once fully live</p><p class="v">${esc(f.short(p.run))}</p><p class="s">A year, for planning year two</p></div></div>`;
   const bars = `<div class="rows">${p.rows.map(r => `<div class="r"><div class="nm">${esc(r.name)}<small>${esc(r.vendor)}</small></div><div class="tr"><i style="width:${Math.max(.5, 100 * r.year / maxY)}%"></i></div><div class="v">${esc(f.short(r.year))}</div></div>`).join('')}</div>`;
-  const recs = `<div class="scroll"><table class="t"><thead><tr><th>Use case</th><th>Recommended vendor and plan</th><th class="n">Year one</th><th>Next-best options, a year once live</th></tr></thead><tbody>${p.rows.map(r => `<tr><td><b>${esc(r.name)}</b><br><span class="small">${esc(r.volLabel)}: ${Number(r.vol).toLocaleString('en-IN')} · live from month ${r.start}</span></td><td><b>${esc(r.vendor)}</b>: ${esc(r.label)}${r.prio && r.prio !== 'bal' ? `<br><span class="small">Chosen for ${r.prio === 'quality' ? 'best quality' : 'lowest cost'}</span>` : ''}${r.per != null && r.human ? `<br><span class="small">${esc(f.money2(r.per))} per ${esc(r.perUnit)}, against about ${esc(f.money2(r.human))} done by staff</span>` : ''}${r.note ? `<br><span class="small">${esc(r.note)}</span>` : ''}${r.none ? '<br><span class="small">No accepted vendor offers this; showing the lowest-cost option overall.</span>' : ''}</td><td class="n">${esc(f.short(r.year))}</td><td class="small">${r.alts.length ? r.alts.map(a => `${esc(a.vendor)}: ${esc(a.label)}, ${esc(f.short(a.run))}`).join('<br>') : 'None among the vendors you accept'}</td></tr>`).join('')}</tbody></table></div>`;
+  const recs = `<div class="scroll"><table class="t"><thead><tr><th>Use case</th><th>Recommended vendor and plan</th><th class="n">Year one</th><th>Next-best options, a year once live</th></tr></thead><tbody>${p.rows.map(r => `<tr><td><b>${esc(r.name)}</b><br><span class="small">${esc(r.volLabel)}: ${Number(r.vol).toLocaleString('en-IN')} · live from month ${r.start}</span></td><td><b>${esc(r.vendor)}</b>: ${esc(r.label)}${prioNote(r, f)}${r.per != null && r.human ? `<br><span class="small">${esc(f.money2(r.per))} per ${esc(r.perUnit)}, against about ${esc(f.money2(r.human))} done by staff</span>` : ''}${r.note ? `<br><span class="small">${esc(r.note)}</span>` : ''}${r.none ? '<br><span class="small">No accepted vendor offers this; showing the lowest-cost option overall.</span>' : ''}</td><td class="n">${esc(f.short(r.year))}</td><td class="small">${r.alts.length ? r.alts.map(a => `${esc(a.vendor)}: ${esc(a.label)}, ${esc(f.short(a.run))}`).join('<br>') : 'None among the vendors you accept'}</td></tr>`).join('')}</tbody></table></div>`;
   const sav = p.savings.length ? `<div class="save">${p.savings.map(s => `<div><b>${esc(f.short(s.amount))}</b><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`).join('')}</div><p class="small" style="margin-top:8px">Savings are per year and overlap, so they do not add up.</p>` : '<p>Every use case already uses the best-value option among your vendors.</p>';
   const lims = p.limits.length ? p.limits.map(l => l.metered ? `<div class="lim"><h3>${esc(l.name)}</h3><p class="small">${esc(l.vendor)}: ${esc(l.plan)} · ${l.users.toLocaleString('en-IN')} active users</p><div class="scroll"><table class="t"><thead><tr><th>Type of user</th><th class="n">Users</th><th class="n">Expected a month</th><th class="n">Limit a month</th><th class="n">Alerts at</th></tr></thead><tbody>${l.rows.map(x => `<tr><td>${esc(x.name)} (${x.share}%)</td><td class="n">${x.count.toLocaleString('en-IN')}</td><td class="n">${esc(f.money(x.exp))}</td><td class="n"><b>${esc(f.money(x.cap))}</b></td><td class="n">${esc(f.money(x.cap * .75))} and ${esc(f.money(x.cap * .9))}</td></tr>`).join('')}</tbody></table></div><p class="small" style="margin-top:8px">If every user reached their limit, usage would cost ${esc(f.short(l.exposure))} a month against ${esc(f.short(l.budget))} budgeted. Users who need more ask for an increase, and their manager approves it.</p></div>`
     : `<div class="lim"><h3>${esc(l.name)}</h3><p class="small">${esc(l.vendor)}: ${esc(l.plan)}. A flat price per seat with the vendor’s own usage limits, so no spending limit is needed. The most it can cost is ${esc(f.short(l.monthly))} a month.</p></div>`).join('') : '<p>No user licences in this plan.</p>';
@@ -351,7 +351,6 @@ function report(p, o) {
   <div class="rep-body">
     <h2>In short</h2><p class="lead">${esc(lead)}</p>${tiles}
     <p class="status no-print" id="status">${sent}</p>
-    ${adjust(p, f)}
     <h2>Where the money goes</h2><p class="sub">Expected cost in year one, by use case.</p>${bars}
     <h2>Vendor and plan for each use case</h2><p class="sub">The best-value option for what matters most in each use case, using ${esc(p.vendors.join(' and '))}${p.maxV ? ` (you chose ${p.maxV === 1 ? 'one main vendor' : 'up to two vendors'}, besides your office suite)` : ''}. The alternatives come from all the vendors you accept (${esc(p.allowed.join(', '))}). Quality differs between vendors, so test before you commit.</p>${recs}
     <h2>Ways to lower the budget</h2><p class="sub">Worked out from the same prices. Check each with your AI team before you count it.</p>${sav}
@@ -377,12 +376,14 @@ function render() {
   if (S.done) { app.innerHTML = report(E.plan(S.inp), snapOpts()); bindReport(); window.scrollTo(0, 0); return; }
   const k = STEPS[S.step];
   app.innerHTML = k === 'org' ? org() : k === 'cases' ? cases() : k === 'rules' ? rules() : you();
-  bindStep(); window.scrollTo(0, 0);
+  bindStep(); window.scrollTo(0, 0); estimate();
 }
 function showErr(t) { const e = app.querySelector('#err'); e.innerHTML = `<p class="err" role="alert">${esc(t)}</p>`; }
 function bindStep() {
   const k = STEPS[S.step];
   if (k === 'cases') {
+    const all = (on) => { const y = window.scrollY; Object.values(S.inp.cases).forEach(a => { a.on = on; a.off = false; }); save(); app.innerHTML = cases(); bindStep(); window.scrollTo(0, y); estimate(); };
+    app.querySelector('#ucall').addEventListener('click', () => all(true)); app.querySelector('#ucnone').addEventListener('click', () => all(false));
     app.querySelectorAll('[data-on]').forEach(x => x.addEventListener('change', () => { const id = x.dataset.on; S.inp.cases[id].on = x.checked; S.inp.cases[id].off = false; const box = app.querySelector('#uc-' + id); box.classList.toggle('on', x.checked); box.querySelector('.more').hidden = !x.checked; save(); estimate(); }));
     app.querySelectorAll('[data-vol]').forEach(x => x.addEventListener('input', () => { const v = Number(x.value); if (isFinite(v) && v > 0) { S.inp.cases[x.dataset.vol].vol = v; save(); estimate(); } }));
     app.querySelectorAll('[data-data]').forEach(x => x.addEventListener('change', () => { S.inp.cases[x.dataset.data].data = x.value; save(); estimate(); }));
@@ -406,13 +407,7 @@ function bindStep() {
   });
 }
 const snapOpts = () => ({ org: S.inp.org, name: S.you.name, role: S.you.role !== '' ? ROLES[Number(S.you.role)] : '', at: S.done.at, send: S.done.send, email: S.you.email });
-function rerender() { const y = window.scrollY; save(); app.innerHTML = report(E.plan(S.inp), snapOpts()); bindReport(); window.scrollTo(0, y); }
 function bindReport() {
-  app.querySelectorAll('[data-incl]').forEach(x => x.addEventListener('change', () => { const id = x.dataset.incl, C = S.inp.cases;
-    if (!x.checked && !Object.keys(C).some(k => k !== id && C[k].on)) { x.checked = true; app.querySelector('#adjmsg').textContent = 'Keep at least one use case in the plan.'; return; }
-    C[id].on = x.checked; C[id].off = !x.checked; rerender(); }));
-  app.querySelectorAll('[data-rprio]').forEach(x => x.addEventListener('change', () => { S.inp.cases[x.dataset.rprio].prio = x.value; rerender(); }));
-  const mv = app.querySelector('#rmaxv'); if (mv) mv.addEventListener('change', () => { S.inp.maxV = Number(mv.value); rerender(); });
   const p = app.querySelector('#print'); if (p) p.addEventListener('click', () => window.print());
   const ed = app.querySelector('#edit'); if (ed) ed.addEventListener('click', () => { S.done = null; S.step = 0; save(); render(); });
   const cp = app.querySelector('#copy'); if (cp) cp.addEventListener('click', () => { navigator.clipboard.writeText(app.querySelector('#memo').textContent).then(() => { app.querySelector('#copied').textContent = 'Copied'; }, () => { app.querySelector('#copied').textContent = 'Copy blocked: select the memo text and copy it'; }); });
