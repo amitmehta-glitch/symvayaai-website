@@ -3,7 +3,7 @@
    SymVaya team a plan arrived. */
 import { getStore } from '@netlify/blobs';
 import { json, sha, env, workDomain, sendMail } from './lib/common.mjs';
-import { plan, fmt, CASES, SIZES, SECTORS, SUITES, DATA, VSETS, VALL, PRICES_AS_OF } from '../../ai-spend-planner/spend-engine.js';
+import { plan, fmt, CASES, SIZES, SECTORS, SUITES, DATA, PRIOS, VSETS, VALL, PRICES_AS_OF } from '../../ai-spend-planner/spend-engine.js';
 
 const MAX_BODY = 40 * 1024, PER_IP_HOUR = 30, MAILS_PER_DAY = 3;
 const ROLES = ['CFO or finance leader', 'CIO, CTO or technology leader', 'Chief AI, data or digital officer', 'CEO, founder or business head', 'Procurement or vendor management', 'Consultant or adviser', 'Other'];
@@ -22,10 +22,10 @@ function clean(r) {
   const cases = {};
   for (const id of Object.keys(CASES)) {
     const a = (i.cases || {})[id] || {};
-    cases[id] = { on: a.on === true, vol: num(a.vol, 1, 1e9, 1), data: oneOf(a.data, DATA.map(d => d[0]), 'internal'), start: Math.round(num(a.start, 1, 12, 1)) };
+    cases[id] = { on: a.on === true, off: a.off === true, prio: oneOf(a.prio, PRIOS.map(x => x[0]), 'bal'), vol: num(a.vol, 1, 1e9, 1), data: oneOf(a.data, DATA.map(d => d[0]), 'internal'), start: Math.round(num(a.start, 1, 12, 1)) };
   }
   const input = { org: str(i.org, 120), size: oneOf(i.size, SIZES.map(s => s.id), 'ent'), sector: oneOf(i.sector, SECTORS.map(s => s[0]), 'other'),
-    suite: oneOf(i.suite, SUITES.map(s => s[0]), 'none'), cur: i.cur === 'USD' ? 'USD' : 'INR', cases,
+    suite: oneOf(i.suite, SUITES.map(s => s[0]), 'none'), maxV: [0, 1, 2].includes(Number(i.maxV)) ? Number(i.maxV) : 2, cur: i.cur === 'USD' ? 'USD' : 'INR', cases,
     vset: oneOf(i.vset, [...VSETS.map(s => s.k), 'custom'], 'big'), vendors: Array.isArray(i.vendors) ? i.vendors.filter(v => VALL.includes(v)) : [],
     india: i.india === true, phase: i.phase !== false, cont: num(i.cont, 0, 100, 15) };
   const role = Math.round(num(R.role, 0, ROLES.length - 1, ROLES.length - 1));
@@ -69,7 +69,7 @@ export default async (req, context) => {
 
   const p = clean(body && body.response);
   if (!p || !p.id || !p.respondent.name || !p.input.org) return json(400, { error: 'Not a valid plan.' });
-  if (!Object.values(p.input.cases).some(a => a.on)) return json(400, { error: 'Pick at least one use case.' });
+  if (!Object.values(p.input.cases).some(a => a.on && !a.off)) return json(400, { error: 'Pick at least one use case.' });
   const domain = workDomain(p.respondent.email);
   if (!domain) return json(400, { error: 'Please use your work email, not a personal one.' });
 
