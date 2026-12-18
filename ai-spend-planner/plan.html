@@ -68,7 +68,11 @@ main{padding:32px 0 64px}
 .uc>label b{display:block;font-size:15.5px}
 .uc>label span{display:block;font-size:13.5px;color:var(--muted)}
 .uc .more[hidden]{display:none}
-.uc .more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 14px 14px 44px}
+.ucbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:14px;font-size:14px;color:var(--muted)}.ucbar span{font-weight:600;color:var(--text)}
+.lb{background:none;border:0;padding:0;color:var(--blue);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ucc{margin-left:auto;font-style:normal;font-size:13.5px;font-weight:600;color:var(--text);white-space:nowrap;padding-left:8px}
+ul.src{columns:2;column-gap:28px;padding-left:18px;font-size:14px}ul.src li{margin:0 0 6px;break-inside:avoid}
+.uc .more{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr) minmax(0,.7fr) minmax(0,1.3fr);gap:10px;padding:0 14px 14px 44px}
 .uc .more label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
 .uc .more input,.uc .more select{width:100%;padding:9px 10px;border:1px solid var(--line-2);border-radius:8px;background:#fff;font-size:15px;color:var(--text)}
 .checks{display:grid;gap:8px}
@@ -143,7 +147,8 @@ details.app summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:1
 .method{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
 .method p{margin-top:6px}
 
-@media (max-width:760px){
+@media (max-width:1000px){ .uc .more{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:760px){ ul.src{columns:1}
   .choices{grid-template-columns:1fr}.choices.two{grid-template-columns:1fr 1fr}
   .uc .more{grid-template-columns:1fr;padding-left:14px}
   .tiles{grid-template-columns:1fr 1fr}
@@ -186,7 +191,7 @@ const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '
 const params = new URLSearchParams(location.search), source = params.get('utm_source') || params.get('src') || '';
 
 /* ---------- state, kept in this browser so a refresh does not lose answers ---------- */
-const blankInp = (size = 'ent') => ({ org: '', size, sector: E.SECTOR_OF[size], suite: size === 'small' ? 'google' : 'microsoft', cur: 'INR', cases: E.defaults(size), vset: 'big', vendors: [], india: false, phase: true, cont: 15 });
+const blankInp = (size = 'ent') => ({ org: '', size, sector: E.SECTOR_OF[size], suite: size === 'small' ? 'google' : 'microsoft', cur: 'INR', cases: E.defaults(size), vset: 'big', vendors: [], maxV: 2, india: false, phase: true, cont: 15 });
 const blank = () => ({ step: 0, id: 'sp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), started: Date.now(), inp: blankInp(), you: { name: '', email: '', role: '', contact: false, emailCopy: true }, done: null });
 let S; try { S = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch (e) { S = blank(); }
 if (!S.inp || !S.inp.cases) S = blank();
@@ -203,9 +208,16 @@ function estimate() {
   if (S.step === 0 || S.done) { el.innerHTML = ''; return; }
   const p = E.plan(S.inp), f = E.fmt(p);
   el.innerHTML = p.rows.length ? `Estimated budget so far <b>${esc(f.short(p.ask))}</b>` : 'Pick at least one use case';
+  if (STEPS[S.step] !== 'cases') return;
+  const C = S.inp.cases, by = Object.fromEntries(p.rows.map(r => [r.id, r])), n = Object.values(C).filter(a => a.on).length;
+  const cnt = document.getElementById('uccount'); if (cnt) cnt.textContent = `${n} of ${Object.keys(C).length} selected`;
+  Object.keys(C).forEach(id => { const r = by[id], c = document.getElementById('ucc-' + id); if (c) c.textContent = r ? `${f.short(r.year)} in year one` : '';
+    const sel = document.querySelector(`[data-prio="${id}"]`); if (sel && r && r.prios) [...sel.options].forEach(o => { o.textContent = `${PRIO_N[o.value]}: ${f.short(r.prios[o.value].year)}`; }); });
 }
+const PRIO_N = Object.fromEntries(E.PRIOS);
 
 /* ---------- step 1: organisation ---------- */
+const VLIM_D = { 1: 'Simplest to run; costs more where one vendor is not the cheapest', 2: 'A main vendor and a second one where it saves real money (recommended)', 0: 'Lowest cost, but more contracts and security reviews' };
 const choice = (name, val, cur, title, desc) => `<div class="choice"><input type="radio" name="${name}" id="${name}-${val}" value="${val}"${cur === val ? ' checked' : ''}><label for="${name}-${val}"><b>${esc(title)}</b>${desc ? `<span>${esc(desc)}</span>` : ''}</label></div>`;
 function org() {
   const i = S.inp;
@@ -233,12 +245,14 @@ const MONTHS = Array.from({ length: 12 }, (_, k) => k + 1);
 function cases() {
   const c = S.inp.cases;
   const item = (id) => { const k = E.CASES[id], a = c[id];
-    return `<div class="uc${a.on ? ' on' : ''}" id="uc-${id}"><label><input type="checkbox" data-on="${id}"${a.on ? ' checked' : ''}><span><b>${esc(k.n)}</b><span>${esc(k.d)}</span></span></label>
+    return `<div class="uc${a.on ? ' on' : ''}" id="uc-${id}"><label><input type="checkbox" data-on="${id}"${a.on ? ' checked' : ''}><span><b>${esc(k.n)}</b><span>${esc(k.d)}</span></span><em class="ucc" id="ucc-${id}"></em></label>
     <div class="more"${a.on ? '' : ' hidden'}><label>${esc(k.vl)}<input type="number" min="1" step="any" inputmode="numeric" data-vol="${id}" value="${esc(a.vol)}"></label>
     <label>Data it uses<select data-data="${id}">${E.DATA.map(([v, n]) => `<option value="${v}"${a.data === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
-    <label>Goes live in<select data-start="${id}">${MONTHS.map(m => `<option value="${m}"${Number(a.start) === m ? ' selected' : ''}>Month ${m}</option>`).join('')}</select></label></div></div>`; };
+    <label>Goes live in<select data-start="${id}">${MONTHS.map(m => `<option value="${m}"${Number(a.start) === m ? ' selected' : ''}>Month ${m}</option>`).join('')}</select></label>
+    ${id === 'media' ? '' : `<label>What matters most<select data-prio="${id}">${E.PRIOS.map(([v, n]) => `<option value="${v}"${(a.prio || 'bal') === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`}</div></div>`; };
   return `<div class="card"><p class="step-kicker">Step 2 · Your AI use cases</p><h1 class="step-title">Which AI use cases are you planning?</h1>
-  <p class="step-lede">We have ticked the ones typical for your size. Tick or untick to match your plans, and adjust the rough volumes. A good guess is enough.</p>
+  <p class="step-lede">We have ticked the ones typical for your size. Tick the ones you plan and untick the rest; each shows its year-one cost. Adjust the rough volumes (a good guess is enough) and say what matters most: lowest cost, a balance, or the best quality of answers.</p>
+  <div class="ucbar"><span id="uccount"></span><button type="button" class="lb" id="ucall">Select all</button><button type="button" class="lb" id="ucnone">Clear all</button></div>
   ${E.GROUPS.map(g => `<div class="group"><h2>${esc(g.n)}</h2>${g.ids.map(item).join('')}</div>`).join('')}
   <div id="err"></div>
   <div class="nav-btns"><button class="btn btn-ghost" id="back">Back</button><button class="btn btn-gold" id="next">Next: vendors and rules</button></div></div>`;
@@ -252,6 +266,8 @@ function rules() {
   <p class="step-lede">The planner picks the best-value option for each use case among the vendors you accept, then applies your data rules.</p>
   <div class="field"><span class="lab">AI vendors you would accept</span><div class="choices">${E.VSETS.map(s => choice('vset', s.k, i.vset, s.n, s.d)).join('')}</div>
     <details class="pick"${custom ? ' open' : ''}><summary>Or choose vendors one by one</summary><div class="vlist">${E.VALL.map(v => `<label><input type="checkbox" data-vend="${esc(v)}"${(custom ? i.vendors.includes(v) : (E.VSETS.find(s => s.k === i.vset) || E.VSETS[0]).list.includes(v)) ? ' checked' : ''}>${esc(v)}</label>`).join('')}</div></details></div>
+  <div class="field"><span class="lab">How many AI vendors do you want to run?</span><div class="choices">${E.VLIMITS.map(([v, n]) => choice('maxV', String(v), String(i.maxV ?? 2), n, VLIM_D[v])).join('')}</div>
+    <p class="hint" style="margin-top:6px">Each vendor is another contract, security review and support line. Your office-suite vendor does not count, because you already have that contract. Different models from the same vendor do not count either: they come under one contract.</p></div>
   <div class="field"><span class="lab">Rules</span><div class="checks">
     <label><input type="checkbox" id="india"${i.india ? ' checked' : ''}><span>Keep personal data in India<small>Rules out vendors that process data abroad for use cases with personal or regulated data, and adds about 10% for in-region processing on OpenAI, Anthropic and Google.</small></span></label>
     <label><input type="checkbox" id="phase"${i.phase ? ' checked' : ''}><span>Roll out in stages through the year<small>Each use case starts in the month you chose and ramps up, so year one costs less than a full year.</small></span></label>
@@ -299,23 +315,28 @@ function readYou() {
 /* ---------- the report ---------- */
 const SIZE_N = Object.fromEntries(E.SIZES.map(s => [s.id, s.n])), SECT_N = Object.fromEntries(E.SECTORS), DATA_N = Object.fromEntries(E.DATA);
 function memoText(p, f, o) {
-  const lines = p.rows.map(r => `- ${r.name}: ${f.short(r.year)} in year one (${f.short(r.run)} a year once fully live), ${r.vendor}: ${r.label}`);
+  const lines = p.rows.map(r => `- ${r.name}: ${f.short(r.year)} in year one (${f.short(r.run)} a year once fully live), ${r.vendor}: ${r.label}${r.prio && r.prio !== 'bal' ? `, set for ${r.prio === 'quality' ? 'best quality' : 'lowest cost'}` : ''}`);
   const lim = p.limits.filter(l => l.metered).map(l => `- ${l.name}: ${l.rows.map(x => `${x.name.toLowerCase()} ${f.money(x.cap)}`).join(', ')} a month`);
   const fl = p.rows.filter(r => r.flags.length).map(r => `- ${r.name}: ${r.flags.map(x => x[0]).join(', ')}`);
-  return `AI budget request, year one\n${o.org}. Prepared ${o.date} with the SymVaya AI Spend Planner, from list prices as of ${E.PRICES_AS_OF}.\n\nRequest: ${f.short(p.ask)} for the first year, being the expected cost of ${f.short(p.year)} plus a ${p.cont}% safety margin. Spending ceiling: ${f.short(p.high)}, the cost if usage grows ${p.grow}% and more work moves to stronger models.${p.phase && p.run - p.year > 1 ? ` Use cases go live in stages; once all are fully live they will cost ${f.short(p.run)} a year, the figure to plan for in year two.` : ''}\n\nWhere the money goes:\n${lines.join('\n')}\n${lim.length ? `\nSpending limits per user, with alerts at 75% and 90%:\n${lim.join('\n')}\n` : ''}${fl.length ? `\nCompliance checks before launch:\n${fl.join('\n')}\n` : ''}\nVendors considered: ${p.allowed.join(', ')}. Each use case uses the best-value option among them.\n\nRisks:\n${p.risks.map(x => '- ' + x).join('\n')}\n\nDecision requested: approve ${f.short(p.ask)} with a quarterly review, and set spending limits per use case at the ceiling.`;
+  return `AI budget request, year one\n${o.org}. Prepared ${o.date} with the SymVaya AI Spend Planner, from list prices as of ${E.PRICES_AS_OF}.\n\nRequest: ${f.short(p.ask)} for the first year, being the expected cost of ${f.short(p.year)} plus a ${p.cont}% safety margin. Spending ceiling: ${f.short(p.high)}, the cost if usage grows ${p.grow}% and more work moves to stronger models.${p.phase && p.run - p.year > 1 ? ` Use cases go live in stages; once all are fully live they will cost ${f.short(p.run)} a year, the figure to plan for in year two.` : ''}\n\nWhere the money goes:\n${lines.join('\n')}\n${lim.length ? `\nSpending limits per user, with alerts at 75% and 90%:\n${lim.join('\n')}\n` : ''}${fl.length ? `\nCompliance checks before launch:\n${fl.join('\n')}\n` : ''}\nVendors: ${p.vendors.join(', ')}, chosen from ${p.allowed.join(', ')}${p.maxV ? `, limited to ${p.maxV === 1 ? 'one main vendor' : 'two vendors'} besides the office suite to keep contracts and security reviews manageable` : ''}. Prices are list prices from each vendor's published pricing page, checked on ${E.PRICES_AS_OF}.\n\nRisks:\n${p.risks.map(x => '- ' + x).join('\n')}\n\nDecision requested: approve ${f.short(p.ask)} with a quarterly review, and set spending limits per use case at the ceiling.`;
 }
+const prioNote = (r, f) => { if (!r.prios) return ''; const p0 = r.prio || 'bal', cur = r.prios[p0].year;
+  const bits = E.PRIOS.filter(([k]) => k !== p0 && Math.abs(r.prios[k].year - cur) > Math.max(1, cur * .01)).map(([k, n]) => { const d = r.prios[k].year - cur; return `${n.toLowerCase()} would cost ${f.short(Math.abs(d))} ${d > 0 ? 'more' : 'less'}`; });
+  const head = p0 === 'quality' ? 'Set for best quality' : p0 === 'cost' ? 'Set for lowest cost' : 'Set for a balance of cost and quality';
+  return `<br><span class="small">${head}${bits.length ? `; in year one, ${bits.join(' and ')}` : ''}.</span>`; };
+const stale = () => Date.now() - Date.parse(E.PRICES_CHECKED) > 45 * 864e5;
 function report(p, o) {
   const f = E.fmt(p), date = new Date(o.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   const top = p.rows[0], maxY = Math.max(1, ...p.rows.map(r => r.year));
   const staged = p.phase && p.run - p.year > 1;
-  const lead = `Ask for ${f.short(p.ask)} for year one. That is the expected cost of ${f.short(p.year)} for ${p.rows.length} AI use case${p.rows.length === 1 ? '' : 's'}, plus a ${p.cont}% safety margin. ${top ? `The largest item is the ${top.name} line at ${f.short(top.year)}${p.seatShare > .3 ? `, and user licences are ${Math.round(p.seatShare * 100)}% of the total` : ''}.` : ''}`;
+  const lead = `Ask for ${f.short(p.ask)} for year one. That is the expected cost of ${f.short(p.year)} for ${p.rows.length} AI use case${p.rows.length === 1 ? '' : 's'}, plus a ${p.cont}% safety margin, from ${p.vendors.length} AI vendor${p.vendors.length === 1 ? '' : 's'} (${p.vendors.join(' and ')}). ${top ? `The largest item is the ${top.name} line at ${f.short(top.year)}${p.seatShare > .3 ? `, and user licences are ${Math.round(p.seatShare * 100)}% of the total` : ''}.` : ''}`;
   const tiles = `<div class="tiles">
     <div class="tile main"><p class="l">Budget request, year one</p><p class="v">${esc(f.short(p.ask))}</p><p class="s">Including ${p.cont}% safety margin</p></div>
     <div class="tile"><p class="l">Expected cost, year one</p><p class="v">${esc(f.short(p.year))}</p><p class="s">${staged ? 'With a phased rollout' : 'Everything live from month one'}</p></div>
     <div class="tile"><p class="l">Spending ceiling</p><p class="v">${esc(f.short(p.high))}</p><p class="s">If usage grows ${p.grow}%</p></div>
     <div class="tile"><p class="l">Once fully live</p><p class="v">${esc(f.short(p.run))}</p><p class="s">A year, for planning year two</p></div></div>`;
   const bars = `<div class="rows">${p.rows.map(r => `<div class="r"><div class="nm">${esc(r.name)}<small>${esc(r.vendor)}</small></div><div class="tr"><i style="width:${Math.max(.5, 100 * r.year / maxY)}%"></i></div><div class="v">${esc(f.short(r.year))}</div></div>`).join('')}</div>`;
-  const recs = `<div class="scroll"><table class="t"><thead><tr><th>Use case</th><th>Recommended vendor and plan</th><th class="n">Year one</th><th>Next-best options, a year once live</th></tr></thead><tbody>${p.rows.map(r => `<tr><td><b>${esc(r.name)}</b><br><span class="small">${esc(r.volLabel)}: ${Number(r.vol).toLocaleString('en-IN')} · live from month ${r.start}</span></td><td><b>${esc(r.vendor)}</b>: ${esc(r.label)}${r.per != null && r.human ? `<br><span class="small">${esc(f.money2(r.per))} per ${esc(r.perUnit)}, against about ${esc(f.money2(r.human))} done by staff</span>` : ''}${r.note ? `<br><span class="small">${esc(r.note)}</span>` : ''}${r.none ? '<br><span class="small">No accepted vendor offers this; showing the lowest-cost option overall.</span>' : ''}</td><td class="n">${esc(f.short(r.year))}</td><td class="small">${r.alts.length ? r.alts.map(a => `${esc(a.vendor)}: ${esc(a.label)}, ${esc(f.short(a.run))}`).join('<br>') : 'None among the vendors you accept'}</td></tr>`).join('')}</tbody></table></div>`;
+  const recs = `<div class="scroll"><table class="t"><thead><tr><th>Use case</th><th>Recommended vendor and plan</th><th class="n">Year one</th><th>Next-best options, a year once live</th></tr></thead><tbody>${p.rows.map(r => `<tr><td><b>${esc(r.name)}</b><br><span class="small">${esc(r.volLabel)}: ${Number(r.vol).toLocaleString('en-IN')} · live from month ${r.start}</span></td><td><b>${esc(r.vendor)}</b>: ${esc(r.label)}${prioNote(r, f)}${r.per != null && r.human ? `<br><span class="small">${esc(f.money2(r.per))} per ${esc(r.perUnit)}, against about ${esc(f.money2(r.human))} done by staff</span>` : ''}${r.note ? `<br><span class="small">${esc(r.note)}</span>` : ''}${r.none ? '<br><span class="small">No accepted vendor offers this; showing the lowest-cost option overall.</span>' : ''}</td><td class="n">${esc(f.short(r.year))}</td><td class="small">${r.alts.length ? r.alts.map(a => `${esc(a.vendor)}: ${esc(a.label)}, ${esc(f.short(a.run))}`).join('<br>') : 'None among the vendors you accept'}</td></tr>`).join('')}</tbody></table></div>`;
   const sav = p.savings.length ? `<div class="save">${p.savings.map(s => `<div><b>${esc(f.short(s.amount))}</b><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`).join('')}</div><p class="small" style="margin-top:8px">Savings are per year and overlap, so they do not add up.</p>` : '<p>Every use case already uses the best-value option among your vendors.</p>';
   const lims = p.limits.length ? p.limits.map(l => l.metered ? `<div class="lim"><h3>${esc(l.name)}</h3><p class="small">${esc(l.vendor)}: ${esc(l.plan)} · ${l.users.toLocaleString('en-IN')} active users</p><div class="scroll"><table class="t"><thead><tr><th>Type of user</th><th class="n">Users</th><th class="n">Expected a month</th><th class="n">Limit a month</th><th class="n">Alerts at</th></tr></thead><tbody>${l.rows.map(x => `<tr><td>${esc(x.name)} (${x.share}%)</td><td class="n">${x.count.toLocaleString('en-IN')}</td><td class="n">${esc(f.money(x.exp))}</td><td class="n"><b>${esc(f.money(x.cap))}</b></td><td class="n">${esc(f.money(x.cap * .75))} and ${esc(f.money(x.cap * .9))}</td></tr>`).join('')}</tbody></table></div><p class="small" style="margin-top:8px">If every user reached their limit, usage would cost ${esc(f.short(l.exposure))} a month against ${esc(f.short(l.budget))} budgeted. Users who need more ask for an increase, and their manager approves it.</p></div>`
     : `<div class="lim"><h3>${esc(l.name)}</h3><p class="small">${esc(l.vendor)}: ${esc(l.plan)}. A flat price per seat with the vendor’s own usage limits, so no spending limit is needed. The most it can cost is ${esc(f.short(l.monthly))} a month.</p></div>`).join('') : '<p>No user licences in this plan.</p>';
@@ -331,7 +352,7 @@ function report(p, o) {
     <h2>In short</h2><p class="lead">${esc(lead)}</p>${tiles}
     <p class="status no-print" id="status">${sent}</p>
     <h2>Where the money goes</h2><p class="sub">Expected cost in year one, by use case.</p>${bars}
-    <h2>Vendor and plan for each use case</h2><p class="sub">The best-value option among the vendors you accept (${esc(p.allowed.join(', '))}), with the next two alternatives. Quality differs between vendors, so test before you commit.</p>${recs}
+    <h2>Vendor and plan for each use case</h2><p class="sub">The best-value option for what matters most in each use case, using ${esc(p.vendors.join(' and '))}${p.maxV ? ` (you chose ${p.maxV === 1 ? 'one main vendor' : 'up to two vendors'}, besides your office suite)` : ''}. The alternatives come from all the vendors you accept (${esc(p.allowed.join(', '))}). Quality differs between vendors, so test before you commit.</p>${recs}
     <h2>Ways to lower the budget</h2><p class="sub">Worked out from the same prices. Check each with your AI team before you count it.</p>${sav}
     <h2>Spending limits for users</h2><p class="sub">Where a plan bills for usage on top of the seat, set a monthly limit for each type of user, with alerts before anyone reaches it. Claude Enterprise and ChatGPT Enterprise both let admins set limits by group, with overrides for individuals.</p>${lims}
     <h2>Compliance checks</h2><p class="sub">From the data each use case handles, your sector and where each vendor processes data. These are flags for your legal and risk teams, not legal advice.</p>${comp}
@@ -342,8 +363,10 @@ function report(p, o) {
       <div class="actions"><a class="btn btn-gold" href="/contact.html?interest=ai-budget">Talk to us about an AI FinOps review</a><button class="btn btn-ghost no-print" id="print">Download as PDF</button><button class="btn btn-ghost no-print" id="edit">Change my answers</button></div></div>
     <div class="next next-bc"><h3>This is the vendor bill, not the whole cost</h3><p>The plan prices what you pay AI vendors: model fees, licences and agent runtime. Building and running AI also takes people, integration, data work, security reviews and change management, and these often cost more than the bill itself. To decide whether each use case is worth doing, we build the full business case with you in a SymVaya AI Decision Compass workshop, starting from this plan: total cost, the value it creates, payback, risks and a go or no-go call.</p>
       <div class="actions"><a class="btn btn-ghost" href="/contact.html?interest=ai-business-case">Build the business case with us</a></div></div>
+    <h2>Where the prices come from</h2><p class="sub">List prices from each vendor's own pricing page, checked on ${esc(E.PRICES_AS_OF)}.${stale() ? ' Some prices may have changed since then: check the vendor’s page before you commit.' : ''}</p>
+    <ul class="src">${E.SOURCES.map(([v, d, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(v)}: ${esc(d)}</a></li>`).join('')}</ul>
     <details class="app"><summary>For your AI team: model prices used (US$ per million tokens)</summary><div class="scroll"><table class="t"><thead><tr><th>Model</th><th>Vendor</th><th class="n">Input</th><th class="n">Cached input</th><th class="n">Output</th></tr></thead><tbody>${rates}</tbody></table></div></details>
-    <div class="method"><b>How this plan is worked out.</b><p>Each use case starts from typical volumes and usage for your company size, adjusted by your answers. It is priced on every vendor you accept from list prices as of ${E.PRICES_AS_OF}: user licences per seat, and pay-per-use work per token, adjusted for how each vendor counts tokens, with caching and batch discounts. AI agents count every step re-reading the work so far, plus tool calls, runtime and retries. The best-value option is the lowest cost that fits your rules. The spending ceiling adds ${p.grow}% growth in usage and moves part of the work to stronger models. Rupee figures use ₹${p.fx} per US dollar; GST is not included. It covers the vendor bill only, not the people, integration, data and change costs of building and running AI. This is a planning estimate, not a quote, and its compliance checks are not legal advice.</p></div>
+    <div class="method"><b>How this plan is worked out.</b><p>Each use case starts from typical volumes and usage for your company size, adjusted by your answers. It is priced on every vendor you accept from list prices as of ${E.PRICES_AS_OF}: user licences per seat, and pay-per-use work per token, adjusted for how each vendor counts tokens, with caching and batch discounts. AI agents count every step re-reading the work so far, plus tool calls, runtime and retries. The best-value option is the lowest cost that fits your rules and what matters most for each use case, using no more vendors than you chose to run: choosing best quality moves a use case to stronger models, and lowest cost to lighter ones. The spending ceiling adds ${p.grow}% growth in usage and moves part of the work to stronger models. Rupee figures use ₹${p.fx} per US dollar; GST is not included. It covers the vendor bill only, not the people, integration, data and change costs of building and running AI. This is a planning estimate, not a quote, and its compliance checks are not legal advice.</p></div>
   </div></article>`;
 }
 
@@ -353,21 +376,25 @@ function render() {
   if (S.done) { app.innerHTML = report(E.plan(S.inp), snapOpts()); bindReport(); window.scrollTo(0, 0); return; }
   const k = STEPS[S.step];
   app.innerHTML = k === 'org' ? org() : k === 'cases' ? cases() : k === 'rules' ? rules() : you();
-  bindStep(); window.scrollTo(0, 0);
+  bindStep(); window.scrollTo(0, 0); estimate();
 }
 function showErr(t) { const e = app.querySelector('#err'); e.innerHTML = `<p class="err" role="alert">${esc(t)}</p>`; }
 function bindStep() {
   const k = STEPS[S.step];
   if (k === 'cases') {
-    app.querySelectorAll('[data-on]').forEach(x => x.addEventListener('change', () => { const id = x.dataset.on; S.inp.cases[id].on = x.checked; const box = app.querySelector('#uc-' + id); box.classList.toggle('on', x.checked); box.querySelector('.more').hidden = !x.checked; save(); estimate(); }));
+    const all = (on) => { const y = window.scrollY; Object.values(S.inp.cases).forEach(a => { a.on = on; a.off = false; }); save(); app.innerHTML = cases(); bindStep(); window.scrollTo(0, y); estimate(); };
+    app.querySelector('#ucall').addEventListener('click', () => all(true)); app.querySelector('#ucnone').addEventListener('click', () => all(false));
+    app.querySelectorAll('[data-on]').forEach(x => x.addEventListener('change', () => { const id = x.dataset.on; S.inp.cases[id].on = x.checked; S.inp.cases[id].off = false; const box = app.querySelector('#uc-' + id); box.classList.toggle('on', x.checked); box.querySelector('.more').hidden = !x.checked; save(); estimate(); }));
     app.querySelectorAll('[data-vol]').forEach(x => x.addEventListener('input', () => { const v = Number(x.value); if (isFinite(v) && v > 0) { S.inp.cases[x.dataset.vol].vol = v; save(); estimate(); } }));
     app.querySelectorAll('[data-data]').forEach(x => x.addEventListener('change', () => { S.inp.cases[x.dataset.data].data = x.value; save(); estimate(); }));
     app.querySelectorAll('[data-start]').forEach(x => x.addEventListener('change', () => { S.inp.cases[x.dataset.start].start = Number(x.value); save(); estimate(); }));
+    app.querySelectorAll('[data-prio]').forEach(x => x.addEventListener('change', () => { S.inp.cases[x.dataset.prio].prio = x.value; save(); estimate(); }));
   }
   if (k === 'rules') {
     const sync = () => { const set = E.VSETS.find(s => s.k === S.inp.vset); app.querySelectorAll('[data-vend]').forEach(c => { c.checked = set ? set.list.includes(c.dataset.vend) : S.inp.vendors.includes(c.dataset.vend); }); };
     app.querySelectorAll('input[name=vset]').forEach(x => x.addEventListener('change', () => { S.inp.vset = x.value; S.inp.vendors = []; sync(); save(); estimate(); }));
     app.querySelectorAll('[data-vend]').forEach(x => x.addEventListener('change', () => { S.inp.vendors = [...app.querySelectorAll('[data-vend]:checked')].map(c => c.dataset.vend); const m = E.VSETS.find(s => s.list.length === S.inp.vendors.length && s.list.every(v => S.inp.vendors.includes(v))); S.inp.vset = m ? m.k : 'custom'; app.querySelectorAll('input[name=vset]').forEach(r => { r.checked = r.value === S.inp.vset; }); save(); estimate(); }));
+    app.querySelectorAll('input[name=maxV]').forEach(x => x.addEventListener('change', () => { S.inp.maxV = Number(x.value); save(); estimate(); }));
     ['india', 'phase'].forEach(id => app.querySelector('#' + id).addEventListener('change', (e) => { S.inp[id] = e.target.checked; save(); estimate(); }));
     app.querySelector('#cont').addEventListener('input', (e) => { const c = Number(e.target.value); if (isFinite(c)) { S.inp.cont = Math.min(100, Math.max(0, c)); save(); estimate(); } });
   }

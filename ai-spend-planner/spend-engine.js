@@ -204,10 +204,11 @@ function mediaCosts(u){
 }
 function costs(u){return u.kind==='api'?apiCosts(u):u.kind==='agent'?agentCosts(u):u.kind==='seats'?seatCosts(u):u.kind==='voice'?voiceCosts(u):mediaCosts(u)}
 const cheap=a=>[...a].sort((x,y)=>x.base-y.base)[0];
+const fits=(u,x)=>!(u.kind==='voice'&&u.prio==='quality'&&String(x.id).startsWith('cas-'));
 function choose(u,al){
- al=al||S.allow;
+ al=al||S.use||S.allow;
  const o=adjust(u,costs(u));
- const ok=o.filter(x=>x.ok!==false&&(u.kind==='media'||al[x.v]));
+ const ok=o.filter(x=>x.ok!==false&&(u.kind==='media'||al[x.v])&&fits(u,x));
  let pick,none=false;
  if(u.kind==='media')pick=o.find(x=>x.id===u.vid);
  else if(u.pin)pick=ok.find(x=>x.id===u.pin);
@@ -217,6 +218,34 @@ function choose(u,al){
 }
 
 
+
+// ---------- what matters most for each use case: cost, balanced (the default) or quality
+export const PRIOS=[['cost','Lowest cost'],['bal','Balanced'],['quality','Best quality']];
+const DOWN={advanced:'balanced',balanced:'efficient',efficient:'efficient'};
+const prioOk=u=>['api','agent','seats','voice'].includes(u.kind);
+function applyPrio(u,p){
+ u.prio=prioOk(u)&&PRIOS.some(x=>x[0]===p)?p:'bal';if(u.prio==='bal')return u;
+ const sh=u.prio==='quality'?(t=>NEXT[t]):(t=>DOWN[t]);
+ if(u.kind==='api'){if(u.design==='single')u.tier=sh(u.tier);else{u.cheap=sh(u.cheap);u.strong=sh(u.strong)}}
+ else if(u.kind==='agent'){u.tier=sh(u.tier);u.strong=sh(u.strong)}
+ else if(u.kind==='seats'){const e=u.eff||0,b=u.bal||0,a=u.adv||0;if(u.prio==='quality'){u.eff=e/2;u.bal=b/2+e/2;u.adv=a+b/2}else{u.adv=a/2;u.bal=b/2+a/2;u.eff=e+b/2}}
+ return u;
+}
+// ---------- how many vendors to manage: 1, 2 or 0 (no limit). The office-suite vendor does not count.
+export const VLIMITS=[[1,'One main vendor'],[2,'Up to two vendors'],[0,'The best vendor for each use case']];
+const SUITE_V={microsoft:'Microsoft',google:'Google'};
+function subsets(a,k){const out=[[]];for(const v of a){const n=out.length;for(let i=0;i<n;i++)if(out[i].length<k)out.push([...out[i],v])}return out}
+function vendorSet(){
+ const acc=VALL.filter(v=>S.allow[v]);if(!S.maxV)return S.allow;
+ const free=SUITE_V[S.suite]&&S.allow[SUITE_V[S.suite]]?[SUITE_V[S.suite]]:[];
+ const rest=acc.filter(v=>!free.includes(v));if(rest.length<=S.maxV)return S.allow;
+ const opts=S.uses.map(u=>({u,f:fac(u),o:adjust(u,costs(u)).filter(x=>x.ok!==false&&!x.diy&&fits(u,x))}));
+ let best=null,bestC=Infinity;
+ for(const sub of subsets(rest,S.maxV)){if(!sub.length)continue;const al=allowSet([...free,...sub]);let c=0;
+  for(const x of opts){if(x.u.kind==='media')continue;const m=cheap(x.o.filter(y=>al[y.v]));c+=m?m.base*x.f:1e15}
+  if(c<bestC){bestC=c;best=al}}
+ return best||S.allow;
+}
 
 // ---------- rollout, data sensitivity and compliance adjustments
 const DEFS={assistant:['internal',0,1,3],coding:['internal',0,1,2],agentic:['regulated',1,4,3],agentRes:['internal',0,4,3],agentOps:['internal',0,3,3],voice:['personal',0,3,3],calls:['personal',0,2,2],support:['personal',0,2,3],media:['public',0,1,1],docs:['personal',0,2,2],rag:['internal',0,2,2],claims:['regulated',1,3,3]};
@@ -287,7 +316,7 @@ function build(inp){
  const pre=PRESETS[size].uses();const byTpl={};for(const u of pre)if(!byTpl[u.tpl])byTpl[u.tpl]=u;
  const uses=[];let i=1;
  for(const id of Object.keys(CASES)){
-  const a=(inp.cases||{})[id];if(!a||!a.on)continue;
+  const a=(inp.cases||{})[id];if(!a||!a.on||a.off)continue;
   const u=norm(byTpl[id]?clone(byTpl[id]):mk(id));
   const k=CASES[id].vol,v=Number(a.vol);if(isFinite(v)&&v>0)u[k]=v;
   if(id==='media'){const base=byTpl[id]||TPL.media;u.finals=Math.max(1,Math.round((base.finals||TPL.media.finals)*(u.clips/(base.clips||TPL.media.clips))))}
@@ -295,12 +324,12 @@ function build(inp){
   u.pin=null;
   if(DATA.some(d=>d[0]===a.data))u.data=a.data;
   if(isFinite(Number(a.start)))u.start=Math.min(12,Math.max(1,Math.round(Number(a.start))));
-  u.name=CASES[id].n;u.id='u'+(i++);uses.push(u);
+  u.name=CASES[id].n;u.id='u'+(i++);u._b=clone(u);applyPrio(u,a.prio);uses.push(u);
  }
  const vset=VSETS.find(s=>s.k===inp.vset);
  st.allow=vset?allowSet(vset.list):allowSet(VALL.filter(v=>(inp.vendors||[]).includes(v)));
  if(!VALL.some(v=>st.allow[v]))st.allow=allowSet([...BIG,'Microsoft']);
- Object.assign(st,{uses,cur:inp.cur==='USD'?'USD':'INR',fx:93,cont:clampN(inp.cont,15,0,100),grow:40,phase:inp.phase!==false,india:!!inp.india,head:1.5,sector:inp.sector||SECTOR_OF[size]});
+ Object.assign(st,{uses,cur:inp.cur==='USD'?'USD':'INR',fx:93,cont:clampN(inp.cont,15,0,100),grow:40,phase:inp.phase!==false,india:!!inp.india,head:1.5,sector:inp.sector||SECTOR_OF[size],suite:inp.suite||'none',maxV:[0,1,2].includes(Number(inp.maxV))?Number(inp.maxV):2});
  return st;
 }
 const clampN=(v,d,lo,hi)=>{const n=Number(v);return isFinite(n)?Math.min(hi,Math.max(lo,n)):d};
@@ -335,8 +364,10 @@ function flagsFor(u,pick){
 }
 function savings(T){
  const L=[];
- const TA=totals(ALLA),sv=T.b-TA.b;
- if(sv>1&&!VALL.every(v=>S.allow[v])){const ch=TA.rows.filter((x,i)=>x.r.pick.v!==T.rows[i].r.pick.v);L.push({amount:sv,title:'Accept more vendors',text:`Allowing all 11 vendors would move ${ch.length} use case${ch.length===1?'':'s'} to ${[...new Set(ch.map(x=>x.r.pick.v))].join(' and ')}. Test quality and check where data is processed first.`})}
+ const TU=totals(S.allow),su=T.b-TU.b;
+ if(su>1){const nv=R=>new Set(R.filter(x=>x.u.kind!=='media').map(x=>x.r.pick.v)).size,n=nv(TU.rows);L.push({amount:su,title:'Run more vendors',text:`Using the best of your accepted vendors for each use case would mean ${n} vendors to contract, review for security and support, instead of ${nv(T.rows)}. Weigh the saving against that extra work.`})}
+ const TA=totals(ALLA),sv=TU.b-TA.b;
+ if(sv>1&&!VALL.every(v=>S.allow[v])){const ch=TA.rows.filter((x,i)=>x.r.pick.v!==TU.rows[i].r.pick.v);L.push({amount:sv,title:'Accept more vendors',text:`Allowing all 11 vendors, with no limit on how many you run, would move ${ch.length} use case${ch.length===1?'':'s'} to ${[...new Set(ch.map(x=>x.r.pick.v))].join(' and ')}. Test quality and check where data is processed first.`})}
  const seats=T.rows.filter(x=>x.u.kind==='seats');const sb=seats.reduce((a,x)=>a+x.b,0);
  if(sb*.2>1)L.push({amount:sb*.2,title:'Right-size licences',text:`If one in five licensed users does not need a seat. Licences are ${T.b?Math.round(100*T.seat/T.b):0}% of the budget, so review actual use after 90 days and reclaim idle seats.`});
  let a=0;for(const x of T.rows.filter(x=>x.u.kind==='agent')){const u=x.u;const c=choose({...u,steps:Math.max(1,Math.round(u.steps*.75))}).pick;a+=(x.r.pick.base-c.base)*fac(u)}
@@ -355,6 +386,7 @@ function risks(T){
  if(T.rows.some(x=>x.r.pick.id==='ws-std'&&x.r.pick.base===0))L.push('Gemini in Google Workspace is budgeted at no extra cost because it comes with Business Standard and above; heavy users may reach its limits.');
  if(vs.has('Sarvam'))L.push('Sarvam launched its pricing in November 2026 with introductory rates; confirm prices and volume limits in writing.');
  if([...vs].some(v=>!BIG.includes(v)&&v!=='Microsoft'))L.push('Cheaper vendors are not equal in quality. Test them on your own work before moving anything to them.');
+ const vsn=new Set(T.rows.filter(x=>x.u.kind!=='media').map(x=>x.r.pick.v));if(vsn.size===1)L.push(`Every use case runs on ${[...vsn][0]}. An outage or a price rise hits all of them at once, so keep a tested fallback for the most important ones.`);
  if(S.uses.some(u=>u.kind==='agent'))L.push('AI agents cost more as tasks get longer, because each step re-reads the work so far. Cap steps per task and watch the retry rate.');
  L.push(`Exchange rate: every 1% move in the rupee changes the rupee budget by about ${short(T.ask*0.01)}.`);
  return L
@@ -362,18 +394,35 @@ function risks(T){
 
 // ---------- the whole plan, for the page, the email and the stored record
 export const PRICES_AS_OF='16 December 2026';
+// where every price comes from: the vendors' own pricing pages, checked on PRICES_CHECKED
+export const PRICES_CHECKED='2026-12-16';
+export const SOURCES=[
+ ['OpenAI','API models, voice and images','https://developers.openai.com/api/docs/pricing'],
+ ['OpenAI','ChatGPT Business and Enterprise seats','https://help.openai.com/en/articles/8792828-chatgpt-business-overview'],
+ ['Anthropic','Claude API models','https://platform.claude.com/docs/en/about-claude/pricing'],
+ ['Anthropic','Claude Enterprise seats and usage billing','https://support.claude.com/en/articles/9797531'],
+ ['Google','Gemini, Veo and image models on Vertex AI','https://cloud.google.com/vertex-ai/generative-ai/pricing'],
+ ['Google','Gemini in Google Workspace, India','https://workspace.google.com/intl/en_in/lp/business/'],
+ ['Microsoft','Microsoft 365 Copilot Business, India','https://www.microsoft.com/en-in/copilot/pricing/business'],
+ ['Sarvam','Sarvam models, including DeepSeek hosted in India','https://docs.sarvam.ai/api/getting-started/pricing'],
+ ['DeepSeek','DeepSeek API','https://api-docs.deepseek.com/quick_start/pricing'],
+ ['Mistral','Mistral API','https://mistral.ai/pricing'],
+ ['Amazon','Amazon Nova and open models on Bedrock','https://aws.amazon.com/bedrock/pricing/'],
+ ['xAI','Grok API','https://docs.x.ai/docs/models'],
+ ['Alibaba','Qwen on Model Studio','https://www.alibabacloud.com/help/model-studio/billing-for-model-studio']];
 export function plan(inp){
- S=build(inp||{});
- const T=totals(),TA=totals(ALLA);
+ S=build(inp||{});S.use=null;S.use=vendorSet();
+ const T=totals();
  const rows=[...T.rows].sort((a,b)=>b.b-a.b).map(x=>{
   const ok=x.r.ok.filter(o=>!o.diy).sort((a,b)=>a.base-b.base);
   const seen=new Set([x.r.pick.v+'|'+Math.round(x.r.pick.base)]);const alts=ok.filter(o=>{const k=o.v+'|'+Math.round(o.base);if(o===x.r.pick||seen.has(k))return false;seen.add(k);return true}).slice(0,2).map(o=>({vendor:o.v,label:o.label,run:o.base*12}));
   const unit=CASES[x.u.tpl].vol;
-  return{id:x.u.tpl,name:x.u.name,kind:x.u.kind,vendor:x.r.pick.v,label:x.r.pick.label,note:x.r.pick.note||'',none:x.r.none,year:x.b,high:x.h,run:x.run,
+  const prios=prioOk(x.u)?Object.fromEntries(PRIOS.map(([k])=>{const v=applyPrio(clone(x.u._b),k),c=choose(v).pick;return[k,{year:c.base*fac(v),vendor:c.v,label:c.label}]})):null;
+  return{id:x.u.tpl,name:x.u.name,prio:x.u.prio,prios,kind:x.u.kind,vendor:x.r.pick.v,label:x.r.pick.label,note:x.r.pick.note||'',none:x.r.none,year:x.b,high:x.h,run:x.run,
    vol:x.u[unit],volLabel:CASES[x.u.tpl].vl,start:x.u.start,data:x.u.data,per:x.r.pick.per,perUnit:x.u.unit,human:x.u.kind==='agent'?x.u.human:null,alts,flags:flagsFor(x.u,x.r.pick)}});
  return{input:inp,size:S.size,sector:S.sector,cur:S.cur,fx:S.fx,cont:S.cont,grow:S.grow,phase:S.phase,india:S.india,
-  allowed:VALL.filter(v=>S.allow[v]),ask:T.ask,year:T.b,high:T.h,run:T.run,months:T.months,seatShare:T.b?T.seat/T.b:0,
-  allVendorsYear:TA.b,rows,savings:savings(T),limits:capPlan(),risks:risks(T)};
+  allowed:VALL.filter(v=>S.allow[v]),maxV:S.maxV,vendors:[...new Set(T.rows.filter(x=>x.u.kind!=='media').map(x=>x.r.pick.v))],suiteVendor:SUITE_V[S.suite]||null,ask:T.ask,year:T.b,high:T.h,run:T.run,months:T.months,seatShare:T.b?T.seat/T.b:0,
+  allVendorsYear:totals(ALLA).b,rows,savings:savings(T),limits:capPlan(),risks:risks(T)};
 }
 // money formatting in the plan's currency
 export function fmt(p){S={...S,cur:p.cur,fx:p.fx};return{money,money2,short}}
