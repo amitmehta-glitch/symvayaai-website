@@ -195,5 +195,10 @@
     setTimeout(() => { this.textContent = 'Copy link for colleagues'; }, 2500);
   });
 </script>
+<script>
+/* Remember where the visitor came from (utm_source or source in the link) for the assessment page */
+(() => { try { const q = new URLSearchParams(location.search), src = q.get('utm_source') || q.get('source');
+  if (src) localStorage.setItem('sv.src', JSON.stringify({ src, medium: q.get('utm_medium') || '', campaign: q.get('utm_campaign') || '', t: Date.now() })); } catch (e) { /* private mode */ } })();
+</script>
 </body>
 </html>

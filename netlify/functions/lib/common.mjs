@@ -2,6 +2,15 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { NAV } from './nav.mjs';
 
+/* ---------- where a response came from: utm_source / utm_medium / utm_campaign, kept short and plain ---------- */
+const tag = (v) => String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40);
+export function cleanSource(s) {
+  if (!s || typeof s !== 'object') return null;
+  const out = { src: tag(s.src), medium: tag(s.medium), campaign: tag(s.campaign) };
+  return out.src || out.medium || out.campaign ? out : null;
+}
+export const sourceTag = tag;
+
 export const json = (status, body, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers } });
 export const sha = (s) => createHash('sha256').update(String(s)).digest('hex');
 export const env = (k, d = '') => (globalThis.Netlify && Netlify.env.get(k)) || process.env[k] || d;
@@ -30,6 +39,7 @@ export function cleanResponse(r) {
       industry: ind, industryName: ind != null ? NAV.industries[ind] : '', size, sizeName: size != null ? NAV.sizes[size] : '', region: reg, regionName: reg != null ? NAV.regions[reg] : '',
       seniority: sen, seniorityName: sen != null ? NAV.seniorities[sen] : '', ownership: own, ownershipName: own != null ? NAV.ownerships[own] : '' },
     consent: { research: r.consent && r.consent.research === true, named: r.consent && r.consent.named === true, contact: r.consent && r.consent.contact === true },
+    source: cleanSource(r.source),
     ambition: NAV.ambitions.some(a => a.id === r.ambition) ? r.ambition : null, patterns: Array.isArray(r.patterns) ? r.patterns.filter(p => NAV.patterns.includes(p)).slice(0, 7) : [],
     answers, outcomes
   };

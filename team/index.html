@@ -13,7 +13,7 @@
   header b { color: #E3B05A; font-size: 13px; display: block; }
   header h1 { margin: 2px 0 0; font: 400 22px Georgia, serif; }
   main { max-width: 1040px; margin: 0 auto; padding: 24px; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; margin-bottom: 16px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; margin-bottom: 16px; overflow-x: auto; }
   label { font-weight: 600; font-size: 14px; display: block; margin-bottom: 6px; }
   input[type=password] { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; width: min(420px, 100%); }
   button { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
@@ -29,10 +29,19 @@
   .people td { font-size: 13px; background: #FAFBFC; }
   #msg { min-height: 20px; }
   .err { color: var(--red); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+  .big { font: 400 34px Georgia, serif; color: var(--navy); line-height: 1; }
+  .bar { height: 8px; background: #EEF1F4; border-radius: 4px; margin: 8px 0 4px; } .bar i { display: block; height: 8px; background: var(--sea); border-radius: 4px; }
+  .kv { display: grid; grid-template-columns: 44% 1fr; gap: 4px 10px; font-size: 14px; margin-top: 10px; } .kv span:nth-child(odd) { color: var(--muted); }
+  .chip { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #EEF1F4; margin: 0 4px 4px 0; }
+  .st-firm { color: #1F6B45; font-weight: 600; } .st-directional { color: var(--sea); font-weight: 600; } .st-in { color: var(--muted); } .st-too { color: #A8B3BD; }
+  h3 { font: 400 17px Georgia, serif; margin: 18px 0 6px; color: var(--navy); }
+  details summary { cursor: pointer; font-size: 14px; color: var(--sea); margin-top: 10px; }
 </style>
 </head>
 <body>
-<header><b>SymVaya AI · team only</b><h1>Assessment responses and AI budget plans</h1></header>
+<header><b>SymVaya AI · team only</b><h1>Survey responses, assessments and AI budget plans</h1></header>
 <main>
   <div class="card" id="login">
     <label for="tok">Team password</label>
@@ -40,6 +49,23 @@
     <p class="muted">The password is the TEAM_TOKEN set in Netlify. It is kept in this browser tab only, until you close it.</p>
   </div>
   <div id="msg" role="status"></div>
+  <div class="card" id="prog" hidden>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0;font:400 19px Georgia,serif">Survey responses</h2><span class="muted" id="progAt"></span></div>
+    <p class="muted">Both January surveys in one place. Readiness responses come from the AI readiness assessment; CFO responses arrive from Tally as each survey is completed.</p>
+    <div class="grid2">
+      <div id="pR"></div>
+      <div id="pC"></div>
+    </div>
+    <h3>Benchmark peer groups (organisations that agreed to research use)</h3>
+    <p class="muted">Publication rules from the methodology: under 5 organisations nothing is shown, 5–9 in the tool only, 10–29 directional, 30 or more firm.</p>
+    <table><thead><tr><th>Group</th><th class="n">Organisations</th><th>Status</th></tr></thead><tbody id="pGroups"></tbody></table>
+    <h3>CFO survey: people to follow up in February</h3>
+    <p class="muted">Respondents who ticked a follow-up option and left their details. Use their details only for what they ticked.</p>
+    <table><thead><tr><th>Name</th><th>Company</th><th>Asked for</th><th>Received</th><th></th></tr></thead><tbody id="pFollow"></tbody></table>
+    <details><summary>CFO respondents by role, revenue and industry</summary><div class="grid2" id="pCfoMix" style="margin-top:8px"></div></details>
+    <h3>Exports</h3>
+    <div class="row"><button id="xR">Readiness responses (JSON, for the benchmark script)</button><button id="xC">CFO responses (CSV)</button></div>
+  </div>
   <div class="card" id="list" hidden>
     <div class="row" style="justify-content:space-between"><h2 style="margin:0;font:400 19px Georgia,serif">Organisations</h2><button id="refresh">Refresh</button></div>
     <p class="muted">Responses are grouped by company email domain. Open an organisation in the tool to build its report; reports are sent only after the team has reviewed them.</p>
@@ -79,10 +105,52 @@
         : '<tr><td colspan="6" class="muted">No plans yet.</td></tr>';
     } catch (e) { say(e.message, true); }
   }
+  /* ---------- both surveys at a glance ---------- */
+  const fmtDay = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  /* last 30 calendar days, one bar a day */
+  const spark = (byDay) => { const m = Object.fromEntries(byDay), days = Array.from({ length: 30 }, (_, i) => new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10));
+    const max = Math.max(1, ...days.map(d => m[d] || 0)), total = days.reduce((a, d) => a + (m[d] || 0), 0);
+    return `<svg viewBox="0 0 300 52" width="100%" height="52" preserveAspectRatio="none" role="img" aria-label="Responses by day, last 30 days">${days.map((d, i) => { const n = m[d] || 0, h = n / max * 40; return `<rect x="${i * 10 + 1}" y="${46 - h}" width="8" height="${h}" fill="#1E5A82"><title>${fmtDay(d)}: ${n}</title></rect>`; }).join('')}<line x1="0" x2="300" y1="46.5" y2="46.5" stroke="#D8E0E5"/></svg><p class="muted" style="margin:0">Responses by day, last 30 days (${total}). Most on one day: ${byDay.length ? Math.max(...byDay.map(x => x[1])) : 0}</p>`; };
+  /* the CFO survey's follow-up options, in short */
+  const short = (t) => /benchmark report/i.test(t) ? 'Report before publication' : /interview/i.test(t) ? 'Book interview' : /roundtable/i.test(t) ? 'Roundtable invitation' : /quoted/i.test(t) ? 'Quote by name' : t;
+  const chips = (list) => list.length ? list.map(x => `<span class="chip">${esc(x.k)} · ${x.n}</span>`).join('') : '<span class="muted">none yet</span>';
+  const head = (title, n, target) => `<h3 style="margin-top:0">${title}</h3><div class="big">${n}</div><div class="bar"><i style="width:${Math.min(100, Math.round(n / target * 100))}%"></i></div><p class="muted" style="margin:0">${n} of ${target} target (${Math.round(n / target * 100)}%)</p>`;
+  let cfoRows = [];
+  async function loadProgress() {
+    try { const p = await api('progress?since=' + encodeURIComponent(new Date(Date.now() - 864e5).toISOString())), R = p.readiness, C = p.cfo; $('prog').hidden = false;
+      $('progAt').textContent = 'Updated ' + when(p.at);
+      $('pR').innerHTML = head('AI readiness benchmark', R.responses, p.targets.readiness) + `<div class="kv">
+        <span>New in the last 24 hours</span><span><b>${R.fresh}</b></span>
+        <span>Organisations</span><span><b>${R.organisations}</b></span>
+        <span>With 3+ leaders</span><span><b>${R.ready}</b> ready for a walkthrough</span>
+        <span>With 2 leaders</span><span>${R.twoLeaders} one leader away</span>
+        <span>Under 5 minutes</span><span>${R.quick} ${R.quick ? '(check before the benchmark)' : ''}</span>
+        <span>Source</span><span>${chips(R.bySource)}</span></div>${spark(R.byDay)}`;
+      $('pC').innerHTML = head('The Intelligent CFO Survey 2027', C.responses, p.targets.cfo) + `<div class="kv">
+        <span>New in the last 24 hours</span><span><b>${C.fresh}</b></span>
+        <span>By country</span><span>${chips(C.byCountry)}</span>
+        <span>Asked for follow-up</span><span>${chips(C.optins.map(x => ({ k: short(x.k), n: x.n })))}</span>
+        <span>Source</span><span>${chips(C.bySource)}</span></div>${spark(C.byDay)}`;
+      const cls = (st) => 'st-' + st.split(' ')[0];
+      $('pGroups').innerHTML = R.groups.map(g => `<tr><td>${esc(g.label)}</td><td class="n">${g.n}</td><td class="${cls(g.status)}">${esc(g.status)}</td></tr>`).join('');
+      $('pFollow').innerHTML = C.followUp.length ? C.followUp.map(f => `<tr><td>${esc(f.name)}<br><span class="muted">${esc(f.email)}</span></td><td>${esc(f.company)}<br><span class="muted">${esc(f.role)}${f.country ? ' · ' + esc(f.country) : ''}</span></td><td>${f.optins.map(o => `<span class="chip" title="${esc(o)}">${esc(short(o))}</span>`).join('')}</td><td>${when(f.at)}</td><td><button class="danger" data-cfodel="${esc(f.id)}" data-name="${esc(f.name || 'this respondent')}">Delete</button></td></tr>`).join('')
+        : '<tr><td colspan="5" class="muted">No one yet.</td></tr>';
+      const mix = (t, l) => `<div><b style="font-size:13px">${t}</b><table>${l.map(x => `<tr><td>${esc(x.k)}</td><td class="n">${x.n}</td></tr>`).join('') || '<tr><td class="muted">none yet</td></tr>'}</table></div>`;
+      $('pCfoMix').innerHTML = mix('Role', C.byRole) + mix('Annual revenue', C.byRevenue) + mix('Industry', C.byIndustry) + mix('Country', C.byCountry);
+    } catch (e) { say(e.message, true); }
+  }
+  const save = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  const csvCell = (v) => { const t = String(v == null ? '' : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  $('xR').onclick = async () => { try { const { responses } = await api('readiness-export'); save(`readiness-responses-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(responses, null, 1), 'application/json'); say(`Downloaded ${responses.length} readiness responses.`); } catch (e) { say(e.message, true); } };
+  $('xC').onclick = async () => { try { cfoRows = (await api('cfo')).responses || [];
+      const qs = []; cfoRows.forEach(r => r.answers.forEach(x => { if (!qs.includes(x.q)) qs.push(x.q); }));
+      const head = ['Submission', 'Received', 'Source', ...qs], lines = [head.map(csvCell).join(',')];
+      cfoRows.forEach(r => { const m = Object.fromEntries(r.answers.map(x => [x.q, x.a])); lines.push([r.id, r.at, r.source, ...qs.map(q => m[q] || '')].map(csvCell).join(',')); });
+      save(`cfo-survey-responses-${new Date().toISOString().slice(0, 10)}.csv`, '\ufeff' + lines.join('\n'), 'text/csv'); say(`Downloaded ${cfoRows.length} CFO responses.`); } catch (e) { say(e.message, true); } };
   const responsesOf = async (d) => (await api('responses?domain=' + encodeURIComponent(d))).responses;
-  $('go').onclick = () => { token = $('tok').value.trim(); try { sessionStorage.setItem('ean.team', token); } catch (e) {} load().then(() => { if (token) loadSpend(); }); };
+  $('go').onclick = () => { token = $('tok').value.trim(); try { sessionStorage.setItem('ean.team', token); } catch (e) {} load().then(() => { if (token) { loadSpend(); loadProgress(); } }); };
   $('tok').onkeydown = (e) => { if (e.key === 'Enter') $('go').click(); };
-  $('refresh').onclick = () => { load(); loadSpend(); };
+  $('refresh').onclick = () => { load(); loadSpend(); loadProgress(); };
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     try {
@@ -90,12 +158,13 @@
       if (d.dl) { const list = await responsesOf(d.dl); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(list, null, 1)], { type: 'application/json' })); a.download = `responses-${d.dl}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
       if (d.spopen) { const x = plans[+d.spopen]; localStorage.setItem('ean.spendHandoff', JSON.stringify({ at: Date.now(), plan: x.plan })); window.open('/navigator/tool/?spend=1', '_blank', 'noopener'); say(`Opened ${x.plan.input.org}'s AI budget plan in the tool, in a new tab.`); }
       if (d.spdel) { const x = plans[+d.spdel]; if (!confirm(`Delete ${x.plan.respondent.name}'s AI budget plan for ${x.plan.input.org}? This cannot be undone.`)) return; await api('spend?key=' + encodeURIComponent(x.key), { method: 'DELETE' }); say('Plan deleted.'); loadSpend(); }
+      if (d.cfodel) { if (!confirm(`Delete ${d.name}'s CFO survey response? This cannot be undone.`)) return; await api('cfo?id=' + encodeURIComponent(d.cfodel), { method: 'DELETE' }); say('CFO response deleted.'); loadProgress(); }
       if (d.who) { open[d.who] = !open[d.who]; load(); }
       if (d.del) { if (!confirm(`Delete ${d.name}'s response from ${d.del}? This cannot be undone.`)) return; await api(`responses?domain=${encodeURIComponent(d.del)}&person=${encodeURIComponent(d.person)}`, { method: 'DELETE' }); say('Response deleted.'); load(); }
       if (d.delorg) { const typed = prompt(`This deletes every response from ${d.delorg} and cannot be undone. Type the domain to confirm.`); if (typed !== d.delorg) return; const r = await api('org?domain=' + encodeURIComponent(d.delorg), { method: 'DELETE' }); say(`Deleted ${r.deleted} response${r.deleted === 1 ? '' : 's'}.`); load(); }
     } catch (err) { say(err.message, true); }
   });
-  if (token) load().then(() => { if (token) loadSpend(); });
+  if (token) load().then(() => { if (token) { loadSpend(); loadProgress(); } });
 })();
 </script>
 </body>
