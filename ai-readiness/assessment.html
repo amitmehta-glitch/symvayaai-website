@@ -1839,7 +1839,7 @@ NAV.consentText = {
   research: 'Use my answers, anonymised and combined with other organisations, for the SymVaya AI Decision Compass benchmark and industry research.',
   named: 'Name my organisation (not me) as a participant in benchmark reports.',
   contact: 'Contact me about my organisation’s results and future waves of the benchmark.',
-  notice: 'SymVaya AI is responsible for your data. Your name, email and organisation are never published. During testing, your answers are stored on servers outside India. Write to amitmehta@symvayaai.com to see, correct or delete your data.'
+  notice: 'SymVaya AI is responsible for your data. We collect the details on this form, your answers and how you reached this page, to give you your report and, only for what you tick, the benchmark and follow-up. Your name, email and organisation are never published, and your answers are stored on servers outside India. You can withdraw your consent, or see, correct or delete your data, at any time by emailing amitmehta@symvayaai.com; if you are not satisfied, you can complain to the Data Protection Board of India.'
 };
 NAV.roleShort = ['Admin', 'Business', 'Channels', 'Finance', 'General Management', 'HR', 'IT', 'IT Security', 'Legal', 'Marketing', 'Product', 'Operations', 'Sales', 'Other'];
 /* Business vs technology view, for the perception gap in the benchmark */
@@ -2680,7 +2680,7 @@ const Q = {
         <div class="consents">${this.canSend() ? `<label class="consent" for="r_emailCopy"><input type="checkbox" id="r_emailCopy" data-r="emailCopy" ${s.resp.emailCopy !== false ? 'checked' : ''}><span>Email me a copy of my answers${s.resp.email ? ' at ' + esc(s.resp.email.trim()) : ''}.</span></label>` : ''}<label class="consent" for="r_consent"><input type="checkbox" id="r_consent" data-r="consent" ${s.resp.consent ? 'checked' : ''}><span>${esc(NAV.consentText.research)}</span></label>
           <label class="consent" for="r_consentNamed"><input type="checkbox" id="r_consentNamed" data-r="consentNamed" ${s.resp.consentNamed ? 'checked' : ''}><span>${esc(NAV.consentText.named)}</span></label>
           <label class="consent" for="r_consentContact"><input type="checkbox" id="r_consentContact" data-r="consentContact" ${s.resp.consentContact ? 'checked' : ''}><span>${esc(NAV.consentText.contact)}</span></label>
-          <p class="tiny muted">All three are optional; your organisation’s report is the same either way. ${esc(NAV.consentText.notice)}</p></div>
+          <p class="tiny muted">All three are optional; your organisation’s report is the same either way. ${esc(NAV.consentText.notice)} <a href="/survey-privacy/" target="_blank" rel="noopener">Read the full privacy notice</a>.</p></div>
         <button class="btn pri" data-q="finish">${this.canSend() ? 'Finish and send my response' : this.dl ? 'Finish and download response file' : 'Finish and get my response'}</button>
         <p class="tiny muted">${esc(s.resp.name)} · ${esc(NAV.roles[s.resp.role] || '')} · ${esc(s.resp.org)}</p></div></div>
       ${this.nav(true, false)}`;
