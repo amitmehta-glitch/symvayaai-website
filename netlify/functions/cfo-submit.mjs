@@ -8,8 +8,10 @@ import { cfoFromTally, tallySigned } from './lib/progress.mjs';
 const MAX_BODY = 256 * 1024;
 
 export default async (req) => {
-  if (req.method !== 'POST') return json(405, { error: 'Use POST.' });
   const secret = env('TALLY_SIGNING_SECRET');
+  /* GET says only whether the secret is set, never its value, so the set-up can be checked from a browser */
+  if (req.method === 'GET') return json(200, { ready: !!secret });
+  if (req.method !== 'POST') return json(405, { error: 'Use POST.' });
   if (!secret) return json(503, { error: 'Not set up: add TALLY_SIGNING_SECRET in Netlify.' });
   const raw = await req.text(); if (raw.length > MAX_BODY) return json(413, { error: 'Too large.' });
   if (!tallySigned(raw, req.headers.get('tally-signature'), secret)) return json(401, { error: 'Signature does not match.' });
