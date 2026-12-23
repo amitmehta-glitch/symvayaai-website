@@ -148,7 +148,10 @@
       cfoRows.forEach(r => { const m = Object.fromEntries(r.answers.map(x => [x.q, x.a])); lines.push([r.id, r.at, r.source, ...qs.map(q => m[q] || '')].map(csvCell).join(',')); });
       save(`cfo-survey-responses-${new Date().toISOString().slice(0, 10)}.csv`, '\ufeff' + lines.join('\n'), 'text/csv'); say(`Downloaded ${cfoRows.length} CFO responses.`); } catch (e) { say(e.message, true); } };
   const responsesOf = async (d) => (await api('responses?domain=' + encodeURIComponent(d))).responses;
-  $('go').onclick = () => { token = $('tok').value.trim(); try { sessionStorage.setItem('ean.team', token); } catch (e) {} load().then(() => { if (token) { loadSpend(); loadProgress(); } }); };
+  /* passwords pasted from documents or chats often carry invisible characters (non-breaking or zero-width spaces, BOM): strip them */
+  const tidy = (t) => String(t || '').replace(/[\s\u00A0\u200B-\u200D\u2060\uFEFF]/g, '');
+  $('go').onclick = () => { token = tidy($('tok').value);
+    if (/[^\x21-\x7E]/.test(token)) { token = ''; say('The password has a character that cannot be used here, such as a curly quote, an accent or ₹. Type it in by hand, or copy TEAM_TOKEN from Netlify again.', true); return; } try { sessionStorage.setItem('ean.team', token); } catch (e) {} load().then(() => { if (token) { loadSpend(); loadProgress(); } }); };
   $('tok').onkeydown = (e) => { if (e.key === 'Enter') $('go').click(); };
   $('refresh').onclick = () => { load(); loadSpend(); loadProgress(); };
   document.addEventListener('click', async (e) => {
