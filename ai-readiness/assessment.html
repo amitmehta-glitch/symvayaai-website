@@ -1799,6 +1799,10 @@ NAV.glossary.push(
    Customer questionnaire content — plain-language version of the
    28 capabilities across the six AI lifecycle stages. Five options = maturity levels 1–5.
    ============================================================ */
+/* Where the respondent came from (utm_source, or source, in the link), remembered for 30 days in this browser */
+const SRC = (() => { const K = 'sv.src'; try { const q = new URLSearchParams(location.search), src = q.get('utm_source') || q.get('source');
+  if (src) localStorage.setItem(K, JSON.stringify({ src, medium: q.get('utm_medium') || '', campaign: q.get('utm_campaign') || '', t: Date.now() }));
+  const x = JSON.parse(localStorage.getItem(K) || 'null'); return x && Date.now() - x.t < 30 * 864e5 ? { src: x.src, medium: x.medium, campaign: x.campaign } : null; } catch (e) { return null; } })();
 NAV.Q_VERSION = 5; // v4: new role, seniority, industry and size lists (Nov 2026); v5: CXO titles merged into one seniority level
 NAV.Q_WAVE = 'India 2026–27 wave 1';
 /* Responses that cannot be sent are emailed here */
@@ -2690,7 +2694,7 @@ const Q = {
         industry: s.resp.industry === '' ? null : +s.resp.industry, industryName: NAV.industries[s.resp.industry] || '', size: s.resp.size === '' ? null : +s.resp.size, sizeName: NAV.sizes[s.resp.size] || '', region: s.resp.region === '' || s.resp.region == null ? null : +s.resp.region, regionName: NAV.regions[s.resp.region] || '',
         seniority: s.resp.seniority === '' || s.resp.seniority == null ? null : +s.resp.seniority, seniorityName: NAV.seniorities[s.resp.seniority] || '', ownership: s.resp.ownership === '' || s.resp.ownership == null ? null : +s.resp.ownership, ownershipName: NAV.ownerships[s.resp.ownership] || '' },
       consent: { research: !!s.resp.consent, named: !!s.resp.consentNamed, contact: !!s.resp.consentContact, text: NAV.consentText.research, notice: NAV.consentText.notice, at: new Date().toISOString() },
-      wave: NAV.Q_WAVE, durationSec: s.started ? Math.max(0, Math.round((Date.now() - Date.parse(s.started)) / 1000)) : null,
+      wave: NAV.Q_WAVE, source: SRC, durationSec: s.started ? Math.max(0, Math.round((Date.now() - Date.parse(s.started)) / 1000)) : null,
       outcomes: Object.fromEntries(NAV.outcomeQs.map(x => { const v = (s.outcomes || {})[x.id]; return [x.id, v == null ? null : { v: v === x.o.length - 1 ? null : v, dk: v === x.o.length - 1, label: x.o[v] }]; })),
       invitedBy: s.invitedBy || '', ambition: s.ambition || '', patterns: s.patterns.slice(), answers };
   },
@@ -2788,7 +2792,7 @@ const Q = {
   yvShareLink(p) {
     const r = this.s.resp, q = new URLSearchParams({ org: r.org || '' });
     [['ind', 'industry'], ['size', 'size'], ['type', 'ownership'], ['hq', 'region']].forEach(([k, f]) => { if (r[f] !== '' && r[f] != null) q.set(k, r[f]); });
-    q.set('lv', '4'); if ((r.name || '').trim()) q.set('by', r.name.trim().slice(0, 80));
+    q.set('lv', '4'); q.set('utm_source', 'colleague'); if ((r.name || '').trim()) q.set('by', r.name.trim().slice(0, 80));
     return location.origin + '/ai-readiness/assessment?' + q.toString();
   },
   yvHTML(p, print) {

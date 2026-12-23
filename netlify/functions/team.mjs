@@ -6,9 +6,14 @@
      DELETE /api/team/org?domain=d                      delete an organisation and all its responses
      POST   /api/team/summary                           draft the report's summary with Claude, from findings
      GET    /api/team/spend                             AI Budget planner plans, newest first (tool-importable)
-     DELETE /api/team/spend?key=domain/person           delete one AI Budget plan (data deletion request) */
+     DELETE /api/team/spend?key=domain/person           delete one AI Budget plan (data deletion request)
+     GET    /api/team/progress?since=ISO-time            both surveys at a glance (readiness and CFO), with what is new since a time
+     GET    /api/team/readiness-export                   every readiness response, for the benchmark script
+     GET    /api/team/cfo                                every CFO survey response, newest first
+     DELETE /api/team/cfo?id=submission                  delete one CFO survey response (data deletion request) */
 import { getStore } from '@netlify/blobs';
 import { json, teamOk, env } from './lib/common.mjs';
+import { progress, cfoList } from './lib/progress.mjs';
 
 const SUMMARY_PER_DAY = 100;
 const okDomain = (d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d || '');
@@ -64,6 +69,25 @@ export default async (req) => {
       const key = url.searchParams.get('key') || '', [d, person] = key.split('/');
       if (!okDomain(d) || !okPerson(person) || key.split('/').length !== 2) return json(400, { error: 'Give the plan to delete.' });
       await plans.delete(key); return json(200, { ok: true });
+    }
+  }
+
+  if (req.method === 'GET' && route === 'progress') {
+    const since = url.searchParams.get('since') || '';
+    return json(200, await progress(/^\d{4}-\d{2}-\d{2}/.test(since) ? since : ''));
+  }
+
+  if (req.method === 'GET' && route === 'readiness-export') {
+    const { blobs } = await responses.list(); const out = [];
+    for (const b of blobs) { const r = await responses.get(b.key, { type: 'json' }); if (r) out.push(r); }
+    return json(200, { responses: out });
+  }
+
+  if (route === 'cfo') {
+    if (req.method === 'GET') return json(200, { responses: await cfoList() });
+    if (req.method === 'DELETE') {
+      const id = (url.searchParams.get('id') || '').replace(/[^A-Za-z0-9_-]/g, ''); if (!id) return json(400, { error: 'Give the response to delete.' });
+      await getStore({ name: 'cfo-responses', consistency: 'strong' }).delete(id); return json(200, { ok: true });
     }
   }
 

@@ -30,7 +30,9 @@ export default async (req, context) => {
 
   const orgs = getStore({ name: 'orgs', consistency: 'strong' });
   const o = (await orgs.get(domain, { type: 'json' })) || { domain, names: {}, people: {}, created: p.submittedAt };
-  o.people[person] = { name: p.respondent.name, role: p.respondent.roleName, seniority: p.respondent.seniorityName, at: p.submittedAt };
+  o.people[person] = { name: p.respondent.name, role: p.respondent.roleName, seniority: p.respondent.seniorityName, at: p.submittedAt,
+    /* what the progress panel and morning email need, so they never have to open every response */
+    industry: p.respondent.industry, size: p.respondent.size, ownership: p.respondent.ownership, research: p.consent.research, source: p.source, durationSec: p.durationSec };
   const org = p.respondent.org || domain; o.names[org] = (o.names[org] || 0) + 1; o.updated = p.submittedAt;
   await orgs.setJSON(domain, o);
 
