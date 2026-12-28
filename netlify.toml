@@ -11,3 +11,20 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
+
+# Decision Compass: product page at /decision-compass/, public tool at /decision-compass/tool/
+# (the same app as the team view at /navigator/tool/, which opens in public mode on this path).
+[[redirects]]
+  from = "/decision-compass/tool/*"
+  to = "/navigator/tool/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/navigator.html"
+  to = "/decision-compass/"
+  status = 301
+
+[[redirects]]
+  from = "/navigator"
+  to = "/decision-compass/"
+  status = 301
