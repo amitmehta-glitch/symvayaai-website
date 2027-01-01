@@ -1,7 +1,7 @@
 /* SymVaya AI spend planner: the pricing engine.
    Used by the planner page (plan.html) and by the server function that stores each plan
    (netlify/functions/spend-submit.mjs), so the on-screen report, the email and the record always agree.
-   List prices as of 16 December 2026, in US dollars; rupees at Rs 93 per dollar. */
+   List prices as of 1 January 2027, in US dollars; rupees at Rs 93 per dollar. */
 const VEND={
  OpenAI:{loc:'Global API; data-residency endpoints cost about 10% more',vis:1},
  Anthropic:{loc:'Global API; data-residency endpoints cost about 10% more',vis:1},
@@ -22,44 +22,42 @@ const RATES0={
  'gpt-luna':{n:'GPT-6 Luna',v:'OpenAI',i:.10,c:.01,o:.50},
  'gpt-terra':{n:'GPT-6.1 Terra',v:'OpenAI',i:1,c:.05,o:5},
  'gpt-sol':{n:'GPT-6.2 Sol',v:'OpenAI',i:2,c:.10,o:10},
- 'gpt-astra':{n:'GPT-6.2 Astra',v:'OpenAI',i:8,c:.40,o:40},
+ 'gpt-astra63':{n:'GPT-6.3 Astra',v:'OpenAI',i:8,c:.40,o:40},
  'cl-haiku':{n:'Claude Haiku 5.5',v:'Anthropic',i:.10,c:.01,o:.50,note:'5x above 100K-token prompts'},
- 'cl-sonnet':{n:'Claude Sonnet 5.5',v:'Anthropic',i:2,c:.10,o:10},
- 'cl-opus':{n:'Claude Opus 5.5',v:'Anthropic',i:4,c:.20,o:20},
+ 'cl-sonnet56':{n:'Claude Sonnet 5.6',v:'Anthropic',i:2,c:.10,o:10},
+ 'cl-opus56':{n:'Claude Opus 5.6',v:'Anthropic',i:4,c:.20,o:20},
  'cl-fable':{n:'Claude Fable 5.2',v:'Anthropic',i:8,c:.20,o:40},
  'gm-lite':{n:'Gemini 3.1 Flash-Lite',v:'Google',i:.25,c:.025,o:1.5},
- 'gm-flash':{n:'Gemini 3.8 Flash',v:'Google',i:1.5,c:.15,o:7.5,note:'2027 rate; $0.75 / $3.75 until 31 Dec 2026'},
+ 'gm-flash':{n:'Gemini 3.8 Flash',v:'Google',i:1.5,c:.15,o:7.5,note:'2027 list rate; the $0.75 / $3.75 introductory price ended on 31 Dec 2026'},
  'gm-pro':{n:'Gemini 3.1 Pro',v:'Google',i:2,c:.20,o:12,note:'$4 / $18 above 200K tokens'},
  'gm-argon':{n:'Gemini 4 Argon',v:'Google',i:4,c:.20,o:20},
  'sv-ds':{n:'DeepSeek V4.1 Flash, hosted in India by Sarvam',v:'Sarvam',i:R93(14),c:R93(14),o:R93(55),note:'Rs 14 / Rs 55; no cache discount assumed; Sarvam says prompts are not passed to DeepSeek'},
  'sv-105':{n:'Sarvam 105B',v:'Sarvam',i:R93(15),c:R93(15),o:R93(60),note:'Rs 15 / Rs 60; introductory Rs 10 / Rs 0.25 cached / Rs 25'},
  'ds-flash':{n:'DeepSeek V4.1 Flash',v:'DeepSeek',i:.30,c:.006,o:1.20,note:'Peak rate; off-peak is half'},
  'ds-pro':{n:'DeepSeek V4 Pro',v:'DeepSeek',i:1.32,c:.044,o:3.96,note:'Peak rate; off-peak is half'},
- 'ms-small':{n:'Mistral Small 4',v:'Mistral',i:.15,c:.015,o:.60},
- 'ms-large3':{n:'Mistral Large 3',v:'Mistral',i:.50,c:.05,o:1.50},
- 'ms-large4':{n:'Mistral Large 4 (preview)',v:'Mistral',i:1.36,c:.14,o:4.18},
+ 'ms-small':{n:'Mistral Small 4',v:'Mistral',i:.15,c:.15,o:.60,note:'No cache rate listed; no cache discount assumed'},
+ 'ms-large4':{n:'Mistral Large 4',v:'Mistral',i:.70,c:.07,o:2.10},
  'nova-lite':{n:'Amazon Nova 2 Lite',v:'Amazon',i:.30,c:.075,o:2.50},
  'nova-pro':{n:'Amazon Nova 2 Pro (preview)',v:'Amazon',i:1.25,c:.313,o:10},
  'nova-prem':{n:'Amazon Nova Premier',v:'Amazon',i:2.50,c:2.50,o:12.50,note:'No cache discount assumed'},
- 'grok-fast':{n:'Grok 4.1 Fast',v:'xAI',i:.20,c:.20,o:.50,note:'Cache rate not captured; set to the input rate'},
  'grok-43':{n:'Grok 4.3',v:'xAI',i:1.25,c:.20,o:2.50},
  'grok-47':{n:'Grok 4.7',v:'xAI',i:2,c:.50,o:6,note:'Doubles above 200K-token prompts'},
  'qw-plus':{n:'Qwen3.7-Plus',v:'Alibaba',i:.40,c:.40,o:1.60,note:'Shortest-prompt bracket; no cache discount assumed'},
- 'qw-max':{n:'Qwen3.8 Max',v:'Alibaba',i:2,c:2,o:6,note:'No cache discount assumed'},
+ 'qw4-max':{n:'Qwen4-Max',v:'Alibaba',i:1.5,c:1.5,o:4.5,note:'No cache discount assumed'},
  'gemma':{n:'Gemma 4 31B on Bedrock (Mumbai)',v:'Open models',i:.17,c:.17,o:.48},
  'llama-mav':{n:'Llama 4 Maverick on Bedrock',v:'Open models',i:.24,c:.24,o:.97},
  'ds-bed':{n:'DeepSeek V3.2 on Bedrock',v:'Open models',i:.62,c:.62,o:1.85}
 };
 const TIERS={
- OpenAI:{efficient:'gpt-luna',balanced:'gpt-sol',advanced:'gpt-astra'},
- Anthropic:{efficient:'cl-haiku',balanced:'cl-sonnet',advanced:'cl-opus'},
+ OpenAI:{efficient:'gpt-luna',balanced:'gpt-sol',advanced:'gpt-astra63'},
+ Anthropic:{efficient:'cl-haiku',balanced:'cl-sonnet56',advanced:'cl-opus56'},
  Google:{efficient:'gm-lite',balanced:'gm-flash',advanced:'gm-argon'},
  Sarvam:{efficient:'sv-ds',balanced:'sv-105',advanced:'sv-105'},
  DeepSeek:{efficient:'ds-flash',balanced:'ds-pro',advanced:'ds-pro'},
- Mistral:{efficient:'ms-small',balanced:'ms-large3',advanced:'ms-large4'},
+ Mistral:{efficient:'ms-small',balanced:'ms-large4',advanced:'ms-large4'},
  Amazon:{efficient:'nova-lite',balanced:'nova-pro',advanced:'nova-prem'},
- xAI:{efficient:'grok-fast',balanced:'grok-43',advanced:'grok-47'},
- Alibaba:{efficient:'qw-plus',balanced:'qw-plus',advanced:'qw-max'},
+ xAI:{efficient:'grok-43',balanced:'grok-43',advanced:'grok-47'},
+ Alibaba:{efficient:'qw-plus',balanced:'qw-plus',advanced:'qw4-max'},
  'Open models':{efficient:'gemma',balanced:'llama-mav',advanced:'ds-bed'}
 };
 const V=Object.keys(TIERS);
@@ -172,10 +170,10 @@ function seatCosts(u){
   {id:'cl-ent',v:'Anthropic',label:'Claude Enterprise, $20 seat plus usage at API rates',base:n*(20+a*seatUsage('Anthropic',u)),high:n*g*(20+a*seatUsage('Anthropic',u,X)),ok:n>=20,note:'20-seat minimum; no usage caps'},
   fixed('cl-team','Anthropic',`Claude Team, ${mixL(u.prem)}`,(1-p)*20+p*100,n<=150,'2 to 150 seats'),
   fixed('gm-ent','Google','Gemini Enterprise Standard',30,true,'From $30',1),
-  fixed('gm-bus','Google','Gemini Enterprise Business',21,n<=300,'Up to 300 seats',1),
+  fixed('gm-bus','Google','Gemini Team, Standard seats',20,n<=200,'Up to 200 seats',1),
   s==='google'?fixed('ws-std','Google','Gemini in Google Workspace (already licensed)',0,true,'Included in Business Standard and above, which the client already pays for; usage limits apply',1)
    :fixed('ws-std','Google','Google Workspace Business Standard, Gemini included',14,s==='none'&&n<=300,s==='microsoft'?'Would mean moving email and files off Microsoft 365':'Price of the whole suite; up to 300 users',1),
-  s==='microsoft'?fixed('m365-cb','Microsoft','Microsoft 365 Copilot Business add-on',21,n<=300,'Up to 300 users; $18 promotion ends 31 Dec 2026',1)
+  s==='microsoft'?fixed('m365-cb','Microsoft','Microsoft 365 Copilot Business add-on',21,n<=300,'Up to 300 users; $18 promotion ended 31 Dec 2026',1)
    :fixed('m365-cb','Microsoft','Microsoft 365 Business Standard with Copilot',23.5,s==='none'&&n<=300,s==='google'?'Would mean moving off Google Workspace':'Whole suite plus Copilot; up to 300 users',1),
   fixed('m365-ent','Microsoft','Microsoft 365 Copilot, enterprise add-on',30,s==='microsoft','Needs a Microsoft 365 plan',1),
  ];
@@ -386,11 +384,10 @@ function risks(T){
  const used=new Set(),vs=new Set();for(const x of T.rows){vs.add(x.r.pick.v);for(const id in S.rates)if((x.r.pick.label||'').includes(S.rates[id].n))used.add(id)}
  const has=id=>T.rows.some(x=>x.r.pick.id===id);
  const L=[];
- if(used.has('gm-flash'))L.push('Gemini 3.8 Flash is budgeted at its 2027 price; its introductory price ends on 31 December 2026.');
  if(has('cl-ent'))L.push('Claude Enterprise bills all usage on top of the seat, with no cap unless you set one. Set the spending limits below.');
- if(has('m365-cb'))L.push('Microsoft 365 Copilot Business is budgeted at $21 a user; its $18 promotion ends on 31 December 2026 and the plan is capped at 300 users.');
+ if(has('m365-cb'))L.push('Microsoft 365 Copilot Business is budgeted at its $21 list price; the $18 promotion ended on 31 December 2026 and the plan is capped at 300 users.');
  if(T.rows.some(x=>x.r.pick.id==='ws-std'&&x.r.pick.base===0))L.push('Gemini in Google Workspace is budgeted at no extra cost because it comes with Business Standard and above; heavy users may reach its limits.');
- if(vs.has('Sarvam'))L.push('Sarvam launched its pricing in November 2026 with introductory rates; confirm prices and volume limits in writing.');
+ if(vs.has('Sarvam'))L.push('Sarvam still lists introductory rates, one of which was due to end with 2026; confirm prices and volume limits in writing.');
  if([...vs].some(v=>!BIG.includes(v)&&v!=='Microsoft'))L.push('Cheaper vendors are not equal in quality. Test them on your own work before moving anything to them.');
  const vsn=new Set(T.rows.filter(x=>x.u.kind!=='media').map(x=>x.r.pick.v));if(vsn.size===1)L.push(`Every use case runs on ${[...vsn][0]}. An outage or a price rise hits all of them at once, so keep a tested fallback for the most important ones.`);
  if(S.uses.some(u=>u.kind==='agent'))L.push('AI agents cost more as tasks get longer, because each step re-reads the work so far. Cap steps per task and watch the retry rate.');
@@ -399,23 +396,24 @@ function risks(T){
 }
 
 // ---------- the whole plan, for the page, the email and the stored record
-export const PRICES_AS_OF='16 December 2026';
+export const PRICES_AS_OF='1 January 2027';
 // where every price comes from: the vendors' own pricing pages, checked on PRICES_CHECKED
-export const PRICES_CHECKED='2026-12-16';
+export const PRICES_CHECKED='2027-01-01';
 export const SOURCES=[
  ['OpenAI','API models, voice and images','https://developers.openai.com/api/docs/pricing'],
  ['OpenAI','ChatGPT Business and Enterprise seats','https://help.openai.com/en/articles/8792828-chatgpt-business-overview'],
  ['Anthropic','Claude API models','https://platform.claude.com/docs/en/about-claude/pricing'],
  ['Anthropic','Claude Enterprise seats and usage billing','https://support.claude.com/en/articles/9797531'],
  ['Google','Gemini, Veo and image models on Vertex AI','https://cloud.google.com/vertex-ai/generative-ai/pricing'],
+ ['Google','Gemini Enterprise and Team seats','https://cloud.google.com/gemini/pricing'],
  ['Google','Gemini in Google Workspace, India','https://workspace.google.com/intl/en_in/lp/business/'],
  ['Microsoft','Microsoft 365 Copilot Business, India','https://www.microsoft.com/en-in/copilot/pricing/business'],
  ['Sarvam','Sarvam models, including DeepSeek hosted in India','https://docs.sarvam.ai/api/getting-started/pricing'],
  ['DeepSeek','DeepSeek API','https://api-docs.deepseek.com/quick_start/pricing'],
- ['Mistral','Mistral API','https://mistral.ai/pricing'],
+ ['Mistral','Mistral API','https://docs.mistral.ai/inference/pricing'],
  ['Amazon','Amazon Nova and open models on Bedrock','https://aws.amazon.com/bedrock/pricing/'],
- ['xAI','Grok API','https://docs.x.ai/docs/models'],
- ['Alibaba','Qwen on Model Studio','https://www.alibabacloud.com/help/model-studio/billing-for-model-studio']];
+ ['xAI','Grok API','https://docs.grok.com/developers/pricing'],
+ ['Alibaba','Qwen on Model Studio','https://www.alibabacloud.com/help/en/model-studio/model-pricing']];
 export function plan(inp){
  S=build(inp||{});S.use=null;S.use=vendorSet();
  const T=totals();
