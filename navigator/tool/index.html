@@ -1725,7 +1725,7 @@ NAV.outcomeQs = [
   { id: 'o5', q: 'How are AI agents used?', o: ['Not used', 'Exploring or piloting', 'In production, with a person approving actions', 'Some workflows run on their own', 'Don’t know'] }
 ];
 NAV.consentText = {
-  research: 'Use my answers, anonymised and combined with other organisations, for the SymVaya AI Decision Compass benchmark and industry research.',
+  research: 'Use my answers, anonymised and combined with other organisations, for the India AI Readiness Benchmark and SymVaya AI industry research.',
   named: 'Name my organisation (not me) as a participant in benchmark reports.',
   contact: 'Contact me about my organisation’s results and future waves of the benchmark.',
   notice: 'SymVaya AI is responsible for your data. We collect the details on this form, your answers and how you reached this page, to give you your report and, only for what you tick, the benchmark and follow-up. Your name, email and organisation are never published, and your answers are stored on servers outside India. You can withdraw your consent, or see, correct or delete your data, at any time by emailing amitmehta@symvayaai.com; if you are not satisfied, you can complain to the Data Protection Board of India.'
@@ -1961,7 +1961,10 @@ function responsesFromText(t) {
     if (end > 0) { try { add(JSON.parse(t.slice(m.index, end + 1))); } catch (e) { /* damaged */ } } }
   return found.length ? found : null;
 }
-const STORE_KEY = 'ean.workspace.v2', LEGACY_KEYS = ['ean.workspace.v1'];
+/* Public mode: served at /decision-compass/tool/ for anyone. Use-case decisions only (Go/No-Go, Impact, Portfolio, Method);
+   the organisation readiness baseline, customers and team features stay in the team view at /navigator/tool/. */
+const PUB = /^\/decision-compass(\/|$)/.test(location.pathname);
+const STORE_KEY = PUB ? 'sv.compass.workspace.v1' : 'ean.workspace.v2', LEGACY_KEYS = PUB ? [] : ['ean.workspace.v1'];
 const Store = {
   load() { try { const r = localStorage.getItem(STORE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } },
   save(ws) { try { localStorage.setItem(STORE_KEY, JSON.stringify(ws)); return true; } catch (e) { return false; } },
@@ -1969,7 +1972,7 @@ const Store = {
   dropLegacy() { LEGACY_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }); }
 };
 /* Other customers' workspaces, kept in this browser while one customer is open */
-const CUST_KEY = 'ean.customers.v1';
+const CUST_KEY = PUB ? 'sv.compass.customers.v1' : 'ean.customers.v1';
 const Customers = {
   load() { try { const r = localStorage.getItem(CUST_KEY); const d = r ? JSON.parse(r) : null; return d && d.list && typeof d.list === 'object' ? d : { list: {} }; } catch (e) { return { list: {} }; } },
   save(d) { try { localStorage.setItem(CUST_KEY, JSON.stringify(d)); return true; } catch (e) { return false; } }
@@ -2584,7 +2587,7 @@ GNG.hero = function () {
   const gap = a.index != null ? Math.round(a.rawIndex - a.index) : null;
   return `<section class="instrument hero" aria-label="Decision summary">
     <div><span class="eyebrow">Stage 1 decision for ${esc(p.meta.project || 'this use case')}</span><div class="call ${V.cls}">${V.long}</div><p class="why">${esc(a.reason)}</p>${GNG.lamps(a)}
-      <div class="row" style="margin-top:18px"><button class="btn pri" data-act="tab" data-tool="gng" data-v="phase1">Score Stage 1</button><button class="btn" data-act="tab" data-tool="gng" data-v="report">View report</button><button class="btn" data-act="demo">▶ Guided demo</button></div></div>
+      <div class="row" style="margin-top:18px"><button class="btn pri" data-act="tab" data-tool="gng" data-v="phase1">Score Stage 1</button><button class="btn" data-act="tab" data-tool="gng" data-v="report">View report</button>${PUB ? '' : '<button class="btn" data-act="demo">▶ Guided demo</button>'}</div></div>
     <div class="divide">${Chart.gauge(a.index, a.rawIndex)}<p class="small muted" style="text-align:center;margin-top:4px">${gap == null ? 'Score the nine factors to read the dial.' : `Self-scored ${Math.round(a.rawIndex)} (brass marker). Optimism gap: ${gap} points.`}</p></div>
     <div class="divide stack" style="gap:14px"><span class="eyebrow" style="margin:0">Compass decision matrix</span>
       ${quad ? `<div><span class="pill ${quad.cls}">${quad.label}</span><p class="small why" style="margin-top:8px">${quad.tip}</p></div>
@@ -2638,7 +2641,13 @@ GNG.views.overview = function () {
   j += '</div>';
   const imp = App.impactSnapshot();
   const quad = imp && a.index != null ? decisionQuadrant(a.index, imp.mc.pPos) : null;
+  const pubWelcome = PUB && !App.ws.welcomeDone ? `<div class="card welcome"><div><span class="eyebrow">Welcome to Decision Compass</span><h2>Should we fund this AI use case?</h2>
+      <p>Score one use case against nine readiness lights, price what it will really return, and get a clear call: invest and scale, fix readiness first, rework the value case, or park it. It works on its own: you do not need the AI readiness assessment first.</p></div>
+      <ol class="wsteps"><li><b>Go/No-Go Check.</b> Score the nine lights and each stage gate, with the evidence behind every score.</li><li><b>Impact.</b> Value drivers, costs and risks become a risk-adjusted NPV, ROI and payback.</li><li><b>Portfolio.</b> Every use case on one decision matrix, so you can compare them.</li></ol>
+      <div class="row" style="gap:10px"><button class="btn pri" data-act="welcomeHide">Start with my use case</button><button class="btn" data-act="pubSample">Explore a worked example first</button></div>
+      <p class="small muted">Everything you enter stays in this browser. Nothing is sent to SymVaya AI.</p></div>` : '';
   return `<div class="stack" style="gap:26px">
+    ${pubWelcome}
     ${GNG.hero()}
     <div><div class="sec-head" style="margin-bottom:6px"><div><h3>The AI lifecycle</h3><p>Six stages, each with its own gate. Select a stage to assess its gate.</p></div></div>${j}</div>
     <div class="grid2">
@@ -4089,7 +4098,7 @@ const RPT = {
         cell([P_([R('AI readiness score', { bold: true, color: C.navy, size: 26 })], { spacing: { after: 60 } }),
           P_([R(I.thin ? `No score yet: ${I.thin.lead} A score needs answers for every stage.` : I.prov ? `No score yet: ${I.prov.lead} This report is provisional; the score waits until every stage has answers.` : A.scored ? 'Measured across the six stages of an AI project; 100 means every stage is optimised. The weakest stage holds the score down.' : 'No score yet: there are no answers to score.', { size: 19, color: C.muted })]),
           ...(A.scored && !I.thin && A.index != null && I.amb && this.needIndex(A) != null ? [P_([R(Math.round(A.index) >= this.needIndex(A) ? `This meets what the goal “${I.amb.name}” needs (about ${this.needIndex(A)})${A.stall ? `, so the goal is within reach; going beyond it means fixing Stage ${A.stall} first` : ''}.` : `The goal “${I.amb.name}” needs about ${this.needIndex(A)}.`, { size: 20, bold: true, color: C.navy })], { spacing: { before: 60 } })] : [])], 6726, { noBorder: true })]]),
-      ...((b.aiSummary || '').trim() ? [P_([R(b.aiSummary.trim(), { size: 22 })], { spacing: { before: 120, after: 80, line: 312 } }), P_([R(b.aiSummaryAt ? 'Drafted with AI from the findings in this report and reviewed by the SymVaya AI Decision Compass team.' : '', { size: 16, color: C.muted, italics: true })], { spacing: { after: 120 } })] : []),
+      ...((b.aiSummary || '').trim() ? [P_([R(b.aiSummary.trim(), { size: 22 })], { spacing: { before: 120, after: 80, line: 312 } }), P_([R(b.aiSummaryAt ? 'Drafted with AI from the findings in this report and reviewed by the SymVaya AI team.' : '', { size: 16, color: C.muted, italics: true })], { spacing: { after: 120 } })] : []),
       H2('What we found'),
       ...SECS.map(s => P_([R(s.no + '   ', { bold: true, color: C.gold }), R(s.head)], { spacing: { after: 100 }, indent: { left: 540, hanging: 540 } })),
     ];
@@ -4129,14 +4138,14 @@ const RPT = {
       num([R('Finish the questionnaire. ', { bold: true }), R('Invite the leaders who know the unanswered stages, for example the heads of data, technology, and risk or security. “Don’t know” is a valid answer and is never counted as a low score.')], 2),
       num([R('Produce the report again. ', { bold: true }), R('Answers from the same organisation are combined automatically.')], 2),
       num([R('Read the full findings. ', { bold: true }), R('The full report shows where AI work gets stuck, how far you are from your goal, which planned kinds of AI are ready, and an 18-month plan.')], 2),
-      gap(), callout('Talk to the SymVaya AI Decision Compass team', 'We can help bring the right leaders in. Write to amitmehta@symvayaai.com or visit symvayaai.com/ai-readiness.', C.goldSoft, 'E8D3A6')] : [...opener({ no: rNo, head: I.p7.head, base: 'Earlier stages come first, because a gap early in the journey holds back every stage after it.' }),
+      gap(), callout('Talk to the SymVaya AI team', 'We can help bring the right leaders in. Write to amitmehta@symvayaai.com or visit symvayaai.com/ai-readiness.', C.goldSoft, 'E8D3A6')] : [...opener({ no: rNo, head: I.p7.head, base: 'Earlier stages come first, because a gap early in the journey holds back every stage after it.' }),
       new D.Table({ width: { size: this.W, type: D.WidthType.DXA }, columnWidths: [3009, 3008, 3009], rows: [new D.TableRow({ cantSplit: false, children: [col('Now: 0–3 months', A.road.now, C.goldSoft, '7A5A12'), col('Next: 3–9 months', A.road.next, C.seaSoft, C.sea), col('Later: 9–18 months', A.road.later, C.grey, C.muted)] })] }),
       gap(), H2('Recommended next steps'),
       num([R('Agree the picture. ', { bold: true }), R(`${I.people.some(p => p.k < NAV.bcaps.length) ? `Ask the leader${I.people.filter(p => p.k < NAV.bcaps.length).length > 1 ? 's' : ''} who left questions blank to finish the questionnaire and produce this report again. Then hold` : 'Hold'} a 90-minute session with the leaders who answered${I.p4 && I.p4.dis.length ? `, starting with the capabilities where they disagree` : ''}.`)], 2),
       ...(A.road.now.length ? [num([R('Start the “Now” actions. ', { bold: true }), R(`${A.road.now.length === 1 ? 'Give the action in the first column' : `Give each of the ${A.road.now.length} actions in the first column`} one owner and one 90-day milestone.`)], 2)] : []),
       num([R('Test one use case. ', { bold: true }), R('Take your most promising AI use case through a go or no-go review before funding it.')], 2),
       num([R('Measure progress. ', { bold: true }), R('Repeat this assessment in six months with the same leaders to see which gaps have closed.')], 2),
-      gap(), callout('Talk to the SymVaya AI Decision Compass team', 'We can run the session with your leadership team. Write to amitmehta@symvayaai.com or visit symvayaai.com/ai-readiness.', C.goldSoft, 'E8D3A6')];
+      gap(), callout('Talk to the SymVaya AI team', 'We can run the session with your leadership team. Write to amitmehta@symvayaai.com or visit symvayaai.com/ai-readiness.', C.goldSoft, 'E8D3A6')];
 
     /* appendices */
     const multi = K && K.n > 1, apW = multi ? [4900, 1100, 1100, 1926] : [6826, 1100, 1100];
@@ -4327,7 +4336,7 @@ const RPTH = {
       add('cover', j.head, j.base, `${cover()}${this.meaning(j.found, j.means)}${this.take(j.take)}`);
       if (I.p5) { const s = I.p5; add('results', s.head, s.base, `<div class="lab">What leaders say about results so far (number of leaders giving each answer)</div>${this.stack(s.rows)}${this.meaning(s.found, s.means)}${this.take(s.take)}`); }
       add('next', 'Next: complete the picture, then get the full report', 'The full report needs answers for every stage.', `<ol class="steps"><li><b>Finish the questionnaire.</b> ${I.people.some(p => p.k < NAV.bcaps.length) ? 'Ask the leader' + (I.people.filter(p => p.k < NAV.bcaps.length).length > 1 ? 's' : '') + ' who left questions blank to finish them. ' : ''}Invite the leaders who know the unanswered stages, for example the heads of data, technology, and risk or security. “Don’t know” is a valid answer and is never counted as a low score.</li><li><b>Produce the report again.</b> Answers from the same organisation are combined automatically.</li><li><b>Read the full findings.</b> The full report shows where AI work gets stuck, how far ${e(orgMid)} is from its goal, which planned kinds of AI are ready, and an 18-month plan.</li></ol>
-      <div class="means" style="margin-top:14px"><div class="lab gold">Talk to the SymVaya AI Decision Compass team</div><p>We can help bring the right leaders in. Write to amitmehta@symvayaai.com or visit symvayaai.com/ai-readiness.</p></div>`);
+      <div class="means" style="margin-top:14px"><div class="lab gold">Talk to the SymVaya AI team</div><p>We can help bring the right leaders in. Write to amitmehta@symvayaai.com or visit symvayaai.com/ai-readiness.</p></div>`);
     } else {
     add('stuck', j.head, j.base, `${A.scored ? this.stageBars(A) + `<p class="note">Average answer for each stage, from 1 (ad hoc) to 5 (optimised).</p>` : ''}${this.meaning(j.found, j.means)}${Q.length ? `<div class="quotes"><div class="lab">In their words</div><div class="qrow">${Q.map(q => `<figure><blockquote>“${e(q.text)}”</blockquote><figcaption>${e(q.who)}, on ${e(/^[A-Z][a-z]/.test(q.cap) ? q.cap.charAt(0).toLowerCase() + q.cap.slice(1) : q.cap)}</figcaption></figure>`).join('')}</div></div>` : ''}${this.take(j.take)}`);
     if (A.scored) { const g = I.g2; add('goal', g.head, g.base, `<div class="lab">Steps to climb on the 1 to 5 scale, added up for each stage</div>${this.hbars(g.rows, Math.max(1, ...g.rows.map(r => r.v)), v => v ? `${v} step${v > 1 ? 's' : ''}` : 'On target')}${this.relKey('<span>Bar length: steps still to climb</span>')}${this.meaning(g.found, g.means)}${this.take(g.take)}`); }
@@ -4350,7 +4359,7 @@ const RPTH = {
     if (A.scored) add('plan', I.p7.head, 'Earlier stages come first, because a gap early in the journey holds back every stage after it.',
       `<div class="road">${col('Now: 0–3 months', A.road.now, 'now')}${col('Next: 3–9 months', A.road.next, 'next')}${col('Later: 9–18 months', A.road.later, 'later')}</div>
       <h3 class="sub">Recommended next steps</h3><ol class="steps">${I.n === 1 ? `<li><b>Get the organisation view.</b> This report reflects one leader’s answers. Share the assessment with 3 to 5 colleagues across business, technology, data, risk and finance (symvayaai.com/ai-readiness), then write to amitmehta@symvayaai.com: we combine everyone’s answers into one report for ${e(orgMid)} and walk your team through it.</li>` : ''}<li><b>Agree the picture.</b> ${I.people.some(p => p.k < NAV.bcaps.length) ? `Ask the leader${I.people.filter(p => p.k < NAV.bcaps.length).length > 1 ? 's' : ''} who left questions blank to finish the questionnaire and produce this report again. Then hold` : 'Hold'} a 90-minute session with the leaders who answered${I.p4 && I.p4.dis.length ? ', starting with the capabilities where they disagree' : ''}.</li>${A.road.now.length ? `<li><b>Start the “Now” actions.</b> ${A.road.now.length === 1 ? 'Give the action in the first column' : `Give each of the ${A.road.now.length} actions in the first column`} one owner and one 90-day milestone.</li>` : ''}${PL && PL.list.some(x => !x.ready) ? `<li><b>Sequence your AI plans.</b> Take the kind of AI closest to ready through a go or no-go review before funding it.</li>` : '<li><b>Test one use case.</b> Take your most promising AI use case through a go or no-go review before funding it.</li>'}<li><b>Measure progress.</b> Repeat this assessment in six months with the same leaders to see which gaps have closed.</li></ol>
-      <div class="means" style="margin-top:14px"><div class="lab gold">Talk to the SymVaya AI Decision Compass team</div><p>We can run the session with your leadership team. Write to amitmehta@symvayaai.com or visit symvayaai.com/ai-readiness.</p></div>`);
+      <div class="means" style="margin-top:14px"><div class="lab gold">Talk to the SymVaya AI team</div><p>We can run the session with your leadership team. Write to amitmehta@symvayaai.com or visit symvayaai.com/ai-readiness.</p></div>`);
     }
     secs.forEach((s, i) => s.no = String(i + 1).padStart(2, '0'));
 
@@ -4360,7 +4369,7 @@ const RPTH = {
     const story = T ? `${orgShort}’s goal is “${amb.name}”. ${T.lead} A readiness score needs answers for every stage, so this report shows what was answered and what to do next.` : PV ? `${orgShort}’s goal is “${amb.name}”. ${PV.lead} This report is provisional: it reads the stages that were rated${A.stall ? `, and on those, AI work gets stuck at the ${nth[A.stall - 1]} stage: ${RPT.PLAIN['P' + A.stall]}` : ''}. The score waits until every stage has answers.` : !A.scored ? (I.n ? `${org}’s leaders could not rate any of the 28 capabilities.` : `${org} has not been assessed yet.`) : A.stall ? `${orgShort}’s goal is “${amb.name}”, but its AI work gets stuck at the ${nth[A.stall - 1]} stage: ${RPT.PLAIN['P' + A.stall]}.` : `${orgShort}’s goal is “${amb.name}”, and its AI work does not get stuck at any stage.`;
     const page1 = `<section class="pg first"><div class="band"><div><div class="brand">SymVaya AI Decision Compass</div><h1>AI Readiness Report</h1><div class="org">${e(org)}</div></div><div class="meta">${K ? `${K.n} leader${K.n > 1 ? 's' : ''} answered` : 'Assessor view'}<br>${e(date)}${b.meta.scope ? '<br>' + e(b.meta.scope) : ''}<br>Confidential</div></div>
       <div class="pad"><div class="hero"><div class="score"><div>${A.index == null || T ? '—' : Math.round(A.index)}</div><span>${T || PV ? 'not scored yet' : 'out of 100'}</span></div><div><div class="lab sea">AI readiness score</div><p class="story">${e(story)}${A.scored && !T && A.index != null && amb && RPT.needIndex(A) != null ? ` <b class="need">${Math.round(A.index) >= RPT.needIndex(A) ? `${A.scored < A.total ? 'On the questions answered, the' : 'The'} score meets what “${e(amb.name)}” needs (about ${RPT.needIndex(A)})${A.stall ? `, so the goal is within reach; going beyond it means fixing Stage ${A.stall} first` : ''}.` : `To reach “${e(amb.name)}”, the score needs to be about ${RPT.needIndex(A)}.`}</b>` : ''}</p></div></div>
-      ${(b.aiSummary || '').trim() ? `<p class="ai">${e(b.aiSummary.trim())}</p><p class="note">Drafted with AI from the findings in this report and reviewed by the SymVaya AI Decision Compass team.</p>` : ''}
+      ${(b.aiSummary || '').trim() ? `<p class="ai">${e(b.aiSummary.trim())}</p><p class="note">Drafted with AI from the findings in this report and reviewed by the SymVaya AI team.</p>` : ''}
       ${T ? `<h3 class="sub">How much was answered</h3>${cover()}` : PV ? `<h3 class="sub">How much was answered</h3>${cover()}<h3 class="sub">Where each rated stage stands today</h3>${this.stageBars(A, org.length > 40 ? 70 : 88)}` : A.scored ? `<h3 class="sub">Where each stage stands today</h3>${this.stageBars(A, org.length > 40 ? 70 : 88)}` : ''}
       <h3 class="sub">What the report finds</h3><div class="finds">${secs.map(s => `<div class="find"><span>${s.no}</span><div>${e(s.head)}</div></div>`).join('')}</div></div>${this.foot(org)}</section>`;
     const howto = `<section class="pg"><div class="pad">${this.howTo(A, amb, secs)}</div>${this.foot(org)}</section><section class="pg"><div class="pad">${this.methodPage(I, A, K, K && K.n > 1)}</div>${this.foot(org)}</section>`;
@@ -4865,15 +4874,15 @@ const App = {
     const wantSample = /[?&]sample\b/.test(location.search);
     if (!ws || !Array.isArray(ws.projects) || !ws.projects.length) {
       // First visit in this browser: open a clean workspace for the customer. ?sample opens with the worked example.
-      if (wantSample) { const s = NAV.sample(); s.id = uid('p'); ws = { projects: [s], active: 0, tool: 'base', tab: { gng: 'overview', imp: 'context', base: 'overview' } }; }
-      else { const n = NAV.blank(); n.id = uid('p'); n.meta.project = 'Use case 1'; ws = { projects: [n], active: 0, tool: 'base', tab: { gng: 'overview', imp: 'context', base: 'overview' }, baseline: NAV.blankBaseline(), fresh: true }; }
+      if (wantSample) { const s = NAV.sample(); s.id = uid('p'); ws = { projects: [s], active: 0, tool: PUB ? 'gng' : 'base', tab: { gng: 'overview', imp: 'context', base: 'overview' } }; }
+      else { const n = NAV.blank(); n.id = uid('p'); n.meta.project = 'Use case 1'; ws = { projects: [n], active: 0, tool: PUB ? 'gng' : 'base', tab: { gng: 'overview', imp: 'context', base: 'overview' }, baseline: NAV.blankBaseline(), fresh: true }; }
     }
     if (!Store.load() && !wantSample) { const L = Store.legacy(); if (L) { const keep = L.ws.projects.filter(p => p && p.id !== 'demo' && !isRetiredProject(p, true)); if (keep.length || L.ws.baseline) ws.legacy = { n: keep.length, retired: L.ws.projects.length - keep.length }; else Store.dropLegacy(); } }
     this.ws = this.normalize(ws);
     this.fromHash();
     document.body.classList.add('boot');
     this.render();
-    BENCH.fetchHosted(() => this.render());
+    if (!PUB) BENCH.fetchHosted(() => this.render());
     this.handoff();
     setTimeout(() => document.body.classList.remove('boot'), 1600);
     this.bind();
@@ -4894,6 +4903,7 @@ const App = {
     ws.tab = ws.tab || { gng: 'overview', imp: 'context' };
     if (!ws.tab.base) ws.tab.base = 'overview';
     if (!ws.tool) ws.tool = 'base';
+    if (PUB && (ws.tool === 'base' || ws.tool === 'ins')) ws.tool = 'gng';
     if (!ws.baseline) ws.baseline = NAV.sampleBaseline();
     NAV.bcaps.forEach(c => { if (!ws.baseline.caps[c.id]) ws.baseline.caps[c.id] = { c: null, t: null, ev: 'assumed', note: '' }; });
     ws.baseline.snapshots = ws.baseline.snapshots || []; ws.baseline.patterns = ws.baseline.patterns || [];
@@ -4961,7 +4971,7 @@ const App = {
   fromHash() {
     const h = (location.hash || '').slice(1); if (!h) return;
     const [tool, tab] = h.split('-');
-    if (['base', 'gng', 'imp', 'port', 'method', 'ins'].includes(tool)) { this.ws.tool = tool; if (tab && this.ws.tab[tool] !== undefined) this.ws.tab[tool] = tab === 'p1checks' ? 'p1checks' : tab; }
+    if ((PUB ? ['gng', 'imp', 'port', 'method'] : ['base', 'gng', 'imp', 'port', 'method', 'ins']).includes(tool)) { this.ws.tool = tool; if (tab && this.ws.tab[tool] !== undefined) this.ws.tab[tool] = tab === 'p1checks' ? 'p1checks' : tab; }
   },
   setHash() {
     const t = this.ws.tool; const name = (t === 'gng' || t === 'imp' || t === 'base') ? t + '-' + this.ws.tab[t] : t;
@@ -4995,7 +5005,7 @@ const App = {
     $('#app').innerHTML = `${this.header()}
       ${tabs ? `<nav class="sub" aria-label="Sections"><div class="wrap">${tabs.map((x, i) => `<button type="button" class="${ws.tab[t] === x[0] ? 'on' : ''}" data-act="tab" data-tool="${t}" data-v="${x[0]}"><span class="n">${i + 1}</span>${x[1]}</button>`).join('')}</div></nav>` : ''}
       <main><div class="wrap">${ws.legacy ? `<div class="callout info legacy row" style="justify-content:space-between;margin-bottom:18px"><span><b>Earlier work found in this browser.</b> ${ws.legacy.n ? `${ws.legacy.n} use case${ws.legacy.n === 1 ? '' : 's'} and a readiness baseline` : 'A readiness baseline'} from a previous version of the Compass. You are looking at a clean workspace.${ws.legacy.retired ? ` ${ws.legacy.retired} retired or empty item${ws.legacy.retired > 1 ? 's' : ''} will not be restored.` : ''}</span><span class="row" style="gap:8px"><button class="btn sm pri" data-act="legacyRestore">Restore earlier work</button><button class="btn sm" data-act="legacyDrop">Discard it</button></span></div>` : ''}${body}</div></main>
-      <footer class="foot"><div class="wrap row" style="justify-content:space-between"><span>SymVaya AI Decision Compass · Readiness Baseline, Go/No-Go Check and AI Impact Model.</span><span>Saved in this browser only. Export a customer from More to keep or share it.</span></div></footer>`;
+      <footer class="foot"><div class="wrap row" style="justify-content:space-between">${PUB ? '<span>SymVaya AI Decision Compass · Go/No-Go Check, AI Impact Model and Portfolio. Free to use; no login. <a href="/decision-compass/">About Decision Compass</a> · <a href="/ai-planning/">More free tools</a></span><span>Your use cases stay in this browser and are not sent to SymVaya AI. Export them from More to keep or share them.</span>' : '<span>SymVaya AI Decision Compass · Readiness Baseline, Go/No-Go Check and AI Impact Model.</span><span>Saved in this browser only. Export a customer from More to keep or share it.</span>'}</div></footer>`;
     this.live(); window.scrollTo(0, y); this.setHash(); if (typeof Demo !== 'undefined') Demo.afterRender();
   },
 
@@ -5007,13 +5017,13 @@ const App = {
     return `<header class="top"><div class="wrap">
       <div class="brand"><svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#E8EDF5" stroke-width="4.5"/><line x1="50" y1="6.5" x2="50" y2="12" stroke="#E8EDF5" stroke-width="3" stroke-linecap="round" transform="rotate(0 50 50)"/><line x1="50" y1="6.5" x2="50" y2="12" stroke="#E8EDF5" stroke-width="3" stroke-linecap="round" transform="rotate(90 50 50)"/><line x1="50" y1="6.5" x2="50" y2="12" stroke="#E8EDF5" stroke-width="3" stroke-linecap="round" transform="rotate(180 50 50)"/><line x1="50" y1="6.5" x2="50" y2="12" stroke="#E8EDF5" stroke-width="3" stroke-linecap="round" transform="rotate(270 50 50)"/><g transform="rotate(40 50 50)"><path d="M50 14 L60 50 L50 50 Z" fill="#E8C77D"/><path d="M50 14 L40 50 L50 50 Z" fill="#C99632"/><path d="M50 86 L60 50 L50 50 Z" fill="#1F4FC4"/><path d="M50 86 L40 50 L50 50 Z" fill="#2F6BEA"/></g><circle cx="50" cy="50" r="4.2" fill="#E8EDF5"/></svg>
         <div><b>SymVaya AI Decision Compass</b><span>Decide, quantify, govern</span></div></div>
-      <nav class="tools" aria-label="Tools">${tool('base', '① Readiness')}${tool('gng', '② Go/No-Go Check')}${tool('imp', '③ Impact')}${tool('port', 'Portfolio')}${tool('method', 'Method')}</nav>
+      <nav class="tools" aria-label="Tools">${PUB ? `${tool('gng', '① Go/No-Go Check')}${tool('imp', '② Impact')}${tool('port', 'Portfolio')}${tool('method', 'Method')}` : `${tool('base', '① Readiness')}${tool('gng', '② Go/No-Go Check')}${tool('imp', '③ Impact')}${tool('port', 'Portfolio')}${tool('method', 'Method')}`}</nav>
       <div class="projsel">
-        <select id="custSel" aria-label="Customer" title="Customer: ${esc(this.custName())}"><option value="" selected>${esc(this.custName())}</option>${this.customers().map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}<option value="__new">＋ New customer…</option></select>
+        ${PUB ? '' : `<select id="custSel" aria-label="Customer" title="Customer: ${esc(this.custName())}"><option value="" selected>${esc(this.custName())}</option>${this.customers().map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}<option value="__new">＋ New customer…</option></select>`}
         ${['gng', 'imp', 'port'].includes(t) ? `<select id="projSel" aria-label="Use case" title="${esc((this.p.meta.project || 'Untitled use case') + (this.p.meta.iteration ? ' · ' + this.p.meta.iteration : ''))}">${ws.projects.map((p, i) => `<option value="${i}" ${i === ws.active ? 'selected' : ''}>${esc(p.meta.project || 'Untitled use case')}${p.meta.iteration ? ' · ' + esc(p.meta.iteration) : ''}</option>`).join('')}</select>` : ''}
-        <button class="btn sm demobtn" data-act="demo" title="A guided 15-minute walkthrough with presenter notes">▶ Demo</button>
+        ${PUB ? '' : '<button class="btn sm demobtn" data-act="demo" title="A guided 15-minute walkthrough with presenter notes">▶ Demo</button>'}
         <button class="btn sm keybtn" data-act="key" title="Colours, scores and terms explained">Key</button>
-        ${['gng', 'imp', 'port'].includes(t) ? '<button class="btn sm" data-act="newProject" title="Start a blank use case for this customer">New use case</button>' : ''}
+        ${['gng', 'imp', 'port'].includes(t) ? `<button class="btn sm" data-act="newProject" title="Start a blank use case${PUB ? '' : ' for this customer'}">New use case</button>` : ''}
         <button class="btn sm" data-act="menu" aria-haspopup="dialog">More</button></div>
     </div></header>`;
   },
@@ -5030,7 +5040,12 @@ const App = {
     const dl = !!this.dl; const others = this.customers().length; const B = BENCH.get();
     const m = this.modal(`<div class="row" style="justify-content:space-between;align-items:baseline"><h3>Menu</h3><button class="btn sm" data-close>Close</button></div>
       <div class="stack" style="gap:16px;margin-top:4px">
-        <div class="menu-sec"><span class="eyebrow">Customer · ${esc(this.custName())}${others ? ` · ${others} other${others > 1 ? 's' : ''} saved in this browser` : ''}</span>
+        ${PUB ? `<div class="menu-sec"><span class="eyebrow">Your workspace · saved in this browser only</span>
+          <div class="menu-grid">
+            ${dl ? '<button class="btn" data-act="download" data-k="ws">Export your use cases</button>' : '<button class="btn" data-act="copyWs">Copy your use cases as text</button>'}
+            <label class="btn" for="impFile">Import a saved file</label><input type="file" id="impFile" accept=".json,application/json" hidden>
+          </div></div>` : ''}
+        ${PUB ? '' : `        <div class="menu-sec"><span class="eyebrow">Customer · ${esc(this.custName())}${others ? ` · ${others} other${others > 1 ? 's' : ''} saved in this browser` : ''}</span>
           <div class="menu-grid">
             <button class="btn pri" data-act="freshAsk">New customer…</button>
             ${dl ? '<button class="btn" data-act="download" data-k="ws">Export this customer</button>' : '<button class="btn" data-act="copyWs">Copy this customer as text</button>'}
@@ -5038,13 +5053,14 @@ const App = {
             <button class="btn danger" data-act="delCustAsk">Delete this customer…</button>
           </div>
           <details class="menu-paste"><summary>Import from pasted text instead</summary><div class="stack" style="gap:8px;margin-top:8px"><textarea id="impText" rows="2" placeholder="Paste an exported customer or use case"></textarea><button class="btn sm" data-act="importText" style="justify-self:start">Import pasted text</button>${dl ? '<button class="btn sm" data-act="copyWs" style="justify-self:start">Copy this customer as text</button>' : ''}</div></details></div>
+`}
         <div class="menu-sec"><span class="eyebrow">Use case · ${esc(this.p.meta.project || 'Untitled use case')}</span>
           <div class="menu-grid">
             <button class="btn" data-act="dupProject">Duplicate as next iteration</button>
             <button class="btn" data-act="loadSample">Add the sample use case</button>
             <button class="btn danger" data-act="delProject">Delete this use case</button>
           </div></div>
-        <div class="menu-sec"><span class="eyebrow">Readiness baseline</span>
+        ${PUB ? '' : `<div class="menu-sec"><span class="eyebrow">Readiness baseline</span>
           <div class="menu-grid">
             <button class="btn" data-act="bAsk" data-v="blank">Replace with a blank baseline…</button>
             <button class="btn" data-act="bAsk" data-v="sample">Replace with the sample baseline…</button>
@@ -5054,7 +5070,7 @@ const App = {
             <button class="btn" data-act="tool" data-v="ins">Industry insights</button>
             <button class="btn" data-act="benchLoadPick">${B && !B.demo ? 'Replace benchmark file' : 'Load benchmark file'}</button><input type="file" id="benchFile" accept=".json,application/json" hidden>
             ${B && !B.demo ? `<button class="btn" data-act="benchClear">Remove benchmark (${esc(String(B.organisations))} organisations)</button>` : ''}
-          </div></div>
+          </div></div>`}
       </div>`);
     $('#impFile', m).addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { App.importJSON(rd.result); m.remove(); }; rd.readAsText(f); });
   },
@@ -5213,7 +5229,7 @@ const App = {
         <div class="eq">Realised value<sub>t</sub> = Σ<sub>drivers</sub> [ V × (1 − non-AI share) × adoption<sub>t</sub> × ramp<sub>t</sub> × model effectiveness × capture × decay<sub>t</sub> ] × realisation confidence<br>&nbsp;&nbsp;− (AI transactions<sub>t</sub> × (error rate × cost per error + review rate × cost per review))<br>&nbsp;&nbsp;− Σ<sub>risks</sub> (probability × impact)<br>Net cash flow<sub>t</sub> = Realised value<sub>t</sub> − (one-time<sub>t=0</sub> + recurring<sub>t</sub> + unit cost × AI transactions<sub>t</sub>) × (1 + contingency)</div>
         <p class="small muted">V is the theoretical annual value of a driver from its KPI formula. Ramp reflects time to value in months. NPV, IRR, ROI and payback follow standard definitions on these flows.</p></div>
       <div><h3 style="margin-bottom:10px">What is proprietary to SymVaya AI Decision Compass</h3><div class="grid2">${ip.map(x => `<div class="card tight stack"><div class="row" style="justify-content:space-between"><b>${x[0]}</b><span class="ip">Compass IP</span></div><p class="small">${x[1]}</p></div>`).join('')}</div></div>
-      <div class="card"><div class="sec-head" style="margin-bottom:8px"><div><h3>Readiness Baseline: how it compares</h3><p>Leading AI readiness tools score abstract pillars. The Compass scores the capability to execute each lifecycle stage, so it can say where on the journey AI work breaks down.</p></div></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Tool</th><th>Structure</th><th>Gap the Compass closes</th></tr></thead><tbody>${[
+      ${PUB ? '' : `<div class="card"><div class="sec-head" style="margin-bottom:8px"><div><h3>Readiness Baseline: how it compares</h3><p>Leading AI readiness tools score abstract pillars. The Compass scores the capability to execute each lifecycle stage, so it can say where on the journey AI work breaks down.</p></div></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Tool</th><th>Structure</th><th>Gap the Compass closes</th></tr></thead><tbody>${[
         ['Cisco AI Readiness Index', 'Six pillars (strategy, infrastructure, data, governance, talent, culture), 49 indicators, weighted score; four levels from Pacesetter to Laggard; global survey benchmark.', 'A benchmark of where you sit against peers, not a plan. Pillars are not tied to how a project moves from idea to production.'],
         ['Gartner AI Maturity Assessment', 'Seven capability areas (strategy, value, organisation, people and culture, governance, engineering, data), five levels, heat map and roadmap for clients.', 'Behind a client paywall; abstract pillars. Compass is open in the workshop and maps every capability to a delivery stage.'],
         ['MITRE AI Maturity Model', 'Six pillars, 20 dimensions, five levels (Initial to Optimised); targets can differ by pillar.', 'Built for government missions; no link from maturity to project gates or value. Compass feeds baseline scores straight into a use-case Go/No-Go Check.'],
@@ -5223,6 +5239,7 @@ const App = {
         ['NASSCOM–EY AI Adoption Index (India)', 'Sector benchmark of Indian enterprises on a 4-point scale; India averaged 2.47 in 2024.', 'A national benchmark, not an assessment you run on one enterprise.']
       ].map(r => `<tr><td><b>${r[0]}</b></td><td class="small">${r[1]}</td><td class="small">${r[2]}</td></tr>`).join('')}</tbody></table></div>
         <div class="grid3" style="margin-top:14px">${[['Lifecycle-mapped maturity', '28 capabilities organised by the six lifecycle stages plus four foundations, each with level 1, 3 and 5 anchors.'], ['Journey reach and stall point', 'Answers “where are we on the AI journey?” as the furthest stage reached at level 3, and names the stage where work stalls.'], ['Weakest-link readiness', 'Average maturity capped one level above the weakest stage — closer to delivery reality than a weighted average.'], ['Failure archetypes', 'Seven named profiles such as Pilot purgatory or Idea factory, each with a first move.'], ['Category-raised targets', 'The AI use-case categories you plan to use raise the targets for the capabilities they depend on.'], ['Upstream-first roadmap and use-case hand-off', 'Gaps sequenced into Now, Next and Later; one click starts a Go/No-Go Check for a use case, pre-filled from the baseline.'], ['Leadership alignment and visibility', 'Three to five leaders answer separately; capabilities where they differ by two or more levels, and where they answer “don’t know”, are reported as findings.'], ['India peer benchmark', 'Organisation-level results combined into peer groups by industry, size and type, with fixed rules: nothing shown under 5 organisations, published under 10, or called firm under 30.'], ['Sourced reference library', `${NAV.refLib.length} dated, linked figures from published studies, mapped to the capabilities, industries and use-case categories they speak to; context only, never blended into scores.`]].map(x => `<div class="card tight stack" style="gap:6px"><div class="row" style="justify-content:space-between"><b>${x[0]}</b><span class="ip">Compass IP</span></div><p class="small">${x[1]}</p></div>`).join('')}</div></div>
+`}
       <div class="card"><h3>How it compares</h3><div class="tbl-wrap" style="margin-top:8px"><table class="t"><thead><tr><th>Framework</th><th>What it does well</th><th>Gap the Compass closes</th></tr></thead><tbody>${cmp.map(r => `<tr><td><b>${r[0]}</b></td><td class="small">${r[1]}</td><td class="small">${r[2]}</td></tr>`).join('')}</tbody></table></div></div>
       <div class="grid2"><div class="card stack"><h3>Scoring rules</h3><ul class="list small">
         <li><b>Stage 1 verdict</b>: any red → No-Go/hold; three or more ambers → caution and rescope; one or two ambers → go with conditions; all green → go. Open critical Stage 1 requirements downgrade a Go to conditional.</li>
@@ -5365,7 +5382,7 @@ const App = {
           this.modal(`<h3>Replace ${esc(this.custName())}’s readiness baseline?</h3><p class="small">This clears today’s scores, the ambition and the imported questionnaire responses for this customer. It cannot be undone. Use cases are kept.</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-close>Cancel</button><button class="btn danger" data-act="${d.v === 'sample' ? 'bLoadSample' : 'bBlank'}">Replace the baseline</button></div>`); break; }
         case 'bLoadSample': this.closeModal(); this.ws.baseline = NAV.sampleBaseline(); this.ws.tool = 'base'; this.ws.tab.base = 'overview'; rr(); UI.toast('Sample baseline loaded'); break;
         case 'bBlank': this.closeModal(); this.ws.baseline = NAV.blankBaseline(); this.ws.tool = 'base'; this.ws.tab.base = 'ambition'; rr(); UI.toast('Blank baseline ready — start with your ambition'); break;
-        case 'demo': this.closeModal(); Demo.start(); break;
+        case 'demo': this.closeModal(); if (!PUB) Demo.start(); break;
         case 'keyClose': this.closeKey(); break;
         case 'keyJump': { const el = document.getElementById('kg_' + d.g); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
         case 'legacyRestore': { const L = Store.legacy(); if (!L) { delete this.ws.legacy; rr(); break; }
@@ -5405,6 +5422,7 @@ const App = {
         case 'delCustAsk': { this.closeModal(); this.modal(`<h3>Delete ${esc(this.custName())}?</h3><p class="small">This removes the customer’s readiness baseline, responses and every use case from this browser. It cannot be undone. Export the customer first if you may need it.</p><div class="row" style="justify-content:flex-end;gap:8px">${this.dl ? '<button class="btn" data-act="download" data-k="ws">Export first</button>' : ''}<button class="btn" data-close>Cancel</button><button class="btn danger" data-act="delCustGo">Delete customer</button></div>`); break; }
         case 'delCustGo': this.closeModal(); this.deleteCustomer(); break;
         case 'benchLoadPick': { const i = $('#benchFile'); if (i) i.click(); break; }
+        case 'pubSample': { const s = NAV.sample(); s.id = uid('p'); this.ws.projects.push(migrate(s)); this.ws.active = this.ws.projects.length - 1; this.ws.welcomeDone = true; rr(); UI.toast('Worked example added. Switch use cases from the list at the top.'); break; }
         case 'loadSample': { const s = NAV.sample(); s.id = uid('p'); this.ws.projects.push(s); this.ws.active = this.ws.projects.length - 1; this.closeModal(); rr(); UI.toast('Sample added'); break; }
         case 'delProject': this.closeModal(); { const m = this.modal(`<h3>Delete “${esc(p.meta.project || 'Untitled')}”?</h3><p class="small">This removes the use case from this browser. Export the workspace first if you may need it.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="confirmDel">Delete</button></div>`); } break;
         case 'confirmDel': this.ws.projects.splice(this.ws.active, 1); if (!this.ws.projects.length) { const s = NAV.blank(); s.id = uid('p'); this.ws.projects.push(s); } this.ws.active = Math.max(0, this.ws.active - 1); this.closeModal(); rr(); break;

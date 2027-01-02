@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SymVaya AI Decision Compass | Should we fund this AI use case?</title>
+<meta name="description" content="A free tool that scores an AI use case, prices what it will really return and gives a clear call: invest, fix readiness first, rework the value case or park it. No login; your data stays in your browser.">
+<meta property="og:title" content="SymVaya AI Decision Compass | Should we fund this AI use case?">
+<meta property="og:description" content="Score an AI use case on nine readiness lights, see its risk-adjusted NPV, ROI and payback, and compare every use case on one decision matrix. Free, no login.">
+<meta property="og:image" content="/assets/symvaya-mark-lg.png">
+<link rel="canonical" href="https://symvayaai.com/decision-compass/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,400&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  .parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,36px)}
+  .part{border-top:2px solid var(--gold);padding-top:20px}
+  .part .tag-line{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0 0 6px}
+  .part h3{font-size:1.35rem;margin:0 0 6px}
+  .part .q{font-family:var(--serif);font-style:italic;color:var(--muted);margin:0 0 14px}
+  .part ul{margin:0;padding-left:1.1em}
+  .part li{margin:0 0 6px}
+  .calls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .call{padding:20px;border:1px solid var(--line);border-left:4px solid var(--c);background:var(--white,#fff)}
+  .call h3{font-size:1.1rem;margin:0 0 8px}
+  .call p{margin:0;font-size:.92rem;color:var(--muted)}
+  .twin{width:100%;min-width:640px;border-collapse:collapse;font-size:.95rem;table-layout:fixed}
+  .twin col.l{width:20%}
+  .twin th,.twin td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .twin thead th{font-family:var(--serif);font-size:1.2rem;font-weight:500;border-bottom:2px solid var(--ink)}
+  .twin tbody th{font-weight:600;color:var(--muted)}
+  .twin td{white-space:normal;overflow-wrap:break-word}
+  .twin .act td,.twin .act th{border-bottom:0;padding-top:20px}
+  .tblwrap{overflow-x:auto}
+  .lenses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:8px}
+  .lenses div{border-top:1px solid var(--line);padding-top:14px}
+  .lenses strong{display:block;margin-bottom:4px}
+  .lenses span{color:var(--muted);font-size:.92rem}
+  .agenda{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .agenda li{border-top:2px solid var(--gold);padding-top:12px}
+  .agenda b{display:block}
+  .agenda .t{font-size:.82rem;color:var(--muted);display:block;margin:2px 0 6px}
+  .agenda span:last-child{font-size:.9rem}
+  .hero-note{margin-top:12px;color:var(--on-ink-muted);font-size:.9rem}
+  @media (max-width:960px){.calls{grid-template-columns:repeat(2,minmax(0,1fr))}.agenda{grid-template-columns:repeat(2,minmax(0,1fr))}.lenses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:760px){.parts{grid-template-columns:1fr}}
+  @media (max-width:520px){.calls,.agenda,.lenses{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="nav-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="SymVaya AI home"><img src="/assets/symvaya-mark.png" alt="" width="82" height="96"><span>SymVaya AI</span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="nav" id="site-nav" aria-label="Main"><a href="/catalyst.html">Catalyst</a><a href="/academy.html">Academy</a><a href="/exchange/">Exchange</a><a href="/decision-compass/" aria-current="page">Decision Compass</a><a href="/ai-planning/">AI Planning</a><a href="/insights/">Insights</a><a href="/about.html">About</a><a class="btn" href="/contact.html">Talk to us</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="page-head ink">
+  <div class="wrap">
+    <div class="nav-logo"><img src="/assets/decision-compass-logo-dark.png" alt="SymVaya AI Decision Compass" width="341" height="64"></div>
+    <h1>Should we fund this AI use case?</h1>
+    <p class="lede">Decision Compass scores an AI use case, works out what it will really return, and gives your leadership team a clear call: invest and scale, fix readiness first, rework the value case, or park it.</p>
+    <div class="actions"><a class="btn btn-gold" href="/decision-compass/tool/">Open Decision Compass</a><a class="btn btn-line" href="/decision-compass/tool/?sample">See a worked example</a></div>
+    <p class="hero-note">Free · no login · works on its own, with or without the AI readiness assessment · your use cases stay in your browser</p>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Three parts, one decision.</h2>
+      <p class="lede">Most AI business cases are a vendor’s ROI calculator: hours saved, times a rate, times users. Decision Compass asks whether the use case is ready, what it will really return, and how it compares with the others competing for the same budget.</p>
+    </div>
+    <div class="parts">
+      <div class="part">
+        <p class="tag-line">1 · Go/No-Go Check</p>
+        <h3>Is it ready to go?</h3>
+        <p class="q">Readiness for this use case, not the whole organisation.</p>
+        <ul>
+          <li>Nine readiness lights, each scored 0–4 against written anchors and weighted by the evidence behind the score</li>
+          <li>Business, data, technology and risk leaders score on their own first, so disagreements show</li>
+          <li>A gate for each of the six stages of an AI project, with a verdict: go, go with conditions, caution or no-go</li>
+          <li>An action plan, with owners, to turn every amber and red light green</li>
+        </ul>
+      </div>
+      <div class="part">
+        <p class="tag-line">2 · AI Impact model</p>
+        <h3>What will it really return?</h3>
+        <p class="q">The value that reaches the P&amp;L, not the value on the slide.</p>
+        <ul>
+          <li>A library of 63 ways AI creates value, each with its formula and the KPI that moves</li>
+          <li>A catalogue of 77 cost heads, from tokens and GPUs to change management, regulation and exit</li>
+          <li>A risk register that turns risks into an expected annual loss</li>
+          <li>Risk-adjusted NPV, ROI, payback and the probability of a positive NPV, shown beside the vendor view</li>
+        </ul>
+      </div>
+      <div class="part">
+        <p class="tag-line">3 · Portfolio</p>
+        <h3>Which ones should we fund?</h3>
+        <p class="q">Every use case on one page, judged the same way.</p>
+        <ul>
+          <li>Each use case placed on readiness against the probability of a positive NPV</li>
+          <li>One of four calls for each, so the conversation moves from opinions to evidence</li>
+          <li>Iterations kept side by side, so you can see a use case improve before you fund the next stage</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Four calls, not a score.</h2>
+      <p class="lede">Every use case ends with one of four decisions that a leadership team can act on.</p>
+    </div>
+    <div class="calls">
+      <div class="call" style="--c:#2E7D4F"><h3>Invest and scale</h3><p>Readiness of 70 or more and at least a 70% chance of a positive NPV. Fund the next iteration and set targets for scale.</p></div>
+      <div class="call" style="--c:#B7862B"><h3>Fix readiness first</h3><p>The value is real, but execution risk is eating into it. Release only early-stage budget until the red and amber lights clear.</p></div>
+      <div class="call" style="--c:#2F5FD0"><h3>Rework the value case</h3><p>You can build it, but it may not pay. Rescope it, add value drivers or cut cost, and check whether a non-AI fix would do.</p></div>
+      <div class="call" style="--c:#8A8F98"><h3>Park or rescope</h3><p>Neither readiness nor value supports investment now. Come back when something changes.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Use it on its own, or alongside the AI readiness assessment.</h2>
+      <p class="lede">The two tools answer different questions. Neither needs the other, so start with whichever your leadership team is asking about, or run them side by side.</p>
+    </div>
+    <div class="tblwrap">
+      <table class="twin"><colgroup><col class="l"><col><col></colgroup>
+        <thead><tr><th scope="col"></th><th scope="col">Decision Compass</th><th scope="col">AI readiness assessment</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">The question</th><td>Should we fund this AI use case?</td><td>Is our organisation ready to take AI from pilot to production?</td></tr>
+          <tr><th scope="row">What it looks at</th><td>One use case, or a portfolio of them</td><td>The whole organisation, across 28 capabilities</td></tr>
+          <tr><th scope="row">Who fills it in</th><td>The team behind the use case, ideally with business, data, technology and risk in the room</td><td>Three to five of your leaders, each on their own</td></tr>
+          <tr><th scope="row">What you get</th><td>Go/No-Go verdict, value case and a funding call</td><td>Readiness report, Now, Next, Later roadmap and, if you take part, your position in the India AI Readiness Benchmark</td></tr>
+          <tr><th scope="row">Your data</th><td>Stays in your browser. Nothing is sent to us.</td><td>Sent to SymVaya AI to build your report and, only if you agree, the benchmark</td></tr>
+          <tr class="act"><th scope="row"></th><td><a class="btn btn-ink" href="/decision-compass/tool/">Open Decision Compass</a></td><td><a class="btn btn-ink" href="/ai-readiness/">Take the readiness assessment</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <h2>AI decisions need the whole leadership team.</h2>
+      <p class="lede">The results of AI now sit with the whole leadership team, not just the CIO. Decision Compass asks four people to score each use case independently, then shows where they disagree before any money is committed.</p>
+    </div>
+    <div class="lenses">
+      <div><strong>Business</strong><span>Is the problem worth solving, and will people change how they work?</span></div>
+      <div><strong>Data</strong><span>Is the data there, good enough and allowed to be used?</span></div>
+      <div><strong>Technology</strong><span>Can we build, run and support it at the scale we need?</span></div>
+      <div><strong>Risk</strong><span>What could go wrong, for customers, regulators and the brand?</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Run it with your leadership team.</h2>
+      <p class="lede">Decision Compass works alone, and it works best in the room. In a half-day workshop, we take one or more of your use cases through it with the people who will fund and run them.</p>
+    </div>
+    <ol class="agenda">
+      <li><b>Frame</b><span class="t">20 minutes</span><span>Agree the problem, the scope of this iteration and the kind of AI it uses.</span></li>
+      <li><b>Score blind</b><span class="t">30 minutes</span><span>Each function scores the nine lights on its own, then the scores are revealed.</span></li>
+      <li><b>Agree</b><span class="t">30 minutes</span><span>Settle on scores and evidence, and write an action for every light that is not green.</span></li>
+      <li><b>Quantify</b><span class="t">60 minutes</span><span>Choose value drivers, cost every head or rule it out, and add the risks.</span></li>
+      <li><b>Decide</b><span class="t">20 minutes</span><span>Read the value leakage, the sensitivities and the matrix, and make the call.</span></li>
+    </ol>
+    <div class="actions" style="margin-top:32px"><a class="btn btn-ink" href="/contact.html?interest=ai-business-case">Ask about a Decision Compass workshop</a></div>
+    <p class="fine" style="margin-top:32px">All questions, anchors, gate checklists, value and cost libraries and scoring rules are original SymVaya AI content. Decision Compass is independent and is not affiliated with, endorsed by or licensed from any framework owner or vendor.</p>
+  </div>
+</section>
+
+<section class="cta-band"><div class="wrap"><h2>Bring evidence to your next AI funding decision.</h2><div class="actions" style="margin:0"><a class="btn btn-gold" href="/decision-compass/tool/">Open Decision Compass</a><a class="btn btn-line" href="/ai-planning/">See all AI planning tools</a></div></div></section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><img src="/assets/symvaya-mark.png" alt="" width="82" height="96"><span>SymVaya AI</span></a>
+        <p class="tag">Where humans and AI co-create the future.</p>
+        <p>AI adoption and transformation for Indian enterprises.</p>
+      </div>
+      <div>
+        <h4>What we do</h4>
+        <ul><li><a href="/catalyst.html">SymVaya Catalyst</a></li><li><a href="/academy.html">SymVaya Academy</a></li><li><a href="/exchange/">SymVaya Exchange</a></li><li><a href="/decision-compass/">Decision Compass</a></li><li><a href="/ai-planning/">AI Planning</a></li><li><a href="/ai-readiness/">AI readiness assessment</a></li><li><a href="/ai-governance/">AI governance gap assessment</a></li><li><a href="/ai-spend-planner/">AI spend planner</a></li></ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul><li><a href="/about.html">About us</a></li><li><a href="/insights/">Insights</a></li><li><a href="/contact.html">Contact</a></li><li><a href="/contact.html?interest=founding">Founding customer programme</a></li><li><a href="/survey-privacy/">Survey privacy notice</a></li></ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:amitmehta@symvayaai.com">amitmehta@symvayaai.com</a></li>
+          <li><a href="tel:+918920774814">+91 89207 74814</a></li>
+          <li><a href="https://wa.me/918920774814" rel="noopener" target="_blank">Message on WhatsApp</a></li>
+          <li>New Delhi, India</li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal"><span>© <span data-year>2026</span> SymVaya AI. All rights reserved.</span><span>symvayaai.com</span></div>
+  </div>
+</footer>
+<script src="/js/site.js"></script>
+</body>
+</html>
